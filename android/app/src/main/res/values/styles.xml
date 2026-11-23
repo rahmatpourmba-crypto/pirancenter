@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.PiranCenter" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_red</item>
+        <item name="colorPrimaryDark">@color/brand_red_dark</item>
+        <item name="colorAccent">@color/brand_red</item>
+        <item name="android:statusBarColor">@color/brand_red</item>
+    </style>
+</resources>

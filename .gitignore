@@ -1,0 +1,16 @@
+# Node & Build
+node_modules/
+.gradle/
+build/
+*.log
+.DS_Store
+
+# Android Build
+android/.gradle/
+android/app/build/
+android/local.properties
+android/*.iml
+android/.idea/
+
+# Large temporary files
+*.tmp

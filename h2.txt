@@ -1,0 +1,477 @@
+       <option value="all">همه دسته‌بندی‌ها (۱۸ دسته پیرانشهر)</option>
+            <option value="استوک و معاوضه">🔄 استوک، دست‌دوم و معاوضه</option>
+            <option value="مرزنشینی و نوبت‌دهی">🛂 مرزنشینی و نوبت‌دهی کارگران</option>
+            <option value="پارچه و لباس کردی">👗 بازار پارچه و لباس کردی</option>
+            <option value="طلا، زرگری و صرافی">💰 طلا، زرگری و صرافی (دلار و دینار)</option>
+            <option value="گمرک و ترخیص کالا">🌐 گمرک، ترخیص کالا و تمرچین</option>
+            <option value="تاکسی و باربری">🚕 تاکسی، دربستی و باربری</option>
+            <option value="پزشکان و سلامت">🩺 مطب پزشکان، درمانگاه و سلامت</option>
+            <option value="املاک و مستغلات">🏡 املاک و مستغلات</option>
+            <option value="خودرو و ماشین‌آلات">🚗 خودرو، وانت و ادوات کشاورزی</option>
+            <option value="کشاورزی و دامداری">🚜 کشاورزی، دام زنده و نهاده‌ها</option>
+            <option value="لوازم خانگی">📺 لوازم خانگی و کالای مرزی</option>
+            <option value="مواد غذایی و رستوران">🍞 مواد غذایی، رستورانی و سوپرمارکت</option>
+            <option value="آرایشگاه و زیبایی">✂️ آرایشگاه، سالن زیبایی و نوبت‌دهی</option>
+            <option value="ورزش و باشگاه‌ها">🏋️‍♂️ ورزش، باشگاه‌ها و استخر</option>
+            <option value="نانوایی و قنادی">🥖 نانوایی سنتی، کلانه و قنادی</option>
+            <option value="موبایل و دیجیتال">📱 موبایل، لپ‌تاپ و دیجیتال</option>
+            <option value="خدمات و کاریابی">💼 خدمات، استادکار و استخدام</option>
+            <option value="سایر نیازمندی‌ها">📦 سایر نیازمندی‌ها و متفرقه</option>
+          </select>
+        </div>
+
+        <div class="input-field-wrap">
+          <select class="input-field select-field">
+            <option value="all">محدوده قیمت</option>
+            <option value="1">زیر ۳ میلیارد تومان</option>
+            <option value="2">۳ تا ۶ میلیارد تومان</option>
+            <option value="3">۶ تا ۱۲ میلیارد تومان</option>
+            <option value="4">بالای ۱۲ میلیارد (فروش فوری)</option>
+          </select>
+        </div>
+
+        <div>
+          <button onclick="renderListings()" class="btn-add-listing" style="width: 100%; justify-content: center;">
+            <i class="fas fa-search"></i>
+            <span>فیلتر</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-tags">
+        <span class="quick-tag-label"><i class="fas fa-fire" style="color: var(--danger);"></i> برچسب‌های پرطرفدار:</span>
+        <span class="tag-chip active" onclick="toggleTradeFilter(this);">🔄 فقط آگهی‌های معاوضه</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='پارچه'; renderListings();">👗 پارچه مجلسی</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='تراکتور'; renderListings();">🚜 تراکتور و ادوات</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='دربستی'; renderListings();">🚕 تاکسی دربستی تمرچین</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='فرهنگیان'; renderListings();">شهرک فرهنگیان</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='هایلوکس'; renderListings();">تویوتا هایلوکس</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Telegram Official Channel & Community Banner -->
+  <section class="tg-banner-box">
+    <div class="tg-banner-card glass card-3d">
+      <div class="tg-qr-wrap">
+        <img src="/telegram_qr.jpg" alt="QR Code Telegram @PIRAN_CINTER" class="tg-qr-img" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/piran_cinter';">
+      </div>
+      <div class="tg-banner-content">
+        <div class="tg-badge"><i class="fab fa-telegram"></i> کانال رسمی پیران سنتر</div>
+        <h3>📢 عضویت در کانال تلگرام پیران سنتر (@piran_cinter)</h3>
+        <p>برای مشاهده فوری جدیدترین آگهی‌های املاک، خودرو، استوک، طلا، نوبت‌دهی مرز تمرچین و نیازمندی‌های روز پیرانشهر به کانال تلگرام ما بپیوندید.</p>
+      </div>
+      <div class="tg-banner-action">
+        <a href="https://t.me/piran_cinter" target="_blank" class="btn-join-tg">
+          <i class="fab fa-telegram-plane"></i> عضویت در کانال تلگرام
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listings Grid Section -->
+  <main class="listings-section">
+    <div class="section-head">
+      <div class="section-title">
+        <i class="fas fa-layer-group" style="color: var(--accent-emerald);"></i>
+        <span id="sectionTitleText">فایل‌های برگزیده املاک پیرانشهر</span>
+      </div>
+      <div id="listingsCount" class="section-count">
+        بارگذاری...
+      </div>
+    </div>
+
+    <!-- The 3D Cards Grid -->
+    <div id="cardsGrid" class="cards-grid">
+      <!-- Injected via app.js -->
+    </div>
+  </main>
+
+  <!-- Modal: Add New Listing -->
+  <div id="addModal" class="modal-overlay">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3><i class="fas fa-plus-circle" style="color: var(--accent-emerald);"></i> ثبت آگهی جدید در پیران‌سنتر</h3>
+        <button class="btn-close" onclick="closeModal('addModal')">&times;</button>
+      </div>
+
+      <form onsubmit="handleAddListing(event)">
+        <div class="form-group">
+          <label class="form-label">عنوان آگهی</label>
+          <input type="text" id="newTitle" class="input-field" placeholder="مثال: آپارتمان ۱۳۰ متری نوساز در فرهنگیان" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">دسته‌بندی</label>
+            <select id="newCategory" class="input-field select-field">
+              <option value="آپارتمان">آپارتمان</option>
+              <option value="ویلایی">خانه ویلایی</option>
+              <option value="تجاری">تجاری / مغازه</option>
+              <option value="زمین">زمین</option>
+              <option value="سواری">خودرو سواری</option>
+              <option value="شاسی‌بلند">شاسی‌بلند</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">محله یا محدوده در پیرانشهر</label>
+            <select id="newNeighborhood" class="input-field select-field">
+              <option value="شهرک فرهنگیان">شهرک فرهنگیان</option>
+              <option value="خیابان قدس">خیابان قدس</option>
+              <option value="کهنه‌خانه">کهنه‌خانه</option>
+              <option value="زرگتن">زرگتن</option>
+              <option value="کمربندی">کمربندی</option>
+              <option value="جاده مرز تمرچین">جاده مرز تمرچین</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">قیمت کل (به میلیون تومان)</label>
+            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">شماره تماس (مالک یا مشاور)</label>
+            <input type="tel" id="newPhone" class="input-field" placeholder="0914xxxxxxx" required>
+          </div>
+        </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+          <input type="checkbox" id="newTrade" style="width: 18px; height: 18px; accent-color: #2563EB;">
+          <label for="newTrade" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #60A5FA;">
+            🔄 مایل به معاوضه کالا با کالا هستم (با ملک، خودرو، طلا یا لوازم)
+          </label>
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+          <input type="checkbox" id="newUrgent" style="width: 18px; height: 18px; accent-color: var(--danger);">
+          <label for="newUrgent" style="font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+            درخواست برچسب «فروش فوری 🔥» (نمایش در بالای صفحه اول)
+          </label>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; gap: 12px;">
+          <button type="submit" class="btn-add-listing" style="flex: 1; justify-content: center;">
+            <i class="fas fa-check"></i> ثبت و انتشار رایگان
+          </button>
+          <button type="button" class="btn-lang" onclick="closeModal('addModal')">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Card to Card Payment Gateway -->
+  <div id="payModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fas fa-credit-card" style="color: var(--brand-red);"></i> درگاه پرداخت کارت به کارت پیران‌سنتر</h3>
+        <button class="btn-close" onclick="closeModal('payModal')">&times;</button>
+      </div>
+
+      <!-- Bank Card Visual -->
+      <div class="bank-card-visual">
+        <div class="bank-card-head">
+          <span>بانک کشاورزی ایران / شتاب</span>
+          <span>پیران‌سنتر رسمی</span>
+        </div>
+        <div class="bank-card-number" id="cardNumText">۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶</div>
+        <div class="bank-card-foot">
+          <div>
+            <div style="font-size: 0.72rem; opacity: 0.85;">صاحب حساب:</div>
+            <strong>عبدالباسط رحمت‌پور</strong>
+          </div>
+          <button type="button" class="btn-copy-card" onclick="copyCardNumber()">
+            <i class="fas fa-copy"></i> کپی شماره کارت
+          </button>
+        </div>
+      </div>
+
+      <!-- Choose Service Plan -->
+      <div class="form-group">
+        <label class="form-label">انتخاب خدمت مورد نظر:</label>
+        <div class="plan-picker-grid">
+          <div class="plan-card-option selected" onclick="selectPlan(this, 'نردبان آگهی', 50000)">
+            <h5>نردبان آگهی 🚀</h5>
+            <p>انتقال به صدر صفحه اول</p>
+            <strong style="color: var(--brand-red); font-size: 0.85rem;">۵۰,۰۰۰ تومان</strong>
+          </div>
+
+          <div class="plan-card-option" onclick="selectPlan(this, 'فروش فوری 🔥', 95000)">
+            <h5>برچسب فروش فوری 🔥</h5>
+            <p>کادر قرمز + پیامک به خریداران</p>
+            <strong style="color: var(--brand-red); font-size: 0.85rem;">۹۵,۰۰۰ تومان</strong>
+          </div>
+
+          <div class="plan-card-option" onclick="selectPlan(this, 'آگهی ویژه تجاری و بازرگانان', 120000)">
+            <h5>آگهی ویژه تجاری و اصناف 💎</h5>
+            <p>سنجاق در صدر دسته‌بندی + کادر طلایی</p>
+            <strong style="color: var(--brand-red); font-size: 0.85rem;">۱۲۰,۰۰۰ تومان</strong>
+          </div>
+
+          <div class="plan-card-option" onclick="selectPlan(this, 'اشتراک مشاوران املاک', 490000)">
+            <h5>اشتراک املاکی/نمایشگاه 🏢</h5>
+            <p>ثبت نامحدود + پنل اختصاصی</p>
+            <strong style="color: var(--brand-red); font-size: 0.85rem;">۴۹۰,۰۰۰ تومان</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Confirmation Form -->
+      <form onsubmit="handlePaymentSubmit(event)">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label">شماره پیگیری واریز</label>
+            <input type="text" id="payRefCode" class="input-field" placeholder="مثال: 948271" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">۴ رقم آخر کارت شما</label>
+            <input type="text" id="payCardLast4" class="input-field" placeholder="مثال: 6037" maxlength="4" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">شماره موبایل جهت فعال‌سازی</label>
+          <input type="tel" id="payPhone" class="input-field" placeholder="0914xxxxxxx" required>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; gap: 10px;">
+          <button type="submit" class="btn-add-listing" style="flex: 1; justify-content: center;">
+            <i class="fas fa-check-circle"></i> ثبت فیش و فعال‌سازی فوری
+          </button>
+          <button type="button" class="btn-lang" onclick="closeModal('payModal')">بستن</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (Divar & Torob Style) -->
+  <nav class="mobile-bottom-bar">
+    <a href="#" class="mobile-bar-item active" onclick="filterByCategory('all'); return false;">
+      <i class="fas fa-th-large"></i>
+      <span>دسته‌ها</span>
+    </a>
+    <a href="https://t.me/piran_cinter" target="_blank" class="mobile-bar-item" style="color: #0088cc;">
+      <i class="fab fa-telegram"></i>
+      <span>تلگرام</span>
+    </a>
+    <div class="mobile-bar-item mobile-bar-add" onclick="openModal('addModal');">
+      <i class="fas fa-plus"></i>
+    </div>
+    <a href="#" class="mobile-bar-item" onclick="openModal('payModal'); return false;">
+      <i class="fas fa-credit-card"></i>
+      <span>پرداخت</span>
+    </a>
+    <a href="/admin" class="mobile-bar-item">
+      <i class="fas fa-user-shield"></i>
+      <span>مدیریت</span>
+    </a>
+  </nav>
+
+  <!-- Footer -->
+  <footer>
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+      <div style="text-align: right;">
+        <p><strong>پیران سنتر (PiranCenter)</strong> — سامانه نوین معاملات و نیازمندی‌های شهرستان پیرانشهر</p>
+        <p style="font-size: 0.8rem; margin-top: 4px;">متصل به بزرگ‌ترین شبکه معاملاتی مرزی و اقلیم کردستان</p>
+      </div>
+      <div>
+        <button class="btn-pay-nav" onclick="openModal('payModal')" style="display: inline-flex;">
+          <i class="fas fa-credit-card"></i> پرداخت کارت به کارت و ارتقا آگهی
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+// Active category state
+let selectedCategory = 'all';
+let onlyTradeFilter = false;
+
+window.filterByCategory = function(cat, btnElement) {
+  selectedCategory = cat;
+  
+  // Update button active states
+  document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.getAttribute('data-cat') === cat) {
+      btn.classList.add('active');
+    }
+  });
+
+  const catSelect = document.getElementById('categoryFilter');
+  if (catSelect) {
+    catSelect.value = cat;
+  }
+  
+  renderListings();
+};
+
+window.toggleTradeFilter = function(tagEl) {
+  onlyTradeFilter = !onlyTradeFilter;
+  if (tagEl) {
+    tagEl.classList.toggle('active', onlyTradeFilter);
+  }
+  renderListings();
+};
+// Data Store for Piranshahr Real Estate & Cars
+const PIRAN_DATA = {
+  properties: [
+    {
+      id: "p1",
+      title: "آپارتمان تک‌واحدی لوکس ۱۵۰ متری با ویو ابدی",
+      category: "آپارتمان",
+      neighborhood: "شهرک فرهنگیان",
+      price: 4650000000,
+      priceFormatted: "۴ میلیارد و ۶۵۰ میلیون",
+      pricePerMeter: "۳۱ میلیون / متر",
+      meterage: 150,
+      rooms: 3,
+      year: "۱۴۰۲",
+      urgent: true,
+      source: "کانال تلگرام املاک پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "قیمت ۸٪ زیر میانگین منطقه فرهنگیان (فرصت خرید عالی)",
+      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+      phone: "09141441234",
+      whatsapp: "989141688217"
+    },
+    {
+      id: "p2",
+      title: "خانه ویلایی دو کله با حیاط دلباز و پارکینگ مسقف",
+      category: "ویلایی",
+      neighborhood: "خیابان قدس (پیرانشهر)",
+      price: 6800000000,
+      priceFormatted: "۶ میلیارد و ۸۰۰ میلیون",
+      pricePerMeter: "۳۴ میلیون / متر",
+      meterage: 200,
+      rooms: 3,
+      year: "۱۳۹۸",
+      urgent: false,
+      source: "پیج اینستاگرام پیران‌ملک",
+      aiVerified: true,
+      aiAnalysis: "قیمت منصفانه و کارشناسی‌شده",
+      image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
+      phone: "09142005678",
+      whatsapp: "989142005678"
+    },
+    {
+      id: "p3",
+      title: "سوله تجاری - انبار استراتژیک مرزی مناسب صادرات",
+      category: "تجاری/انبار",
+      neighborhood: "جاده مرز تمرچین",
+      price: 18500000000,
+      priceFormatted: "۱۸ میلیارد و ۵۰۰ میلیون",
+      pricePerMeter: "۱۸.۵ میلیون / متر",
+      meterage: 1000,
+      rooms: 2,
+      year: "۱۴۰۰",
+      urgent: true,
+      source: "املاک بازرگانان پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "ملک با پتانسیل جهش قیمت تجاری و ترانزیت مرزی",
+      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+      phone: "09143449012",
+      whatsapp: "989143449012"
+    },
+    {
+      id: "p4",
+      title: "زمین مسکونی سند تک‌برگ با پروانه ساخت ۳ طبقه",
+      category: "زمین مسکونی",
+      neighborhood: "کهنه‌خانه",
+      price: 2400000000,
+      priceFormatted: "۲ میلیارد و ۴۰۰ میلیون",
+      pricePerMeter: "۱۶ میلیون / متر",
+      meterage: 150,
+      rooms: 0,
+      year: "زمین",
+      urgent: false,
+      source: "دیوار پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "موقعیت رو به رشد و مناسب سرمایه‌گذاری کوتاه‌مدت",
+      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+      phone: "09149883456",
+      whatsapp: "989149883456"
+    },
+    {
+      id: "p5",
+      title: "آپارتمان شیک خوش‌نقشه روبه‌نما در زرگتن",
+      category: "آپارتمان",
+      neighborhood: "زرگتن",
+      price: 3100000000,
+      priceFormatted: "۳ میلیارد و ۱۰۰ میلیون",
+      pricePerMeter: "۲۶ میلیون / متر",
+      meterage: 120,
+      rooms: 2,
+      year: "۱۴۰۱",
+      urgent: true,
+      source: "کانال تلگرام نیازمندی‌های پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "قیمت استثنایی و مالک شدیداً پول‌لازم",
+      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+      phone: "09147771122",
+      whatsapp: "989147771122"
+    },
+    {
+      id: "p6",
+      title: "مغازه تجاری سر نبش با پاخور عالی و دید کامل",
+      category: "تجاری/مغازه",
+      neighborhood: "کمربندی پیرانشهر",
+      price: 5200000000,
+      priceFormatted: "۵ میلیارد و ۲۰۰ میلیون",
+      pricePerMeter: "۸۰ میلیون / متر",
+      meterage: 65,
+      rooms: 0,
+      year: "۱۳۹۹",
+      urgent: false,
+      source: "مشاور املاک امین پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "بالاترین نرخ بازدهی اجاره ماهانه در محدوده کمربندی",
+      image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+      phone: "09145558899",
+      whatsapp: "989145558899"
+    }
+  ],
+  cars: [
+    {
+      id: "c1",
+      title: "تویوتا هایلوکس دوکابین فول آپشن بدون رنگ و خط",
+      category: "شاسی‌بلند / آفرود",
+      brand: "تویوتا",
+      neighborhood: "نمایشگاه مرکزی پیرانشهر",
+      price: 4900000000,
+      priceFormatted: "۴ میلیارد و ۹۰۰ میلیون",
+      specs: "مدل ۲۰۱۶ | کارکرد ۱۲۰,۰۰۰ | اتوماتیک دودیفرانسیل",
+      urgent: true,
+      source: "کانال ماشین‌داران پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "شاسی پلمپ، بدنه بدون رنگ، قیمت مناسب بازار مرزی",
+      image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
+      phone: "09144440011",
+      whatsapp: "989144440011"
+    },
+    {
+      id: "c2",
+      title: "پژو پارس ELX موتور زانتیا در حد صفر کلکسیونی",
+      category: "سواری",
+      brand: "ایران‌خودرو",
+      neighborhood: "خیابان قدس",
+      price: 780000000,
+      priceFormatted: "۷۸۰ میلیون",
+      specs: "مدل ۱۳۹۱ | کارکرد ۱۱۰,۰۰۰ | موتور و سرسیلندر فابریک 7L4",
+      urgent: false,
+      source: "دیوار پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "سند آماده انتقال، فنی درجه یک به شرط کارشناس",
+      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+      phone: "09143445566",
+      whatsapp: "989143445566"
+    },
+    {
+      id: "c3",
+      title: "تویوتا لندکروزر GXR V8 سفید صدفی استثنایی",
+      category: "شاسی‌بلند",
+      brand: 

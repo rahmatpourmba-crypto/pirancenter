@@ -1,0 +1,118 @@
+POST /api/listings
+    if (url.pathname === '/api/listings' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const type = body.type === 'car' ? 'car' : 'property';
+        const id = body.id || (type === 'car' ? 'c_' : 'p_') + Date.now();
+        const title = (body.trade ? '[معاوضه] ' : '') + (body.title || 'آگهی جدید پیران‌سنتر');
+        const category = body.category || 'املاک و مستغلات';
+        const neighborhood = body.neighborhood || 'پیرانشهر';
+        const price = Number(body.price) || 0;
+        const price_formatted = body.priceFormatted || (price > 0 ? (price >= 1000000000 ? (price / 1000000000).toFixed(1) + ' میلیارد' : (price / 1000000).toFixed(0) + ' میلیون') + ' تومان' : 'توافقی');
+        const price_per_meter = body.pricePerMeter || 'توافقی';
+        const meterage = Number(body.meterage) || 0;
+        const rooms = Number(body.rooms) || 0;
+        const year = String(body.year || '۱۴۰۳');
+        const specs = body.specs || '';
+        const urgent = body.urgent ? 1 : 0;
+        const source = body.source || 'ثبت مستقیم در پیران‌سنتر';
+        const image = body.image || (type === 'car' 
+          ? 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+          : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80');
+        const phone = body.phone || '09140000000';
+        const whatsapp = body.whatsapp || '98' + phone.replace(/^0/, '');
+        const status = 'active';
+
+        const insertSql = `INSERT INTO listings 
+          (id, type, title, category, neighborhood, price, price_formatted, price_per_meter, meterage, rooms, year, specs, urgent, source, ai_verified, ai_analysis, image, phone, whatsapp, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`;
+
+        await env.DB.prepare(insertSql).bind(
+          id, type, title, category, neighborhood, price, price_formatted, price_per_meter,
+          meterage, rooms, year, specs, urgent, source, 0, '',
+          image, phone, whatsapp, status
+        ).run();
+
+        const newItem = {
+          id, type, title, category, neighborhood, price,
+          priceFormatted: price_formatted,
+          pricePerMeter: price_per_meter,
+          meterage, rooms, year, specs,
+          urgent: Boolean(urgent),
+          trade: body.trade ? true : false,
+          source,
+          image, phone, whatsapp
+        };
+
+
+        // Auto publish directly to Telegram Channel @piran_cinter
+        let tgPublish = null;
+        try {
+          tgPublish = await sendToTelegramChannel(newItem, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL);
+        } catch (tgErr) {
+          console.warn('Auto Telegram publish error:', tgErr);
+        }
+
+        return Response.json({
+          success: true,
+          message: 'آگهی با موفقیت در پایگاه داده و کانال تلگرام پیران‌سنتر ثبت شد.',
+          item: newItem,
+          telegram_published: tgPublish ? tgPublish.ok : false
+        }, { headers: corsHeaders });
+
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/payments
+    if (url.pathname === '/api/payments' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const id = 'pay_' + Date.now();
+        const plan_name = body.plan_name || 'سرویس پیران‌سنتر';
+        const amount = Number(body.amount) || 0;
+        const ref_code = body.ref_code || '';
+        const card_last4 = body.card_last4 || '';
+        const phone = body.phone || '';
+        const status = 'pending_verification';
+
+        await env.DB.prepare(
+          'INSERT INTO payments (id, plan_name, amount, ref_code, card_last4, phone, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)'
+        ).bind(id, plan_name, amount, ref_code, card_last4, phone, status).run();
+
+        return Response.json({
+          success: true,
+          message: 'رسید کارت‌به‌کارت با موفقیت در پایگاه داده ثبت شد.',
+          paymentId: id
+        }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // ----------------- FRONTEND MAIN SITE -----------------
+    let html = await env.PIRANCENTER_KV.get('site_html');
+    if (!html) {
+      const keys = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+      const parts = await Promise.all(keys.map(k => env.PIRANCENTER_KV.get(k)));
+      html = parts.join('');
+    }
+
+    html = html.replace('بانک ملی ایران / شتاب', 'بانک کشاورزی ایران / شتاب');
+    html = html.replace('۶۰۳۷ ۹۹۷۵ ۱۲۳۴ ۵۶۷۸', '۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶');
+    html = html.replace('مدیریت سامانه پیران‌سنتر', 'عبدالباسط رحمت‌پور');
+    html = html.replace('6037997512345678', '6037701616939556');
+    html = html.replace('989141441234', '989141688217');
+
+    const scriptTag = "<script>\n// Cloudflare D1 Real-time Sync & Database persistence\nasync function loadListingsFromApi() {\n  try {\n    const res = await fetch('/api/listings');\n    if (!res.ok) return;\n    const json = await res.json();\n    if (json.success && Array.isArray(json.data) && json.data.length > 0) {\n      const props = json.data.filter(i => i.type === 'property');\n      const cars = json.data.filter(i => i.type === 'car');\n      if (props.length > 0) PIRAN_DATA.properties = props;\n      if (cars.length > 0) PIRAN_DATA.cars = cars;\n      \n      // Store all items in PIRAN_DATA._all for multi-category filtering\n      PIRAN_DATA._all = json.data;\n      renderListings();\n      console.log('\u2705 ' + json.data.length + ' \u0641\u0627\u06cc\u0644 \u0627\u0632 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647 \u0627\u0628\u0631\u06cc D1 \u0628\u0627\u0631\u06af\u0630\u0627\u0631\u06cc \u0634\u062f.');\n    }\n  } catch (err) {\n    console.warn('\u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u062f\u06cc\u062a\u0627\u06cc \u0645\u062d\u0644\u06cc:', err);\n  }\n}\n\n// Override Add Listing with live D1 POST\nwindow.handleAddListing = async function(e) {\n  e.preventDefault();\n  const submitBtn = e.target.querySelector('button[type=\"submit\"]') || document.querySelector(\"#addModal button[type='submit']\");\n  const origBtnText = submitBtn ? submitBtn.innerHTML : \"\";\n  if (submitBtn) {\n    submitBtn.innerHTML = '<i class=\"fas fa-spinner fa-spin\"></i> \u062f\u0631 \u062d\u0627\u0644 \u0630\u062e\u06cc\u0631\u0647 \u062f\u0631 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633...';\n    submitBtn.disabled = true;\n  }\n\n  const title = document.getElementById(\"newTitle\").value;\n  const category = document.getElementById(\"newCategory\").value;\n  const neighborhood = document.getElementById(\"newNeighborhood\").value;\n  const price = document.getElementById(\"newPrice\").value;\n  const phone = document.getElementById(\"newPhone\").value;\n  const isUrgent = document.getElementById(\"newUrgent\").checked;\n  const isTrade = document.getElementById(\"newTrade\") ? document.getElementById(\"newTrade\").checked : false;\n  const listingType = currentTab === 'cars' ? 'car' : 'property';\n\n  const newItem = {\n    type: listingType,\n    title: title,\n    category: category,\n    neighborhood: neighborhood,\n    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,\n    priceFormatted: price + \" \u0645\u06cc\u0644\u06cc\u0648\u0646\",\n    pricePerMeter: listingType === 'property' ? \"\u062a\u0648\u0627\u0641\u0642\u06cc\" : \"\",\n    meterage: listingType === 'property' ? 120 : 0,\n    rooms: listingType === 'property' ? 2 : 0,\n    year: \"\u06f1\u06f4\u06f0\u06f3\",\n    urgent: isUrgent,\n    trade: isTrade,\n    source: \"\u062b\u0628\u062a \u0645\u0633\u062a\u0642\u06cc\u0645 \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631\",\n    image: listingType === 'property' \n      ? \"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80\"\n      : \"https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80\",\n    phone: phone,\n    whatsapp: \"98\" + phone.replace(/^0/, \"\")\n  };\n\n  try {\n    const res = await fetch('/api/listings', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(newItem)\n    });\n    const result = await res.json();\n    if (result.success && result.item) {\n      PIRAN_DATA[currentTab].unshift(result.item);\n    } else {\n      PIRAN_DATA[currentTab].unshift(newItem);\n    }\n  } catch (err) {\n    console.error(\"\u062e\u0637\u0627 \u062f\u0631 \u0627\u0631\u062a\u0628\u0627\u0637 \u0628\u0627 \u0633\u0631\u0648\u0631:\", err);\n    PIRAN_DATA[currentTab].unshift(newItem);\n  } finally {\n    if (submitBtn) {\n      submitBtn.innerHTML = origBtnText;\n      submitBtn.disabled = false;\n    }\n  }\n\n  closeModal('addModal');\n  renderListings();\n  alert(\"\ud83c\udf89 \u0622\u06af\u0647\u06cc \u0634\u0645\u0627 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u062b\u0628\u062a \u0634\u062f!\\n\\n\ud83d\udce2 \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u062a\u0645\u0627\u0645 \u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u062c\u062f\u06cc\u062f \u067e\u06cc\u0631\u0627\u0646\u0634\u0647\u0631 \u0648 \u0645\u0631\u0632 \u062a\u0645\u0631\u0686\u06cc\u0646\u060c \u062f\u0631 \u06a9\u0627\u0646\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645 \u0645\u0627 \u0639\u0636\u0648 \u0634\u0648\u06cc\u062f:\\nhttps://t.me/piran_cinter\");\n};\n\n// Override Copy Card Number with Abdulbaset Rahmatpour details\nwindow.copyCardNumber = function() {\n  const cardNum = \"6037701616939556\";\n  if (navigator.clipboard) {\n    navigator.clipboard.writeText(cardNum).then(() => {\n      alert(\"\u2705 \u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u06a9\u067e\u06cc \u0634\u062f:\\n\\n\u06f6\u06f0\u06f3\u06f7-\u06f7\u06f0\u06f1\u06f6-\u06f1\u06f6\u06f9\u06f3-\u06f9\u06f5\u06f5\u06f6\\n\u0628\u0627\u0646\u06a9 \u06a9\u0634\u0627\u0648\u0631\u0632\u06cc \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631\");\n    });\n  } else {\n    alert(\"\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a: \u06f6\u06f0\u06f3\u06f7-\u06f7\u06f0\u06f1\u06f6-\u06f1\u06f6\u06f9\u06f3-\u06f9\u06f5\u06f5\u06f6\\n\u0628\u0627\u0646\u06a9 \u06a9\u0634\u0627\u0648\u0631\u0632\u06cc \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631\");\n  }\n};\n\n// Override Payment Submit with live D1 POST and WhatsApp to 09141688217\nwindow.handlePaymentSubmit = async function(e) {\n  e.preventDefault();\n  const refCode = document.getElementById(\"payRefCode\").value;\n  const last4 = document.getElementById(\"payCardLast4\").value;\n  const phone = document.getElementById(\"payPhone\").value;\n\n  try {\n    await fetch('/api/payments', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({\n        plan_name: currentPlan.name,\n        amount: currentPlan.price,\n        ref_code: refCode,\n        card_last4: last4,\n        phone: phone\n      })\n    });\n  } catch (err) {\n    console.warn(\"\u062e\u0637\u0627 \u062f\u0631 \u062b\u0628\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u062f\u0631 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633:\", err);\n  }\n\n  closeModal('payModal');\n\n  const msg = `\u0633\u0644\u0627\u0645 \u0622\u0642\u0627\u06cc \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631 (\u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631)\u060c \u0645\u0646 \u0645\u0628\u0644\u063a ${currentPlan.price.toLocaleString()} \u062a\u0648\u0645\u0627\u0646 \u0628\u0627\u0628\u062a \u00ab${currentPlan.name}\u00bb \u06a9\u0627\u0631\u062a \u0628\u0647 \u06a9\u0627\u0631\u062a \u06a9\u0631\u062f\u0645.\\n\u06a9\u062f \u0631\u0647\u06af\u06cc\u0631\u06cc: ${refCode}\\n\u06f4 \u0631\u0642\u0645 \u0622\u062e\u0631 \u06a9\u0627\u0631\u062a: ${last4}\\n\u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647: ${phone}`;\n  const whatsappUrl = `https://wa.me/989141688217?text=${encodeURIComponent(msg)}`;\n\n  alert(`\ud83c\udf89 \u0641\u06cc\u0634 \u0648\u0627\u0631\u06cc\u0632 \u0634\u0645\u0627 \u0628\u0631\u0627\u06cc \u0633\u0631\u0648\u06cc\u0633 \u00ab${currentPlan.name}\u00bb \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062b\u0628\u062a \u0634\u062f!\\n\\n\u06a9\u062f \u0631\u0647\u06af\u06cc\u0631\u06cc: ${refCode}\\n\\n\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u062c\u0647\u062a \u0641\u0639\u0627\u0644\u200c\u0633\u0627\u0632\u06cc \u0641\u0648\u0631\u06cc \u0628\u0647 \u0648\u0627\u062a\u0633\u0627\u067e \u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0631\u0633\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.`);\n  window.open(whatsappUrl, '_blank');\n};\n\nwindow.addEventListener('load', loadListingsFromApi);\n</script>";
+    html = html.replace('</body>', scriptTag + '</body>');
+
+    return new Response(html, {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=60'
+      }
+    });
+  }
+};

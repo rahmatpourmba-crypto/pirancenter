@@ -1,0 +1,689 @@
+
+// Active category state
+let selectedCategory = 'all';
+let onlyTradeFilter = false;
+
+window.filterByCategory = function(cat, btnElement) {
+  selectedCategory = cat;
+  
+  // Update button active states
+  document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.getAttribute('data-cat') === cat) {
+      btn.classList.add('active');
+    }
+  });
+
+  const catSelect = document.getElementById('categoryFilter');
+  if (catSelect) {
+    catSelect.value = cat;
+  }
+  
+  renderListings();
+};
+
+window.toggleTradeFilter = function(tagEl) {
+  onlyTradeFilter = !onlyTradeFilter;
+  if (tagEl) {
+    tagEl.classList.toggle('active', onlyTradeFilter);
+  }
+  renderListings();
+};
+// Data Store for Piranshahr Real Estate & Cars
+const PIRAN_DATA = {
+  properties: [
+    {
+      id: "p1",
+      title: "آپارتمان تک‌واحدی لوکس ۱۵۰ متری با ویو ابدی",
+      category: "آپارتمان",
+      neighborhood: "شهرک فرهنگیان",
+      price: 4650000000,
+      priceFormatted: "۴ میلیارد و ۶۵۰ میلیون",
+      pricePerMeter: "۳۱ میلیون / متر",
+      meterage: 150,
+      rooms: 3,
+      year: "۱۴۰۲",
+      urgent: true,
+      source: "کانال تلگرام املاک پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "قیمت ۸٪ زیر میانگین منطقه فرهنگیان (فرصت خرید عالی)",
+      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+      phone: "09141441234",
+      whatsapp: "989141688217"
+    },
+    {
+      id: "p2",
+      title: "خانه ویلایی دو کله با حیاط دلباز و پارکینگ مسقف",
+      category: "ویلایی",
+      neighborhood: "خیابان قدس (پیرانشهر)",
+      price: 6800000000,
+      priceFormatted: "۶ میلیارد و ۸۰۰ میلیون",
+      pricePerMeter: "۳۴ میلیون / متر",
+      meterage: 200,
+      rooms: 3,
+      year: "۱۳۹۸",
+      urgent: false,
+      source: "مشاور املاک پیران‌ملک",
+      aiVerified: true,
+      aiAnalysis: "قیمت منصفانه و کارشناسی‌شده",
+      image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
+      phone: "09142005678",
+      whatsapp: "989142005678"
+    },
+    {
+      id: "p3",
+      title: "سوله تجاری - انبار استراتژیک مرزی مناسب صادرات",
+      category: "تجاری/انبار",
+      neighborhood: "جاده مرز تمرچین",
+      price: 18500000000,
+      priceFormatted: "۱۸ میلیارد و ۵۰۰ میلیون",
+      pricePerMeter: "۱۸.۵ میلیون / متر",
+      meterage: 1000,
+      rooms: 2,
+      year: "۱۴۰۰",
+      urgent: true,
+      source: "املاک بازرگانان پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "ملک با پتانسیل جهش قیمت تجاری و ترانزیت مرزی",
+      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+      phone: "09143449012",
+      whatsapp: "989143449012"
+    },
+    {
+      id: "p4",
+      title: "زمین مسکونی سند تک‌برگ با پروانه ساخت ۳ طبقه",
+      category: "زمین مسکونی",
+      neighborhood: "کهنه‌خانه",
+      price: 2400000000,
+      priceFormatted: "۲ میلیارد و ۴۰۰ میلیون",
+      pricePerMeter: "۱۶ میلیون / متر",
+      meterage: 150,
+      rooms: 0,
+      year: "زمین",
+      urgent: false,
+      source: "دیوار پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "موقعیت رو به رشد و مناسب سرمایه‌گذاری کوتاه‌مدت",
+      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+      phone: "09149883456",
+      whatsapp: "989149883456"
+    },
+    {
+      id: "p5",
+      title: "آپارتمان شیک خوش‌نقشه روبه‌نما در زرگتن",
+      category: "آپارتمان",
+      neighborhood: "زرگتن",
+      price: 3100000000,
+      priceFormatted: "۳ میلیارد و ۱۰۰ میلیون",
+      pricePerMeter: "۲۶ میلیون / متر",
+      meterage: 120,
+      rooms: 2,
+      year: "۱۴۰۱",
+      urgent: true,
+      source: "کانال تلگرام نیازمندی‌های پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "قیمت استثنایی و مالک شدیداً پول‌لازم",
+      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+      phone: "09147771122",
+      whatsapp: "989147771122"
+    },
+    {
+      id: "p6",
+      title: "مغازه تجاری سر نبش با پاخور عالی و دید کامل",
+      category: "تجاری/مغازه",
+      neighborhood: "کمربندی پیرانشهر",
+      price: 5200000000,
+      priceFormatted: "۵ میلیارد و ۲۰۰ میلیون",
+      pricePerMeter: "۸۰ میلیون / متر",
+      meterage: 65,
+      rooms: 0,
+      year: "۱۳۹۹",
+      urgent: false,
+      source: "مشاور املاک امین پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "بالاترین نرخ بازدهی اجاره ماهانه در محدوده کمربندی",
+      image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+      phone: "09145558899",
+      whatsapp: "989145558899"
+    }
+  ],
+  cars: [
+    {
+      id: "c1",
+      title: "تویوتا هایلوکس دوکابین فول آپشن بدون رنگ و خط",
+      category: "شاسی‌بلند / آفرود",
+      brand: "تویوتا",
+      neighborhood: "نمایشگاه مرکزی پیرانشهر",
+      price: 4900000000,
+      priceFormatted: "۴ میلیارد و ۹۰۰ میلیون",
+      specs: "مدل ۲۰۱۶ | کارکرد ۱۲۰,۰۰۰ | اتوماتیک دودیفرانسیل",
+      urgent: true,
+      source: "کانال ماشین‌داران پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "شاسی پلمپ، بدنه بدون رنگ، قیمت مناسب بازار مرزی",
+      image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
+      phone: "09144440011",
+      whatsapp: "989144440011"
+    },
+    {
+      id: "c2",
+      title: "پژو پارس ELX موتور زانتیا در حد صفر کلکسیونی",
+      category: "سواری",
+      brand: "ایران‌خودرو",
+      neighborhood: "خیابان قدس",
+      price: 780000000,
+      priceFormatted: "۷۸۰ میلیون",
+      specs: "مدل ۱۳۹۱ | کارکرد ۱۱۰,۰۰۰ | موتور و سرسیلندر فابریک 7L4",
+      urgent: false,
+      source: "دیوار پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "سند آماده انتقال، فنی درجه یک به شرط کارشناس",
+      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+      phone: "09143445566",
+      whatsapp: "989143445566"
+    },
+    {
+      id: "c3",
+      title: "تویوتا لندکروزر GXR V8 سفید صدفی استثنایی",
+      category: "شاسی‌بلند",
+      brand: "تویوتا",
+      neighborhood: "نمایشگاه اتومبیل شاهو پیرانشهر",
+      price: 11500000000,
+      priceFormatted: "۱۱ میلیارد و ۵۰۰ میلیون",
+      specs: "مدل ۲۰۱۳ | کارکرد ۱۴۵,۰۰۰ | فیس ۲۰۱۹ نیوفیس اصلی",
+      urgent: true,
+      source: "نمایشگاه تخصصی خودرو پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "فوق‌العاده تمیز، موتور پلمپ، آماده تحویل فوری",
+      image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
+      phone: "09141112233",
+      whatsapp: "989141112233"
+    },
+    {
+      id: "c4",
+      title: "نیسان زامیاد دیزل آپشنال لاستیک رادیال ۱۰۰٪",
+      category: "باری / وانت",
+      brand: "زامیاد",
+      neighborhood: "کاسه‌گران",
+      price: 690000000,
+      priceFormatted: "۶۹۰ میلیون",
+      specs: "مدل ۱۴۰۲ | کارکرد ۳۵,۰۰۰ | دیزل ۶ دنده کفی آجدار",
+      urgent: false,
+      source: "کانال تلگرام خودرو غرب",
+      aiVerified: true,
+      aiAnalysis: "فنی سالم، بدون بار سنگین، قیمت کف بازار",
+      image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
+      phone: "09146663322",
+      whatsapp: "989146663322"
+    },
+    {
+      id: "c5",
+      title: "دنا پلاس توربو اتوماتیک آپشنال مشکی آبنوس",
+      category: "سواری",
+      brand: "ایران‌خودرو",
+      neighborhood: "شهرک فرهنگیان",
+      price: 990000000,
+      priceFormatted: "۹۹۰ میلیون",
+      specs: "مدل ۱۴۰۳ | صفر کیلومتر | گارانتی فعال کارت طلایی",
+      urgent: true,
+      source: "نمایشگاه اتحاد پیرانشهر",
+      aiVerified: true,
+      aiAnalysis: "صفر خشک کمپانی زیر قیمت نمایندگی و بازار آزاد",
+      image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80",
+      phone: "09148889900",
+      whatsapp: "989148889900"
+    }
+  ]
+};
+
+// Current State
+let currentTab = 'properties'; // 'properties' or 'cars'
+let currentLang = 'fa'; // 'fa' or 'ku'
+
+// Theme Toggle (Default is Bright Luxury Theme)
+function toggleTheme() {
+  const body = document.body;
+  const isDark = body.classList.toggle('dark-theme');
+  const btn = document.getElementById('btnThemeToggle');
+  if (btn) {
+    btn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+  }
+}
+
+// Kurdish Translations
+const TRANSLATIONS = {
+  fa: {
+    heroTitle: "بازار جامع املاک و خودرو پیرانشهر",
+    heroSub: "مرجع معتبر خرید، فروش، رهن و اجاره، خدمات، استوک و معاملات مرزی شهرستان پیرانشهر",
+    tabProps: "🏠 املاک و مستغلات",
+    tabCars: "🚗 نمایشگاه خودرو",
+    allNeighborhoods: "همه محله‌های پیرانشهر",
+    allCategories: "همه دسته‌بندی‌ها",
+    searchPlaceholder: "جستجو در فایل‌ها (مثلاً: فرهنگیان، هایلوکس، قدس)...",
+    addBtn: "+ ثبت آگهی جدید",
+    syncBtn: "🔄 بروزرسانی آگهی‌ها",
+    urgentTag: "فروش فوری 🔥",
+    aiBadge: "تایید اصالت آگهی ✅",
+    callBtn: "تماس تلفنی",
+    chatBtn: "واتس‌اپ"
+  },
+  ku: {
+    heroTitle: "بازاڕی گشتیی مڵک و ئۆتۆمبێلی پیرانشار",
+    heroSub: "خێراترین و نوێترین پلاتفۆرمی کڕین، فرۆشتن و بازاڕی مڵک، ئۆتۆمبێل و پێداویستییەکانی پیرانشار",
+    tabProps: "🏠 مڵک و خانوبەرە",
+    tabCars: "🚗 پێشانگای ئۆتۆمبێل",
+    allNeighborhoods: "هەموو گەڕەکەکانی پیرانشار",
+    allCategories: "هەموو جۆرەکان",
+    searchPlaceholder: "گەڕان لە فایلەکان (وەک: فەرهەنگیان، هایلۆکس، قودس)...",
+    addBtn: "+ تۆمارکردنی مڵک یان ئۆتۆمبێل",
+    syncBtn: "🔄 نوێکردنەوەی فایلەکان",
+    urgentTag: "فرۆشتنی بەپەلە 🔥",
+    aiBadge: "پشتڕاستکراو ✅",
+    callBtn: "پەیوەندی تەلەفۆنی",
+    chatBtn: "واتسئاپ"
+  }
+};
+
+// Fetch dynamic listings from Cloudflare D1 SQL database
+async function loadListingsFromApi() {
+  try {
+    const res = await fetch('/api/listings');
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+      const props = json.data.filter(i => i.type === 'property');
+      const cars = json.data.filter(i => i.type === 'car');
+      if (props.length > 0) PIRAN_DATA.properties = props;
+      if (cars.length > 0) PIRAN_DATA.cars = cars;
+      renderListings();
+      console.log('✅ ' + json.data.length + ' فایل از پایگاه داده SQL بارگذاری شد.');
+    }
+  } catch (err) {
+    console.warn('استفاده از کش محلی:', err);
+  }
+}
+
+// Initialize App
+document.addEventListener("DOMContentLoaded", () => {
+  renderListings();
+  loadListingsFromApi();
+  setupEventListeners();
+  init3DCardTilt();
+});
+
+// Switch Master Tabs
+function switchTab(tab) {
+  currentTab = tab;
+  const propBtn = document.getElementById("tabProps");
+  const carBtn = document.getElementById("tabCars");
+  const sectionTitle = document.getElementById("sectionTitleText");
+  const catFilter = document.getElementById("categoryFilter");
+
+  if (tab === 'properties') {
+    propBtn.classList.add("active");
+    carBtn.classList.remove("active", "car-mode");
+    sectionTitle.innerText = "فایل‌های برگزیده املاک پیرانشهر";
+    updateCategoryDropdownForProps();
+  } else {
+    carBtn.classList.add("active", "car-mode");
+    propBtn.classList.remove("active");
+    sectionTitle.innerText = "فایل‌های اختصاصی نمایشگاه خودرو پیرانشهر";
+    updateCategoryDropdownForCars();
+  }
+
+  renderListings();
+}
+
+function updateCategoryDropdownForProps() {
+  const catFilter = document.getElementById("categoryFilter");
+  catFilter.innerHTML = `
+    <option value="all">همه املاک</option>
+    <option value="آپارتمان">آپارتمان</option>
+    <option value="ویلایی">خانه ویلایی</option>
+    <option value="تجاری">تجاری و مغازه</option>
+    <option value="انبار">سوله و انبار مرزی</option>
+    <option value="زمین">زمین و کلنگی</option>
+  `;
+}
+
+function updateCategoryDropdownForCars() {
+  const catFilter = document.getElementById("categoryFilter");
+  catFilter.innerHTML = `
+    <option value="all">همه خودروها</option>
+    <option value="شاسی‌بلند">شاسی‌بلند و آفرود</option>
+    <option value="سواری">سواری و هاچ‌بک</option>
+    <option value="باری">وانت و باری</option>
+    <option value="تویوتا">تویوتا (هایلوکس/لندکروز)</option>
+    <option value="ایران‌خودرو">ایران‌خودرو (پارس/دنا)</option>
+  `;
+}
+
+// Render Listings Grid
+function renderListings() {
+  const grid = document.getElementById("cardsGrid");
+  const items = PIRAN_DATA[currentTab];
+  const query = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
+  const neighborhood = document.getElementById("neighborhoodFilter")?.value || "all";
+  const category = document.getElementById("categoryFilter")?.value || "all";
+
+  // Filter items
+  const filtered = items.filter(item => {
+    const matchQuery = !query || item.title.toLowerCase().includes(query) || (item.specs && item.specs.toLowerCase().includes(query));
+    const matchNeighborhood = (neighborhood === "all") || (item.neighborhood && item.neighborhood.includes(neighborhood));
+    const matchCategory = (category === "all") || (item.category && item.category.includes(category)) || (item.brand && item.brand.includes(category));
+    return matchQuery && matchNeighborhood && matchCategory;
+  });
+
+  document.getElementById("listingsCount").innerText = `${filtered.length} فایل فعال`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+        <p style="font-size: 1.2rem; margin-bottom: 8px;">هیچ فایلی با این مشخصات یافت نشد.</p>
+        <button onclick="resetFilters()" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-glass); color: #fff; padding: 8px 18px; border-radius: 10px; cursor: pointer;">پاک کردن فیلترها</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    return `
+      <div class="listing-card card-3d">
+        <div class="card-img-wrap">
+          <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy">
+          ${item.urgent ? `<span class="badge-urgent"><i class="fas fa-fire"></i> فروش فوری</span>` : ''} ${item.trade ? `<span class="badge-trade"><i class="fas fa-sync-alt"></i> معاوضه</span>` : ''}
+          <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
+          
+        </div>
+        <div class="card-content">
+          <div class="card-price-row">
+            <div>
+              <span class="card-price">${item.priceFormatted}</span>
+              <span class="card-price-unit">تومان</span>
+            </div>
+            ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
+          </div>
+          <h3 class="card-title">${item.title}</h3>
+          <div class="card-location">
+            <i class="fas fa-map-marker-alt" style="color: var(--accent-emerald);"></i>
+            <span>${item.neighborhood}</span>
+          </div>
+
+          <div class="specs-grid">
+            ${currentTab === 'properties' ? `
+              <span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>
+              <span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>
+              <span class="spec-chip"><i class="fas fa-calendar-alt"></i> سال ساخت: ${item.year}</span>
+            ` : `
+              <span class="spec-chip"><i class="fas fa-car"></i> ${item.category}</span>
+              <span class="spec-chip"><i class="fas fa-tachometer-alt"></i> ${item.specs}</span>
+            `}
+          </div>
+
+
+
+          <div class="card-actions">
+            <a href="tel:${item.phone}" class="btn-call">
+              <i class="fas fa-phone-alt"></i> تماس با مالک
+            </a>
+            <a href="https://wa.me/${item.whatsapp}?text=${encodeURIComponent('سلام، در مورد آگهی ' + item.title + ' در پیران‌سنتر پیام می‌دهم.')}" target="_blank" class="btn-whatsapp">
+              <i class="fab fa-whatsapp"></i> واتس‌اپ
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  init3DCardTilt();
+}
+
+// 3D Tilt Effect on Cards
+function init3DCardTilt() {
+  const cards = document.querySelectorAll('.card-3d');
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -7;
+      const rotateY = ((x - centerX) / centerX) * 7;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.015)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+    });
+  });
+}
+
+// Reset Filters
+function resetFilters() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("neighborhoodFilter").value = "all";
+  document.getElementById("categoryFilter").value = "all";
+  renderListings();
+}
+
+// Setup Event Listeners
+function setupEventListeners() {
+  document.getElementById("searchInput")?.addEventListener("input", renderListings);
+  document.getElementById("neighborhoodFilter")?.addEventListener("change", renderListings);
+  document.getElementById("categoryFilter")?.addEventListener("change", renderListings);
+
+  // Language Toggle
+  document.getElementById("btnLang")?.addEventListener("click", () => {
+    currentLang = currentLang === 'fa' ? 'ku' : 'fa';
+    document.getElementById("btnLang").innerText = currentLang === 'fa' ? 'کوردی / فارسی' : 'فارسی / کوردی';
+    applyTranslations();
+  });
+}
+
+function applyTranslations() {
+  const t = TRANSLATIONS[currentLang];
+  document.getElementById("heroTitle").innerText = t.heroTitle;
+  document.getElementById("heroSub").innerText = t.heroSub;
+  document.getElementById("tabPropsText").innerText = t.tabProps;
+  document.getElementById("tabCarsText").innerText = t.tabCars;
+  document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+  document.getElementById("btnAddText").innerText = t.addBtn;
+  renderListings();
+}
+
+// Modal Handlers
+function openModal(id) {
+  document.getElementById(id).classList.add("active");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("active");
+}
+
+// Add New Listing to Cloudflare D1 SQL Database
+async function handleAddListing(e) {
+  e.preventDefault();
+  const submitBtn = e.target.querySelector('button[type="submit"]') || document.querySelector("#addModal button[type='submit']");
+  const origBtnText = submitBtn ? submitBtn.innerHTML : "";
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره در پایگاه داده...';
+    submitBtn.disabled = true;
+  }
+
+  const title = document.getElementById("newTitle").value;
+  const category = document.getElementById("newCategory").value;
+  const neighborhood = document.getElementById("newNeighborhood").value;
+  const price = document.getElementById("newPrice").value;
+  const phone = document.getElementById("newPhone").value;
+  const isUrgent = document.getElementById("newUrgent").checked;
+  const listingType = currentTab === 'cars' ? 'car' : 'property';
+
+  const newItem = {
+    type: listingType,
+    title: title,
+    category: category,
+    neighborhood: neighborhood,
+    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,
+    priceFormatted: price + " میلیون",
+    pricePerMeter: listingType === 'property' ? "توافقی" : "",
+    meterage: listingType === 'property' ? 120 : 0,
+    rooms: listingType === 'property' ? 2 : 0,
+    year: "۱۴۰۳",
+    urgent: isUrgent,
+    source: "ثبت مستقیم در وب‌اپ پیران‌سنتر",
+    aiVerified: true,
+    aiAnalysis: "فایل جدید ثبت‌شده با تأیید هوشمند مشخصات و قیمت‌گذاری منصفانه",
+    image: listingType === 'property' 
+      ? "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
+      : "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80",
+    phone: phone,
+    whatsapp: "98" + phone.replace(/^0/, "")
+  };
+
+  try {
+    const res = await fetch('/api/listings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItem)
+    });
+    const result = await res.json();
+    if (result.success && result.item) {
+      PIRAN_DATA[currentTab].unshift(result.item);
+    } else {
+      PIRAN_DATA[currentTab].unshift(newItem);
+    }
+  } catch (err) {
+    console.error("خطا در ارسال به سرور، ذخیره در حافظه محلی:", err);
+    PIRAN_DATA[currentTab].unshift(newItem);
+  } finally {
+    if (submitBtn) {
+      submitBtn.innerHTML = origBtnText;
+      submitBtn.disabled = false;
+    }
+  }
+
+  closeModal('addModal');
+  renderListings();
+  alert("🎉 آگهی شما با موفقیت در پایگاه داده ابری پیران‌سنتر ثبت و روی نقشه شهر قرار گرفت!");
+}
+
+// Simulate Telegram & Instagram Sync
+function triggerChannelSync() {
+  const syncBtn = document.getElementById("btnSync");
+  const origText = syncBtn.innerHTML;
+  syncBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> در حال دریافت فایل‌های جدید پیرانشهر...`;
+  syncBtn.style.pointerEvents = 'none';
+
+  setTimeout(() => {
+    // Add two newly scraped items
+    if (currentTab === 'properties') {
+      PIRAN_DATA.properties.unshift({
+        id: "scraped_" + Date.now(),
+        title: "زمین تجاری دو کله بر خیابان اصلی کهنه‌خانه (جدید از تلگرام)",
+        category: "زمین تجاری",
+        neighborhood: "کهنه‌خانه",
+        price: 3800000000,
+        priceFormatted: "۳ میلیارد و ۸۰۰ میلیون",
+        pricePerMeter: "۱۹ میلیون / متر",
+        meterage: 200,
+        rooms: 0,
+        year: "زمین",
+        urgent: true,
+        source: "کانال تلگرام املاک غرب پیرانشهر (همین الان)",
+        aiVerified: true,
+        aiAnalysis: "موقعیت تجاری استثنایی تازه منتشرشده در تلگرام",
+        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+        phone: "09141449988",
+        whatsapp: "989141449988"
+      });
+    } else {
+      PIRAN_DATA.cars.unshift({
+        id: "scraped_car_" + Date.now(),
+        title: "تویوتا هایلوکس ۲۰۲۱ شش سیلندر سفارش عمان (فول آپشن)",
+        category: "شاسی‌بلند",
+        brand: "تویوتا",
+        neighborhood: "نمایشگاه ترانزیت پیرانشهر",
+        price: 6400000000,
+        priceFormatted: "۶ میلیارد و ۴۰۰ میلیون",
+        specs: "مدل ۲۰۲۱ | کارکرد ۵۵,۰۰۰ | اتوماتیک بدون خط و خش",
+        urgent: true,
+        source: "نمایشگاه مرکزی خودرو پیرانشهر",
+        aiVerified: true,
+        aiAnalysis: "سند آماده، فول آپشن زیر قیمت بازار دبی و منطقه",
+        image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
+        phone: "09142223344",
+        whatsapp: "989142223344"
+      });
+    }
+
+    syncBtn.innerHTML = origText;
+    syncBtn.style.pointerEvents = 'all';
+    renderListings();
+    alert("✅ همگام‌سازی کامل شد! جدیدترین آگهی‌های لحظه‌ای بازار پیرانشهر دریافت و به لیست افزوده شد.");
+  }, 1800);
+}
+
+// Telegram Channel Direct Navigator
+function openTelegramChannel() {
+  window.open("https://t.me/piran_cinter", "_blank");
+}
+
+// Card-to-Card Payment Engine
+let currentPlan = { name: "نردبان آگهی", price: 50000 };
+
+function selectPlan(el, name, price) {
+  document.querySelectorAll(".plan-card-option").forEach(card => card.classList.remove("selected"));
+  el.classList.add("selected");
+  currentPlan = { name, price };
+}
+
+function copyCardNumber() {
+  const cardNum = "6037701616939556";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(cardNum).then(() => {
+      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶\nبانک کشاورزی به نام عبدالباسط رحمت‌پور");
+    });
+  } else {
+    alert("شماره کارت: ۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶");
+  }
+}
+
+async function handlePaymentSubmit(e) {
+  e.preventDefault();
+  const refCode = document.getElementById("payRefCode").value;
+  const last4 = document.getElementById("payCardLast4").value;
+  const phone = document.getElementById("payPhone").value;
+
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: currentPlan.name,
+        amount: currentPlan.price,
+        ref_code: refCode,
+        card_last4: last4,
+        phone: phone
+      })
+    });
+  } catch (err) {
+    console.warn("خطا در ثبت پرداخت در دیتابیس:", err);
+  }
+
+  closeModal('payModal');
+
+  // Trigger WhatsApp with prepared confirmation text
+  const msg = `سلام آقای رحمت‌پور (مدیریت پیران‌سنتر)، من مبلغ ${currentPlan.price.toLocaleString()} تومان بابت «${currentPlan.name}» کارت به کارت کردم.
+کد رهگیری: ${refCode}
+۴ رقم آخر کارت: ${last4}
+شماره همراه: ${phone}`;
+  const whatsappUrl = `https://wa.me/989141688217?text=${encodeURIComponent(msg)}`;
+
+  alert(`🎉 فیش واریز شما برای سرویس «${currentPlan.name}» با موفقیت در پایگاه داده ثبت شد!
+
+کد رهگیری: ${refCode}
+
+جهت فعال‌سازی آنی و کمتر از ۵ دقیقه، اطلاعات تاییدیه به پشتیبانی ارسال می‌شود.`);
+  window.open(whatsappUrl, '_blank');
+}

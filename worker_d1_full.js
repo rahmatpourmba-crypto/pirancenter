@@ -1,0 +1,460 @@
+
+const TELEGRAM_BOT_TOKEN = "9290190703:AAHBPM0tBHVsLZvD_B9fcvQleIJWe5IdxYM";
+const TELEGRAM_CHANNEL = "@piran_cinter";
+
+async function sendToTelegramChannel(item, botToken = TELEGRAM_BOT_TOKEN, channel = TELEGRAM_CHANNEL) {
+  try {
+    const title = item.title || 'آگهی جدید در پیران‌سنتر';
+    const category = item.category || 'املاک و نیازمندی‌ها';
+    const neighborhood = item.neighborhood || 'پیرانشهر';
+    const priceFormatted = item.priceFormatted || (item.price ? `${item.price} تومان` : 'توافقی');
+    const phone = item.phone || '';
+    const urgentBadge = item.urgent ? '🔥 #فروش_فوری\n' : '';
+    const tradeBadge = item.trade ? '🔄 #معاوضه\n' : '';
+    const specsInfo = item.specs ? `⚙️ مشخصات: ${item.specs}\n` : '';
+    const meterageInfo = item.meterage ? `📐 متراژ: ${item.meterage} متر (${item.rooms || 0} خواب)\n` : '';
+    const catHashtag = '#' + category.replace(/[\s\،\-\/]+/g, '_');
+    const neighHashtag = '#' + neighborhood.replace(/[\s\،\-\/]+/g, '_');
+
+    const caption = `📢 آگهی جدید در سامانه پیران‌سنتر
+
+🔹 عنوان: ${title}
+📂 دسته‌بندی: ${category}
+📍 محله / منطقه: ${neighborhood}
+💰 قیمت: ${priceFormatted}
+${urgentBadge}${tradeBadge}${specsInfo}${meterageInfo}
+📞 تماس با مالک: ${phone}
+
+🌐 مشاهده در وب‌اپلیکیشن پیران‌سنتر:
+https://pirancenter.shahramsade87.workers.dev
+
+${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
+🆔 کانال رسمی: ${channel}`;
+
+    const cleanPhone = (phone || '').replace(/^0/, '');
+    const waNumber = item.whatsapp || (cleanPhone ? `98${cleanPhone}` : '989141688217');
+
+    const replyMarkup = {
+      inline_keyboard: [
+        [
+          { text: "💬 ارسال پیام در واتس‌اپ", url: `https://wa.me/${waNumber}` }
+        ],
+        [
+          { text: "🌐 مشاهده در وب‌اپلیکیشن پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
+        ],
+        [
+          { text: "📢 عضویت در کانال پیران‌سنتر", url: "https://t.me/piran_cinter" }
+        ]
+      ]
+    };
+
+    let data = null;
+    if (item.image && item.image.startsWith('http')) {
+      try {
+        const photoResp = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: channel,
+            photo: item.image,
+            caption: caption,
+            reply_markup: replyMarkup
+          })
+        });
+        data = await photoResp.json();
+      } catch (pErr) {
+        console.warn('sendPhoto failed:', pErr);
+      }
+    }
+
+    if (!data || !data.ok) {
+      const textResp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: channel,
+          text: caption,
+          reply_markup: replyMarkup
+        })
+      });
+      data = await textResp.json();
+    }
+    return data;
+  } catch (err) {
+    console.error('Error in sendToTelegramChannel:', err);
+    return { ok: false, error: err.message };
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    };
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    const ADMIN_TOKEN = "admin_rahmatpour_secret_key";
+
+
+    // ----------------- TELEGRAM API -----------------
+    if (url.pathname === '/api/telegram/me') {
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe`);
+        const data = await res.json();
+        return Response.json(data, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ ok: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    if (url.pathname === '/api/telegram/test') {
+      try {
+        const meRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe`);
+        const bot = await meRes.json();
+
+        // Also test posting sample to channel
+        const testPost = await sendToTelegramChannel({
+          title: "🎉 اتصال رسمی وب‌اپلیکیشن پیران‌سنتر به کانال تلگرام برقرار شد",
+          category: "اطلاعیه رسمی",
+          neighborhood: "پیرانشهر و مرز تمرچین",
+          priceFormatted: "رایگان",
+          phone: "09141688217",
+          urgent: true,
+          trade: false,
+          image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+        }, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL);
+
+        return Response.json({ success: true, bot, testPost }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    if (url.pathname === '/api/telegram/broadcast' && request.method === 'POST') {
+      try {
+        const item = await request.json();
+        const res = await sendToTelegramChannel(item, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL);
+        return Response.json({ success: res.ok, result: res }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // ----------------- ADMIN API -----------------
+    if (url.pathname === '/api/admin/login' && request.method === 'POST') {
+      try {
+        const { password } = await request.json();
+        if (password === 'piran1403' || password === '09141688217') {
+          return Response.json({ success: true, token: ADMIN_TOKEN }, { headers: corsHeaders });
+        }
+        return Response.json({ success: false, message: 'Invalid password' }, { status: 401, headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 400, headers: corsHeaders });
+      }
+    }
+
+    const authHeader = request.headers.get('Authorization') || '';
+    const isAdmin = authHeader === `Bearer ${ADMIN_TOKEN}`;
+
+    if (url.pathname.startsWith('/api/admin/')) {
+      if (!isAdmin) {
+        return Response.json({ success: false, message: 'Unauthorized' }, { status: 401, headers: corsHeaders });
+      }
+
+      // GET /api/admin/data
+      if (url.pathname === '/api/admin/data' && request.method === 'GET') {
+        const [payRes, listRes] = await Promise.all([
+          env.DB.prepare('SELECT * FROM payments ORDER BY created_at DESC').all(),
+          env.DB.prepare('SELECT id, type, title, neighborhood, price_formatted, phone, urgent, created_at FROM listings ORDER BY created_at DESC').all()
+        ]);
+        return Response.json({
+          success: true,
+          payments: payRes.results || [],
+          listings: listRes.results || []
+        }, { headers: corsHeaders });
+      }
+
+      // POST /api/admin/payments/:id/approve
+      if (url.pathname.includes('/payments/') && url.pathname.endsWith('/approve') && request.method === 'POST') {
+        const id = url.pathname.split('/')[4];
+        await env.DB.prepare("UPDATE payments SET status = 'confirmed' WHERE id = ?").bind(id).run();
+        
+        // Find matching listing by phone and ladder it
+        const payRow = await env.DB.prepare("SELECT phone FROM payments WHERE id = ?").bind(id).first();
+        if (payRow && payRow.phone) {
+          await env.DB.prepare("UPDATE listings SET urgent = 1, created_at = CURRENT_TIMESTAMP WHERE phone = ?").bind(payRow.phone).run();
+        }
+        return Response.json({ success: true }, { headers: corsHeaders });
+      }
+
+      // POST /api/admin/payments/:id/reject
+      if (url.pathname.includes('/payments/') && url.pathname.endsWith('/reject') && request.method === 'POST') {
+        const id = url.pathname.split('/')[4];
+        await env.DB.prepare("UPDATE payments SET status = 'rejected' WHERE id = ?").bind(id).run();
+        return Response.json({ success: true }, { headers: corsHeaders });
+      }
+
+      
+      // POST /api/admin/listings/:id/broadcast-telegram
+      if (url.pathname.includes('/listings/') && url.pathname.endsWith('/broadcast-telegram') && request.method === 'POST') {
+        const id = url.pathname.split('/')[4];
+        const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ?").bind(id).first();
+        if (!row) {
+          return Response.json({ success: false, message: 'Listing not found' }, { status: 404, headers: corsHeaders });
+        }
+        const formattedItem = {
+          ...row,
+          urgent: Boolean(row.urgent),
+          trade: row.title && row.title.includes('معاوضه'),
+          priceFormatted: row.price_formatted
+        };
+        const tgRes = await sendToTelegramChannel(formattedItem, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL);
+        return Response.json({ success: true, telegram: tgRes }, { headers: corsHeaders });
+      }
+
+      // POST /api/admin/listings/:id/toggle-urgent
+      if (url.pathname.includes('/listings/') && url.pathname.endsWith('/toggle-urgent') && request.method === 'POST') {
+        const id = url.pathname.split('/')[4];
+        const { urgent } = await request.json();
+        await env.DB.prepare("UPDATE listings SET urgent = ? WHERE id = ?").bind(urgent ? 1 : 0, id).run();
+        return Response.json({ success: true }, { headers: corsHeaders });
+      }
+
+      // DELETE /api/admin/listings/:id
+      if (url.pathname.startsWith('/api/admin/listings/') && request.method === 'DELETE') {
+        const id = url.pathname.split('/')[4];
+        await env.DB.prepare("DELETE FROM listings WHERE id = ?").bind(id).run();
+        return Response.json({ success: true }, { headers: corsHeaders });
+      }
+
+      // POST /api/admin/kv/:key
+      if (url.pathname.startsWith('/api/admin/kv/') && request.method === 'POST') {
+        const key = url.pathname.split('/')[4];
+        const val = await request.text();
+        await env.PIRANCENTER_KV.put(key, val);
+        return Response.json({ success: true, key: key, size: val.length }, { headers: corsHeaders });
+      }
+    }
+
+    // ----------------- ADMIN DASHBOARD ROUTE -----------------
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      const [a0, a1] = await Promise.all([
+        env.PIRANCENTER_KV.get('a0'),
+        env.PIRANCENTER_KV.get('a1')
+      ]);
+      return new Response((a0 || '') + (a1 || ''), {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache'
+        }
+      });
+    }
+
+    // ----------------- PWA MANIFEST -----------------
+    if (url.pathname === '/manifest.json') {
+      const manifest = {
+        name: "پیران سنتر | بازار هوشمند نیازمندی‌ها و مرز تمرچین",
+        short_name: "پیران سنتر",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#0F172A",
+        theme_color: "#A62626",
+        orientation: "portrait",
+        description: "بازار هوشمند نیازمندی‌ها، املاک، خودرو، استوک و خدمات پیرانشهر",
+        icons: [
+          {
+            src: "https://pirancenter.shahramsade87.workers.dev/logo.svg",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          },
+          {
+            src: "https://pirancenter.shahramsade87.workers.dev/logo.svg",
+            sizes: "512x512",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      return Response.json(manifest, {
+        headers: {
+          'Content-Type': 'application/manifest+json; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400'
+        }
+      });
+    }
+
+    // ----------------- TELEGRAM QR CODE IMAGE -----------------
+    if (url.pathname === '/telegram_qr.jpg') {
+      const qrB64 = await env.PIRANCENTER_KV.get('telegram_qr_b64');
+      if (qrB64) {
+        const binaryStr = atob(qrB64);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        return new Response(bytes.buffer, {
+          headers: {
+            'Content-Type': 'image/jpeg',
+            'Cache-Control': 'public, max-age=86400'
+          }
+        });
+      }
+      return Response.redirect('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://t.me/piran_cinter', 302);
+    }
+
+    // ----------------- PUBLIC API -----------------
+    // API: GET /api/listings
+    if (url.pathname === '/api/listings' && request.method === 'GET') {
+      try {
+        const type = url.searchParams.get('type');
+        let query = 'SELECT * FROM listings WHERE status = "active"';
+        const params = [];
+
+        if (type && type !== 'all') {
+          query += ' AND type = ?';
+          params.push(type);
+        }
+        query += ' ORDER BY urgent DESC, created_at DESC';
+
+        const stmt = env.DB.prepare(query);
+        const { results } = params.length > 0 ? await stmt.bind(...params).all() : await stmt.all();
+
+        const formatted = results.map(row => ({
+          ...row,
+          urgent: Boolean(row.urgent),
+          trade: row.title && row.title.includes('معاوضه') ? true : false,
+          priceFormatted: row.price_formatted,
+          pricePerMeter: row.price_per_meter
+        }));
+
+        return Response.json({ success: true, count: formatted.length, data: formatted }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/listings
+    if (url.pathname === '/api/listings' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const type = body.type === 'car' ? 'car' : 'property';
+        const id = body.id || (type === 'car' ? 'c_' : 'p_') + Date.now();
+        const title = (body.trade ? '[معاوضه] ' : '') + (body.title || 'آگهی جدید پیران‌سنتر');
+        const category = body.category || 'املاک و مستغلات';
+        const neighborhood = body.neighborhood || 'پیرانشهر';
+        const price = Number(body.price) || 0;
+        const price_formatted = body.priceFormatted || (price > 0 ? (price >= 1000000000 ? (price / 1000000000).toFixed(1) + ' میلیارد' : (price / 1000000).toFixed(0) + ' میلیون') + ' تومان' : 'توافقی');
+        const price_per_meter = body.pricePerMeter || 'توافقی';
+        const meterage = Number(body.meterage) || 0;
+        const rooms = Number(body.rooms) || 0;
+        const year = String(body.year || '۱۴۰۳');
+        const specs = body.specs || '';
+        const urgent = body.urgent ? 1 : 0;
+        const source = body.source || 'ثبت مستقیم در پیران‌سنتر';
+        const image = body.image || (type === 'car' 
+          ? 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80'
+          : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80');
+        const phone = body.phone || '09140000000';
+        const whatsapp = body.whatsapp || '98' + phone.replace(/^0/, '');
+        const status = 'active';
+
+        const insertSql = `INSERT INTO listings 
+          (id, type, title, category, neighborhood, price, price_formatted, price_per_meter, meterage, rooms, year, specs, urgent, source, ai_verified, ai_analysis, image, phone, whatsapp, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`;
+
+        await env.DB.prepare(insertSql).bind(
+          id, type, title, category, neighborhood, price, price_formatted, price_per_meter,
+          meterage, rooms, year, specs, urgent, source, 0, '',
+          image, phone, whatsapp, status
+        ).run();
+
+        const newItem = {
+          id, type, title, category, neighborhood, price,
+          priceFormatted: price_formatted,
+          pricePerMeter: price_per_meter,
+          meterage, rooms, year, specs,
+          urgent: Boolean(urgent),
+          trade: body.trade ? true : false,
+          source,
+          image, phone, whatsapp
+        };
+
+
+        // Auto publish directly to Telegram Channel @piran_cinter
+        let tgPublish = null;
+        try {
+          tgPublish = await sendToTelegramChannel(newItem, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL);
+        } catch (tgErr) {
+          console.warn('Auto Telegram publish error:', tgErr);
+        }
+
+        return Response.json({
+          success: true,
+          message: 'آگهی با موفقیت در پایگاه داده و کانال تلگرام پیران‌سنتر ثبت شد.',
+          item: newItem,
+          telegram_published: tgPublish ? tgPublish.ok : false
+        }, { headers: corsHeaders });
+
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/payments
+    if (url.pathname === '/api/payments' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const id = 'pay_' + Date.now();
+        const plan_name = body.plan_name || 'سرویس پیران‌سنتر';
+        const amount = Number(body.amount) || 0;
+        const ref_code = body.ref_code || '';
+        const card_last4 = body.card_last4 || '';
+        const phone = body.phone || '';
+        const status = 'pending_verification';
+
+        await env.DB.prepare(
+          'INSERT INTO payments (id, plan_name, amount, ref_code, card_last4, phone, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)'
+        ).bind(id, plan_name, amount, ref_code, card_last4, phone, status).run();
+
+        return Response.json({
+          success: true,
+          message: 'رسید کارت‌به‌کارت با موفقیت در پایگاه داده ثبت شد.',
+          paymentId: id
+        }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // ----------------- FRONTEND MAIN SITE -----------------
+    let html = await env.PIRANCENTER_KV.get('site_html');
+    if (!html) {
+      const keys = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+      const parts = await Promise.all(keys.map(k => env.PIRANCENTER_KV.get(k)));
+      html = parts.join('');
+    }
+
+    html = html.replace('بانک ملی ایران / شتاب', 'بانک کشاورزی ایران / شتاب');
+    html = html.replace('۶۰۳۷ ۹۹۷۵ ۱۲۳۴ ۵۶۷۸', '۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶');
+    html = html.replace('مدیریت سامانه پیران‌سنتر', 'عبدالباسط رحمت‌پور');
+    html = html.replace('6037997512345678', '6037701616939556');
+    html = html.replace('989141441234', '989141688217');
+
+    const scriptTag = "<script>\n// Cloudflare D1 Real-time Sync & Database persistence\nasync function loadListingsFromApi() {\n  try {\n    const res = await fetch('/api/listings');\n    if (!res.ok) return;\n    const json = await res.json();\n    if (json.success && Array.isArray(json.data) && json.data.length > 0) {\n      const props = json.data.filter(i => i.type === 'property');\n      const cars = json.data.filter(i => i.type === 'car');\n      if (props.length > 0) PIRAN_DATA.properties = props;\n      if (cars.length > 0) PIRAN_DATA.cars = cars;\n      \n      // Store all items in PIRAN_DATA._all for multi-category filtering\n      PIRAN_DATA._all = json.data;\n      renderListings();\n      console.log('\u2705 ' + json.data.length + ' \u0641\u0627\u06cc\u0644 \u0627\u0632 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647 \u0627\u0628\u0631\u06cc D1 \u0628\u0627\u0631\u06af\u0630\u0627\u0631\u06cc \u0634\u062f.');\n    }\n  } catch (err) {\n    console.warn('\u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u062f\u06cc\u062a\u0627\u06cc \u0645\u062d\u0644\u06cc:', err);\n  }\n}\n\n// Override Add Listing with live D1 POST\nwindow.handleAddListing = async function(e) {\n  e.preventDefault();\n  const submitBtn = e.target.querySelector('button[type=\"submit\"]') || document.querySelector(\"#addModal button[type='submit']\");\n  const origBtnText = submitBtn ? submitBtn.innerHTML : \"\";\n  if (submitBtn) {\n    submitBtn.innerHTML = '<i class=\"fas fa-spinner fa-spin\"></i> \u062f\u0631 \u062d\u0627\u0644 \u0630\u062e\u06cc\u0631\u0647 \u062f\u0631 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633...';\n    submitBtn.disabled = true;\n  }\n\n  const title = document.getElementById(\"newTitle\").value;\n  const category = document.getElementById(\"newCategory\").value;\n  const neighborhood = document.getElementById(\"newNeighborhood\").value;\n  const price = document.getElementById(\"newPrice\").value;\n  const phone = document.getElementById(\"newPhone\").value;\n  const isUrgent = document.getElementById(\"newUrgent\").checked;\n  const isTrade = document.getElementById(\"newTrade\") ? document.getElementById(\"newTrade\").checked : false;\n  const listingType = currentTab === 'cars' ? 'car' : 'property';\n\n  const newItem = {\n    type: listingType,\n    title: title,\n    category: category,\n    neighborhood: neighborhood,\n    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,\n    priceFormatted: price + \" \u0645\u06cc\u0644\u06cc\u0648\u0646\",\n    pricePerMeter: listingType === 'property' ? \"\u062a\u0648\u0627\u0641\u0642\u06cc\" : \"\",\n    meterage: listingType === 'property' ? 120 : 0,\n    rooms: listingType === 'property' ? 2 : 0,\n    year: \"\u06f1\u06f4\u06f0\u06f3\",\n    urgent: isUrgent,\n    trade: isTrade,\n    source: \"\u062b\u0628\u062a \u0645\u0633\u062a\u0642\u06cc\u0645 \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631\",\n    image: listingType === 'property' \n      ? \"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80\"\n      : \"https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80\",\n    phone: phone,\n    whatsapp: \"98\" + phone.replace(/^0/, \"\")\n  };\n\n  try {\n    const res = await fetch('/api/listings', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(newItem)\n    });\n    const result = await res.json();\n    if (result.success && result.item) {\n      PIRAN_DATA[currentTab].unshift(result.item);\n    } else {\n      PIRAN_DATA[currentTab].unshift(newItem);\n    }\n  } catch (err) {\n    console.error(\"\u062e\u0637\u0627 \u062f\u0631 \u0627\u0631\u062a\u0628\u0627\u0637 \u0628\u0627 \u0633\u0631\u0648\u0631:\", err);\n    PIRAN_DATA[currentTab].unshift(newItem);\n  } finally {\n    if (submitBtn) {\n      submitBtn.innerHTML = origBtnText;\n      submitBtn.disabled = false;\n    }\n  }\n\n  closeModal('addModal');\n  renderListings();\n  alert(\"\ud83c\udf89 \u0622\u06af\u0647\u06cc \u0634\u0645\u0627 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u062b\u0628\u062a \u0634\u062f!\\n\\n\ud83d\udce2 \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u062a\u0645\u0627\u0645 \u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u062c\u062f\u06cc\u062f \u067e\u06cc\u0631\u0627\u0646\u0634\u0647\u0631 \u0648 \u0645\u0631\u0632 \u062a\u0645\u0631\u0686\u06cc\u0646\u060c \u062f\u0631 \u06a9\u0627\u0646\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645 \u0645\u0627 \u0639\u0636\u0648 \u0634\u0648\u06cc\u062f:\\nhttps://t.me/piran_cinter\");\n};\n\n// Override Copy Card Number with Abdulbaset Rahmatpour details\nwindow.copyCardNumber = function() {\n  const cardNum = \"6037701616939556\";\n  if (navigator.clipboard) {\n    navigator.clipboard.writeText(cardNum).then(() => {\n      alert(\"\u2705 \u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u06a9\u067e\u06cc \u0634\u062f:\\n\\n\u06f6\u06f0\u06f3\u06f7-\u06f7\u06f0\u06f1\u06f6-\u06f1\u06f6\u06f9\u06f3-\u06f9\u06f5\u06f5\u06f6\\n\u0628\u0627\u0646\u06a9 \u06a9\u0634\u0627\u0648\u0631\u0632\u06cc \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631\");\n    });\n  } else {\n    alert(\"\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a: \u06f6\u06f0\u06f3\u06f7-\u06f7\u06f0\u06f1\u06f6-\u06f1\u06f6\u06f9\u06f3-\u06f9\u06f5\u06f5\u06f6\\n\u0628\u0627\u0646\u06a9 \u06a9\u0634\u0627\u0648\u0631\u0632\u06cc \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631\");\n  }\n};\n\n// Override Payment Submit with live D1 POST and WhatsApp to 09141688217\nwindow.handlePaymentSubmit = async function(e) {\n  e.preventDefault();\n  const refCode = document.getElementById(\"payRefCode\").value;\n  const last4 = document.getElementById(\"payCardLast4\").value;\n  const phone = document.getElementById(\"payPhone\").value;\n\n  try {\n    await fetch('/api/payments', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({\n        plan_name: currentPlan.name,\n        amount: currentPlan.price,\n        ref_code: refCode,\n        card_last4: last4,\n        phone: phone\n      })\n    });\n  } catch (err) {\n    console.warn(\"\u062e\u0637\u0627 \u062f\u0631 \u062b\u0628\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u062f\u0631 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633:\", err);\n  }\n\n  closeModal('payModal');\n\n  const msg = `\u0633\u0644\u0627\u0645 \u0622\u0642\u0627\u06cc \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631 (\u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631)\u060c \u0645\u0646 \u0645\u0628\u0644\u063a ${currentPlan.price.toLocaleString()} \u062a\u0648\u0645\u0627\u0646 \u0628\u0627\u0628\u062a \u00ab${currentPlan.name}\u00bb \u06a9\u0627\u0631\u062a \u0628\u0647 \u06a9\u0627\u0631\u062a \u06a9\u0631\u062f\u0645.\\n\u06a9\u062f \u0631\u0647\u06af\u06cc\u0631\u06cc: ${refCode}\\n\u06f4 \u0631\u0642\u0645 \u0622\u062e\u0631 \u06a9\u0627\u0631\u062a: ${last4}\\n\u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647: ${phone}`;\n  const whatsappUrl = `https://wa.me/989141688217?text=${encodeURIComponent(msg)}`;\n\n  alert(`\ud83c\udf89 \u0641\u06cc\u0634 \u0648\u0627\u0631\u06cc\u0632 \u0634\u0645\u0627 \u0628\u0631\u0627\u06cc \u0633\u0631\u0648\u06cc\u0633 \u00ab${currentPlan.name}\u00bb \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062b\u0628\u062a \u0634\u062f!\\n\\n\u06a9\u062f \u0631\u0647\u06af\u06cc\u0631\u06cc: ${refCode}\\n\\n\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u062c\u0647\u062a \u0641\u0639\u0627\u0644\u200c\u0633\u0627\u0632\u06cc \u0641\u0648\u0631\u06cc \u0628\u0647 \u0648\u0627\u062a\u0633\u0627\u067e \u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0631\u0633\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f.`);\n  window.open(whatsappUrl, '_blank');\n};\n\nwindow.addEventListener('load', loadListingsFromApi);\n</script>";
+    html = html.replace('</body>', scriptTag + '</body>');
+
+    return new Response(html, {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=60'
+      }
+    });
+  }
+};

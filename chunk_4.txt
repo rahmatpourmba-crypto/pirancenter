@@ -1,0 +1,16 @@
+fq95kiLZlTEPRa2WRu+iSJzehYnZJNgIaeiMXiRB0rD7/QXpWGQQNKWo+Yd/vpUQ+yeyAVJOxRekLhIGpXL5VImivAkC1ddsl70vWphDnJohOhVw5TbLY8iSrLNb3m8ylcciZ7NHPJkdOZxxAXMXT3FLJc3icckixd16B1RvO/B8IQN7vmo3nwzXXVYCvupibsTKAPLWYAQQZlfbyaBTdvW6Lhvti+xWsYkzt2vKzUi5SvZWfzGcFidqyFJ1aJS7sKxMZXp4z5QgexGDRZLzLIRB3S9oTqOhN1sIHiHNqKC5xe8P/EeL54rO8wQKLO/g4dPFVRwAbMtqV6IlYzeb9th5S3P6WbPMbq45nsFrEbTcat1aTSwWmzVWqCRX0DKMY+FKCQpX6qo9zAvsPh5+xYf7k9BIEk50mcwk6Il90b3hdPIVYZxnZHwVr7iMXlc59V5Mo+oICPaL4bef/I//pqWCRF8SzeOHyvx3K1xBLBH1ocFCf/9F7G6JO2yBsTOoFIPAri4Zh75fbGQf7bH7WR4Zp8lTjpPKvGrJCyV//D5BfDe6XeuN57nPqnot6AORuJ68BxAFHjJG9oinudHvzqGYJ7ZtxZgYibOLV1Wus0HuX15Bu1n9wnDLHer5Jugy4zXrfWtoD1guEMPVvUAqIp0qCi7cYqEceclbQJ3+ErXEK0StxrGj8VwxdrvoYuxknE4549ZleXkx99h2+lHTdljijBLRqE2ZD5SmFDF/R26jjp75w3M8M8QLElutlTpe/EG3G0h2MmSXxnk+Hp2PNj2oIxVow7vitg+aOO7Eed48UGXPGeYjZ77K/mq47TrJbBOz8cgLs4n1/2Io7jQviDvNC+JO84K40/wXw9gl7bQryn0ovEjcOAoZ6rdriizk8zLMadXKMLjcopadI3KsELn2NMvJgs8uCU0zLilXicYt6328a3NK7fBOzjms+vLWyrBu1DSoXC8nj1yvMKOa9WcoPa6PRta2G/SAChzYHZwOdh7eKYv+R8pGO8Zj1KvC8yjDirPUcOSrD8rX4e9CF0wkQuboShEq6HFwOfDx2GdxV2GeTDRHi+Pvf6vXReLd/f2/Jl22xT3mbxV/MYSPe2itvCNujsXNga8ubDeJ96xiMVpEKKTePnqHZIj7bO9inmRXlXUTUvnPfNyHr+oeXuo1QSneXQDpxd2r0Z34o78Jr90UV98qRtx9tn08ZoZZ2FSSQGYw+PKcHiiQIzOYAjKAR+KtqyQ5Mw2Ksjw/ZBvUI9A70ZKHKteHTEK8zzJVUT5BMs/wQwZ2ukCcJXKDINufH/O8YPz6G9yGi1cZ5W67w463XcQD0byyDkvWAnNdW5Bb5CvL8t60V5YxPRF96AUDvC/2/wNH2lVp+h8BAA==\";\n    const binStr = atob(b64);\n    const bytes = new Uint8Array(binStr.length);\n    for (let i = 0; i < binStr.length; i++) {\n      bytes[i] = binStr.charCodeAt(i);\n    }\n\n    const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));\n\n    return new Response(stream, {\n      headers: {\n        'Content-Type': 'text/html; charset=utf-8',\n        'Cache-Control': 'public, max-age=300'\n      }\n    });\n  }\n};\n";
+  const metadata = {
+    main_module: "worker.js",
+    compatibility_date: "2024-04-01"
+  };
+
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+  form.append("worker.js", new Blob([workerCode], { type: "application/javascript+module" }), "worker.js");
+
+  return await cloudflare.request({
+    method: "PUT",
+    path: `/accounts/${accountId}/workers/scripts/pirancenter`,
+    body: form
+  });
+}

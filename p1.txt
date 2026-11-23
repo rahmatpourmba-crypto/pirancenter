@@ -1,0 +1,522 @@
+ar(--text-muted);
+  margin-bottom: 10px;
+}
+
+.card-location i {
+  color: var(--brand-red);
+}
+
+.specs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 12px;
+}
+
+.spec-chip {
+  background: #F3F4F6;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn-call {
+  flex: 1;
+  background: var(--brand-red);
+  color: #fff;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-call:hover {
+  background: var(--brand-red-hover);
+}
+
+.btn-whatsapp {
+  background: #E8F5E9;
+  border: 1px solid #C8E6C9;
+  color: #2E7D32;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-whatsapp:hover {
+  background: #C8E6C9;
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px;
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .modal-box {
+    border-radius: 20px 20px 0 0;
+    max-height: 85vh;
+    padding: 20px 16px;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 12px;
+}
+
+.modal-header h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--brand-red);
+}
+
+.btn-close {
+  background: #F3F4F6;
+  border: none;
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+/* Card-to-Card Payment Design */
+.bank-card-visual {
+  background: linear-gradient(135deg, #A62626, #781717);
+  color: #FFFFFF;
+  padding: 18px 20px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 20px rgba(166, 38, 38, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.bank-card-visual::before {
+  content: "";
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 120px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.bank-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.bank-card-number {
+  font-family: monospace, sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 12px;
+  font-weight: 900;
+  direction: ltr;
+}
+
+.bank-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.btn-copy-card {
+  background: #FFFFFF;
+  color: var(--brand-red);
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s;
+}
+
+.btn-copy-card:hover {
+  background: #FEE2E2;
+}
+
+.plan-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .plan-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-card-option {
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #F9FAFB;
+}
+
+.plan-card-option.selected {
+  border-color: var(--brand-red);
+  background: #FFF5F5;
+}
+
+.plan-card-option h5 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--brand-red);
+  margin-bottom: 4px;
+}
+
+.plan-card-option p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Mobile Bottom Navigation Bar (Divar & Torob Style) */
+.mobile-bottom-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-light);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    z-index: 150;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 4px;
+  }
+
+  .mobile-bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    gap: 3px;
+    cursor: pointer;
+    flex: 1;
+    height: 100%;
+    transition: all 0.2s;
+  }
+
+  .mobile-bar-item i {
+    font-size: 1.15rem;
+  }
+
+  .mobile-bar-item.active {
+    color: var(--brand-red);
+    font-weight: 800;
+  }
+
+  .mobile-bar-add {
+    background: var(--brand-red);
+    color: #FFFFFF !important;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(166, 38, 38, 0.4);
+    margin-bottom: 12px;
+  }
+
+  .mobile-bar-add i {
+    font-size: 1.3rem;
+  }
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border-light);
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  background: #FFFFFF;
+}
+
+footer strong {
+  color: var(--brand-red);
+}
+
+</style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="glass-nav">
+    <div class="header-wrapper">
+      <a href="#" class="brand-badge">
+        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22redGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C53030%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238E1F1F%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3Cfilter%20id%3D%22shadow%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%0A%20%20%20%20%20%20%3CfeDropShadow%20dx%3D%220%22%20dy%3D%228%22%20stdDeviation%3D%2212%22%20flood-color%3D%22%238E1F1F%22%20flood-opacity%3D%220.35%22/%3E%0A%20%20%20%20%3C/filter%3E%0A%20%20%3C/defs%3E%0A%0A%20%20%3C%21--%20Background%20rounded%20badge%20--%3E%0A%20%20%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22110%22%20fill%3D%22url%28%23redGrad%29%22%20filter%3D%22url%28%23shadow%29%22/%3E%0A%0A%20%20%3C%21--%20Subtle%20inner%20border%20--%3E%0A%20%20%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%22440%22%20height%3D%22440%22%20rx%3D%2298%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.15%22%20stroke-width%3D%224%22/%3E%0A%0A%20%20%3C%21--%20Modern%20House%20Roof%20%28Real%20Estate%20Symbolism%29%20--%3E%0A%20%20%3Cpath%20d%3D%22M140%20220%20L256%20120%20L372%20220%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%0A%20%20%3C%21--%20Chimney%20/%20High-rise%20Tower%20Accent%20--%3E%0A%20%20%3Cpath%20d%3D%22M320%20175%20V130%20H350%20V200%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%0A%20%20%3C%21--%20Sleek%20Luxury%20Car%20Silhouette%20%28Auto%20Symbolism%29%20--%3E%0A%20%20%3Cpath%20d%3D%22M150%20330%20C170%20300%20210%20260%20256%20260%20C302%20260%20342%20300%20362%20330%20L375%20350%20C380%20360%20372%20370%20360%20370%20H152%20C140%20370%20132%20360%20137%20350%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%0A%20%20%3C%21--%20Car%20Windshield%20Cutout%20%28Negative%20Space%20in%20Red%29%20--%3E%0A%20%20%3Cpath%20d%3D%22M190%20325%20C205%20295%20230%20280%20256%20280%20C282%20280%20307%20295%20322%20325%20Z%22%20fill%3D%22%23A62626%22/%3E%0A%0A%20%20%3C%21--%20Left%20%26%20Right%20Wheels%20--%3E%0A%20%20%3Ccircle%20cx%3D%22190%22%20cy%3D%22365%22%20r%3D%2226%22%20fill%3D%22%231F2937%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%228%22/%3E%0A%20%20%3Ccircle%20cx%3D%22322%22%20cy%3D%22365%22%20r%3D%2226%22%20fill%3D%22%231F2937%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%228%22/%3E%0A%20%20%3Ccircle%20cx%3D%22190%22%20cy%3D%22365%22%20r%3D%228%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Ccircle%20cx%3D%22322%22%20cy%3D%22365%22%20r%3D%228%22%20fill%3D%22%23FFFFFF%22/%3E%0A%0A%20%20%3C%21--%20Dynamic%20Speed%20%26%20Horizon%20Base%20Line%20--%3E%0A%20%20%3Cpath%20d%3D%22M110%20395%20H402%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-opacity%3D%220.8%22/%3E%0A%20%20%3Cpath%20d%3D%22M170%20420%20H342%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-opacity%3D%220.5%22/%3E%0A%3C/svg%3E%0A" alt="پیران سنتر" style="width: 46px; height: 46px; border-radius: 12px; box-shadow: 0 4px 12px rgba(166, 38, 38, 0.25);">
+        <div class="brand-title">
+          <h1>پیران سنتر</h1>
+          <span>سامانه هوشمند املاک و خودرو پیرانشهر</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <button class="btn-pay-nav" onclick="openModal('payModal')">
+          <i class="fas fa-credit-card"></i>
+          <span>کارت به کارت / ارتقا</span>
+        </button>
+        <button id="btnSync" class="btn-sync" onclick="triggerChannelSync()">
+          <i class="fab fa-telegram-plane"></i>
+          <span>همگام‌سازی</span>
+        </button>
+        <button id="btnLang" class="btn-lang">کوردی / فارسی</button>
+        <button class="btn-add-listing" onclick="openModal('addModal')">
+          <i class="fas fa-plus-circle"></i>
+          <span id="btnAddText">+ ثبت آگهی</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-tag">
+      <i class="fas fa-bolt"></i>
+      <span>متصل به کانال‌های تلگرام، اینستاگرام و دیوار پیرانشهر</span>
+    </div>
+    <h2 id="heroTitle" class="hero-headline">
+      بزرگترین پایگاه <span class="highlight-gradient">املاک و خودرو</span> پیرانشهر
+    </h2>
+    <p id="heroSub" class="hero-subtitle">
+      سریع‌ترین و لوکس‌ترین سامانه خرید، فروش و استعلام قیمت دارایی‌های پیرانشهر با هوش مصنوعی و اتصال لحظه‌ای به فایل‌های شهر
+    </p>
+
+    <!-- 3D Segmented Master Switch (املاک / خودرو) -->
+    <div class="master-tabs-wrap">
+      <div class="master-tabs">
+        <button id="tabProps" class="tab-btn active" onclick="switchTab('properties')">
+          <i class="fas fa-building"></i>
+          <span id="tabPropsText">🏠 املاک و مستغلات</span>
+        </button>
+        <button id="tabCars" class="tab-btn" onclick="switchTab('cars')">
+          <i class="fas fa-car-side"></i>
+          <span id="tabCarsText">🚗 نمایشگاه خودرو</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Stats Banner -->
+  <section class="stats-banner">
+    <div class="stats-grid">
+      <div class="stat-item glass card-3d">
+        <div class="stat-icon" style="color: #10B981;">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="stat-info">
+          <h4>۴۵۰+</h4>
+          <p>فایل فعال املاک پیرانشهر</p>
+        </div>
+      </div>
+
+      <div class="stat-item glass card-3d">
+        <div class="stat-icon" style="color: #F59E0B;">
+          <i class="fas fa-car"></i>
+        </div>
+        <div class="stat-info">
+          <h4>۱۸۰+</h4>
+          <p>خودروی لوکس و کارکرده</p>
+        </div>
+      </div>
+
+      <div class="stat-item glass card-3d">
+        <div class="stat-icon" style="color: #06B6D4;">
+          <i class="fab fa-telegram"></i>
+        </div>
+        <div class="stat-info">
+          <h4>۱۲ کانال</h4>
+          <p>اتصال خودکار به تلگرام و اینستاگرام</p>
+        </div>
+      </div>
+
+      <div class="stat-item glass card-3d">
+        <div class="stat-icon" style="color: #8B5CF6;">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="stat-info">
+          <h4>۱۰۰٪ رایگان</h4>
+          <p>کارشناسی قیمت با هوش مصنوعی</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search & Filter Controls -->
+  <section class="filter-container">
+    <div class="search-box-glass glass">
+      <div class="filter-grid">
+        <div class="input-field-wrap">
+          <input type="text" id="searchInput" class="input-field" placeholder="جستجو در فایل‌ها (مثلاً: فرهنگیان، هایلوکس، قدس، ویلایی)...">
+        </div>
+
+        <div class="input-field-wrap">
+          <select id="neighborhoodFilter" class="input-field select-field">
+            <option value="all">همه محله‌های پیرانشهر</option>
+            <option value="فرهنگیان">شهرک فرهنگیان</option>
+            <option value="قدس">خیابان قدس</option>
+            <option value="کهنه‌خانه">کهنه‌خانه</option>
+            <option value="زرگتن">زرگتن</option>
+            <option value="کمربندی">کمربندی پیرانشهر</option>
+            <option value="تمرچین">جاده مرز تمرچین</option>
+            <option value="کاسه‌گران">کاسه‌گران</option>
+          </select>
+        </div>
+
+        <div class="input-field-wrap">
+          <select id="categoryFilter" class="input-field select-field">
+            <option value="all">همه املاک</option>
+            <option value="آپارتمان">آپارتمان</option>
+            <option value="ویلایی">خانه ویلایی</option>
+            <option value="تجاری">تجاری و مغازه</option>
+            <option value="انبار">سوله و انبار مرزی</option>
+            <option value="زمین">زمین و کلنگی</option>
+          </select>
+        </div>
+
+        <div class="input-field-wrap">
+          <select class="input-field select-field">
+            <option value="all">محدوده قیمت</option>
+            <option value="1">زیر ۳ میلیارد تومان</option>
+            <option value="2">۳ تا ۶ میلیارد تومان</option>
+            <option value="3">۶ تا ۱۲ میلیارد تومان</option>
+            <option value="4">بالای ۱۲ میلیارد (فروش فوری)</option>
+          </select>
+        </div>
+
+        <div>
+          <button onclick="renderListings()" class="btn-add-listing" style="width: 100%; justify-content: center;">
+            <i class="fas fa-search"></i>
+            <span>فیلتر</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-tags">
+        <span class="quick-tag-label"><i class="fas fa-fire" style="color: var(--danger);"></i> برچسب‌های پرطرفدار:</span>
+        <span class="tag-chip active" onclick="document.getElementById('searchInput').value='فرهنگیان'; renderListings();">شهرک فرهنگیان</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='هایلوکس'; renderListings();">تویوتا هایلوکس</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='قدس'; renderListings();">خیابان قدس</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='تمرچین'; renderListings();">انبار مرز تمرچین</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='زمین'; renderListings();">زمین سنددار</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Valuation Banner -->
+  <section class="ai-val-box">
+    <div class="ai-val-card gl

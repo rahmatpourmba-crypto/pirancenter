@@ -1,0 +1,315 @@
+-home"></i> نظارت بر آگهی‌ها
+        </button>
+      </div>
+
+      <!-- Tab 1: Payments Panel -->
+      <div id="panelPayments" class="panel-box">
+        <div class="panel-head">
+          <h3><i class="fas fa-credit-card" style="color: var(--brand-red);"></i> لیست فیش‌ها و رسیدهای کارت‌به‌کارت</h3>
+          <button onclick="fetchAdminData()" class="btn-header" style="font-size: 0.8rem;">
+            <i class="fas fa-sync-alt"></i> بروزرسانی زنده
+          </button>
+        </div>
+
+        <div id="paymentsContainer">
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+            <p style="margin-top: 10px;">در حال بارگذاری فیش‌ها از دیتابیس D1...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Listings Panel -->
+      <div id="panelListings" class="panel-box" style="display: none;">
+        <div class="panel-head">
+          <h3><i class="fas fa-layer-group" style="color: var(--brand-red);"></i> مدیریت و ارتقای فوری آگهی‌ها</h3>
+          <button onclick="fetchAdminData()" class="btn-header" style="font-size: 0.8rem;">
+            <i class="fas fa-sync-alt"></i> بروزرسانی
+          </button>
+        </div>
+
+        <div id="listingsContainer">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_STORAGE_KEY = "piran_admin_auth";
+    let adminToken = localStorage.getItem(ADMIN_STORAGE_KEY) || "";
+    let paymentsData = [];
+    let listingsData = [];
+
+    // Check if already authenticated
+    if (adminToken) {
+      showDashboard();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById("adminPass").value;
+      
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pass })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          adminToken = data.token;
+          localStorage.setItem(ADMIN_STORAGE_KEY, adminToken);
+          showDashboard();
+        } else {
+          alert("❌ رمز عبور اشتباه است! لطفاً مجدداً امتحان کنید.");
+        }
+      } catch (err) {
+        alert("خطا در برقراری ارتباط با سرور کلادفلر.");
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+      adminToken = "";
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("dashboardScreen").style.display = "none";
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("dashboardScreen").style.display = "block";
+      fetchAdminData();
+    }
+
+    function switchAdminTab(tab) {
+      if (tab === 'payments') {
+        document.getElementById("panelPayments").style.display = "block";
+        document.getElementById("panelListings").style.display = "none";
+        document.getElementById("tabBtnPayments").classList.add("active");
+        document.getElementById("tabBtnListings").classList.remove("active");
+      } else {
+        document.getElementById("panelPayments").style.display = "none";
+        document.getElementById("panelListings").style.display = "block";
+        document.getElementById("tabBtnListings").classList.add("active");
+        document.getElementById("tabBtnPayments").classList.remove("active");
+      }
+    }
+
+    async function fetchAdminData() {
+      try {
+        const res = await fetch("/api/admin/data", {
+          headers: { "Authorization": "Bearer " + adminToken }
+        });
+        
+        if (res.status === 401) {
+          handleLogout();
+          return;
+        }
+
+        const data = await res.json();
+        if (data.success) {
+          paymentsData = data.payments || [];
+          listingsData = data.listings || [];
+          renderStats();
+          renderPayments();
+          renderListings();
+        }
+      } catch (err) {
+        console.error("Fetch data error:", err);
+      }
+    }
+
+    function renderStats() {
+      const pendingCount = paymentsData.filter(p => p.status === 'pending_verification').length;
+      const confirmedList = paymentsData.filter(p => p.status === 'confirmed');
+      const confirmedCount = confirmedList.length;
+      const totalRev = confirmedList.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+      document.getElementById("statPending").innerText = pendingCount;
+      document.getElementById("statConfirmed").innerText = confirmedCount;
+      document.getElementById("statRevenue").innerText = totalRev.toLocaleString('fa-IR') + " تومان";
+      document.getElementById("statListings").innerText = listingsData.length;
+    }
+
+    function renderPayments() {
+      const container = document.getElementById("paymentsContainer");
+      if (paymentsData.length === 0) {
+        container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">هنوز هیچ فیش پرداختی ثبت نشده است.</div>`;
+        return;
+      }
+
+      container.innerHTML = paymentsData.map(p => {
+        const isPending = p.status === 'pending_verification';
+        const isConfirmed = p.status === 'confirmed';
+        const isRejected = p.status === 'rejected';
+
+        const statusClass = isPending ? 'pending' : isConfirmed ? 'confirmed' : 'rejected';
+        const statusBadge = isPending 
+          ? `<span class="badge-status badge-pending">در انتظار تایید</span>`
+          : isConfirmed 
+          ? `<span class="badge-status badge-confirmed">تایید شده ✅</span>`
+          : `<span class="badge-status badge-rejected">رد شده ❌</span>`;
+
+        const waText = encodeURIComponent(`سلام، فیش واریز شما برای سرویس «${p.plan_name}» در پیران‌سنتر بررسی و تایید شد ✅`);
+        const waUrl = p.phone ? `https://wa.me/98${p.phone.replace(/^0/, '')}?text=${waText}` : '#';
+
+        return `
+          <div class="payment-item ${statusClass}">
+            <div class="pay-info">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <h4>${p.plan_name || 'سرویس پیران‌سنتر'}</h4>
+                ${statusBadge}
+                <strong style="color: var(--brand-red); font-size: 0.95rem;">${(Number(p.amount) || 0).toLocaleString('fa-IR')} تومان</strong>
+              </div>
+              <div class="pay-details">
+                <span><i class="fas fa-barcode"></i> کد رهگیری: <strong>${p.ref_code || '---'}</strong></span>
+                <span><i class="fas fa-credit-card"></i> ۴ رقم آخر کارت: <strong>${p.card_last4 || '---'}</strong></span>
+                <span><i class="fas fa-phone"></i> شماره واریزکننده: <strong>${p.phone || '---'}</strong></span>
+                <span><i class="far fa-clock"></i> زمان: ${p.created_at || '---'}</span>
+              </div>
+            </div>
+
+            <div class="pay-actions">
+              ${isPending ? `
+                <button onclick="approvePayment('${p.id}')" class="btn-action btn-approve">
+                  <i class="fas fa-check"></i> تایید فیش و ارتقا
+                </button>
+                <button onclick="rejectPayment('${p.id}')" class="btn-action btn-reject">
+                  <i class="fas fa-times"></i> رد فیش
+                </button>
+              ` : ''}
+
+              ${p.phone ? `
+                <a href="${waUrl}" target="_blank" class="btn-action btn-whatsapp">
+                  <i class="fab fa-whatsapp"></i> پیام به کاربر
+                </a>
+                <a href="tel:${p.phone}" class="btn-action btn-call">
+                  <i class="fas fa-phone"></i> تماس
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderListings() {
+      const container = document.getElementById("listingsContainer");
+      if (listingsData.length === 0) {
+        container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">هیچ آگهی ثبت نشده است.</div>`;
+        return;
+      }
+
+      container.innerHTML = listingsData.map(item => {
+        return `
+          <div class="payment-item" style="border-right: 5px solid var(--brand-red);">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <h4>${item.title}</h4>
+                ${item.urgent ? `<span class="badge-status badge-confirmed"><i class="fas fa-fire"></i> فوری/نردبان</span>` : ''}
+                <span class="badge-status" style="background: #F3F4F6;">${item.type === 'car' ? 'خودرو' : 'ملک'}</span>
+              </div>
+              <div class="pay-details">
+                <span><i class="fas fa-map-marker-alt"></i> ${item.neighborhood}</span>
+                <span><i class="fas fa-money-bill-wave"></i> ${item.price_formatted}</span>
+                <span><i class="fas fa-phone"></i> ${item.phone}</span>
+                <span><i class="far fa-clock"></i> ${item.created_at || ''}</span>
+              </div>
+            </div>
+
+            <div class="pay-actions">
+              <button onclick="broadcastToTelegram('${item.id}')" class="btn-action" style="background: #0088cc; color: white;">
+                <i class="fab fa-telegram-plane"></i> انتشار در تلگرام
+              </button>
+              <button onclick="toggleUrgentListing('${item.id}', ${item.urgent ? 0 : 1})" class="btn-action ${item.urgent ? 'btn-reject' : 'btn-approve'}">
+                <i class="fas fa-bolt"></i> ${item.urgent ? 'حذف حالت فوری' : 'نردبان و فوری کردن'}
+              </button>
+              <button onclick="deleteListing('${item.id}')" class="btn-action btn-reject" style="background: #991B1B;">
+                <i class="fas fa-trash"></i> حذف آگهی
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function approvePayment(id) {
+      if (!confirm("آیا مطمئن هستید که واریز این فیش را تایید می‌کنید؟\n(آگهی کاربر به صورت خودکار نردبان و فوری خواهد شد)")) return;
+
+      try {
+        const res = await fetch(`/api/admin/payments/${id}/approve`, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + adminToken }
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("✅ فیش با موفقیت تایید شد و آگهی کاربر ارتقا یافت!");
+          fetchAdminData();
+        } else {
+          alert("خطا: " + data.error);
+        }
+      } catch (err) {
+        alert("خطا در تایید فیش.");
+      }
+    }
+
+    async function rejectPayment(id) {
+      if (!confirm("آیا از رد این فیش مطمئن هستید؟")) return;
+
+      try {
+        const res = await fetch(`/api/admin/payments/${id}/reject`, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + adminToken }
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("فیش رد شد.");
+          fetchAdminData();
+        }
+      } catch (err) {
+        alert("خطا در رد فیش.");
+      }
+    }
+
+    async function toggleUrgentListing(id, newStatus) {
+      try {
+        const res = await fetch(`/api/admin/listings/${id}/toggle-urgent`, {
+          method: "POST",
+          headers: { 
+            "Authorization": "Bearer " + adminToken,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ urgent: newStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          fetchAdminData();
+        }
+      } catch (err) {
+        alert("خطا در تغییر وضعیت آگهی.");
+      }
+    }
+
+    async function deleteListing(id) {
+      if (!confirm("آیا از حذف این آگهی مطمئن هستید؟")) return;
+
+      try {
+        const res = await fetch(`/api/admin/listings/${id}`, {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + adminToken }
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("آگهی با موفقیت حذف شد.");
+          fetchAdminData();
+        }
+      } catch (err) {
+        alert("خطا در حذف آگهی.");
+      }
+    }
+  </script>
+</body>
+</html>
