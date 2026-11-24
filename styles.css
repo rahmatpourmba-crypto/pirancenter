@@ -193,6 +193,30 @@ body {
 }
 
 /* Hero Section */
+.hero-banner-wrap {
+  max-width: 1080px;
+  margin: 0 auto 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  border: 1px solid rgba(166, 38, 38, 0.2);
+  background: #0F172A;
+}
+
+.hero-banner-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .hero-banner-wrap {
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+}
+
 .hero-section {
   max-width: 1360px;
   margin: 20px auto 10px;
