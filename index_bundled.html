@@ -3232,14 +3232,11 @@ function renderListings() {
           </div>
 
           <div class="specs-grid">
-            ${currentTab === 'properties' ? `
-              <span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>
-              <span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>
-              <span class="spec-chip"><i class="fas fa-calendar-alt"></i> سال ساخت: ${item.year}</span>
-            ` : `
-              <span class="spec-chip"><i class="fas fa-car"></i> ${item.category}</span>
-              <span class="spec-chip"><i class="fas fa-tachometer-alt"></i> ${item.specs}</span>
-            `}
+            ${item.category ? `<span class="spec-chip"><i class="fas fa-tag"></i> ${item.category}</span>` : ''}
+            ${(item.meterage && Number(item.meterage) > 0) ? `<span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>` : ''}
+            ${(item.rooms && Number(item.rooms) > 0) ? `<span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
+            ${(item.specs) ? `<span class="spec-chip"><i class="fas fa-info-circle"></i> ${item.specs}</span>` : ''}
+            ${(item.year && ((item.meterage && Number(item.meterage) > 0) || item.type === 'car')) ? `<span class="spec-chip"><i class="fas fa-calendar-alt"></i> ${item.year}</span>` : ''}
           </div>
 
 

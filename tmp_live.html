@@ -3232,14 +3232,11 @@ function renderListings() {
           </div>
 
           <div class="specs-grid">
-            ${currentTab === 'properties' ? `
-              <span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>
-              <span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>
-              <span class="spec-chip"><i class="fas fa-calendar-alt"></i> سال ساخت: ${item.year}</span>
-            ` : `
-              <span class="spec-chip"><i class="fas fa-car"></i> ${item.category}</span>
-              <span class="spec-chip"><i class="fas fa-tachometer-alt"></i> ${item.specs}</span>
-            `}
+            ${item.category ? `<span class="spec-chip"><i class="fas fa-tag"></i> ${item.category}</span>` : ''}
+            ${(item.meterage && Number(item.meterage) > 0) ? `<span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>` : ''}
+            ${(item.rooms && Number(item.rooms) > 0) ? `<span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
+            ${(item.specs) ? `<span class="spec-chip"><i class="fas fa-info-circle"></i> ${item.specs}</span>` : ''}
+            ${(item.year && ((item.meterage && Number(item.meterage) > 0) || item.type === 'car')) ? `<span class="spec-chip"><i class="fas fa-calendar-alt"></i> ${item.year}</span>` : ''}
           </div>
 
 
@@ -3864,17 +3861,20 @@ window.handleAddListing = async function(e) {
   const isTrade = document.getElementById("newTrade") ? document.getElementById("newTrade").checked : false;
   const listingType = currentTab === 'cars' ? 'car' : 'property';
 
+  const isRealEstateCat = /املاک|آپارتمان|ویلا|خانه|مغازه|تجاری|زمین|انبار|سوله|باغ|کلنگی/.test(category);
+  const isCarCat = /خودرو|ماشین|سواری|شاسی|وانت|موتور|تراکتور/.test(category);
+  const numPrice = parseInt(price, 10) || 0;
   const newItem = {
-    type: listingType,
+    type: isCarCat ? 'car' : listingType,
     title: title,
     category: category,
     neighborhood: neighborhood,
-    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,
-    priceFormatted: price + " میلیون",
-    pricePerMeter: listingType === 'property' ? "توافقی" : "",
-    meterage: listingType === 'property' ? 120 : 0,
-    rooms: listingType === 'property' ? 2 : 0,
-    year: "۱۴۰۳",
+    price: numPrice > 0 ? numPrice * 1000000 : 0,
+    priceFormatted: numPrice > 0 ? (numPrice + " میلیون") : "توافقی",
+    pricePerMeter: isRealEstateCat ? "توافقی" : "",
+    meterage: 0,
+    rooms: 0,
+    year: (isRealEstateCat || isCarCat) ? "۱۴۰۳" : "",
     urgent: isUrgent,
     trade: isTrade,
     source: "ثبت مستقیم در پیران‌سنتر",
