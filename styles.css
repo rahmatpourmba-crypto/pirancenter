@@ -254,8 +254,6 @@ body {
 
 .hero-headline .highlight-gradient {
   color: var(--brand-red);
-  border-bottom: 3px solid var(--brand-red);
-  padding-bottom: 2px;
 }
 
 .hero-subtitle {
