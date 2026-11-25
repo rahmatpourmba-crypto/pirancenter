@@ -86,6 +86,8 @@ ${urgentBadge}${tradeBadge}${specsInfo}${meterageInfo}
 🌐 مشاهده در وب‌اپلیکیشن پیران‌سنتر:
 https://pirancenter.shahramsade87.workers.dev
 
+🛟 پشتیبانی و ارتباط با مدیریت: @Ra63im
+
 ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
 🆔 کانال رسمی: ${channel}`;
 
@@ -162,6 +164,29 @@ export default {
 
 
     // ----------------- TELEGRAM API -----------------
+    if (url.pathname === '/api/telegram/set-channel-photo') {
+      try {
+        const b64 = await env.PIRANCENTER_KV.get('channel_logo_b64');
+        if (!b64) {
+          return Response.json({ ok: false, error: 'Logo not found in KV' }, { status: 404, headers: corsHeaders });
+        }
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const form = new FormData();
+        form.append('chat_id', TELEGRAM_CHANNEL);
+        form.append('photo', new Blob([bytes], { type: 'image/png' }), 'pirancenter_logo.png');
+        const tgResp = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setChatPhoto`, {
+          method: 'POST',
+          body: form
+        });
+        const data = await tgResp.json();
+        return Response.json(data, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ ok: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
     if (url.pathname === '/api/telegram/test-admin') {
       const testRes = await sendAdminPaymentNotification({
         id: 'test_' + Date.now(),
