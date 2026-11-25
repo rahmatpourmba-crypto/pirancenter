@@ -1,6 +1,47 @@
 
 const TELEGRAM_BOT_TOKEN = "9290190703:AAHBPM0tBHVsLZvD_B9fcvQleIJWe5IdxYM";
 const TELEGRAM_CHANNEL = "@piran_cinter";
+const ADMIN_TELEGRAM_CHAT_ID = "1465662511";
+
+async function sendAdminPaymentNotification(payment, botToken = TELEGRAM_BOT_TOKEN, chatId = ADMIN_TELEGRAM_CHAT_ID) {
+  try {
+    const cleanPhone = (payment.phone || '').replace(/^0/, '');
+    const waNumber = cleanPhone ? `98${cleanPhone}` : '989141688217';
+    const text = `💰 فیش واریزی جدید در پیران‌سنتر ثبت شد!
+
+📦 سرویس: ${payment.plan_name}
+💵 مبلغ: ${Number(payment.amount || 0).toLocaleString()} تومان
+🔢 کد رهگیری: ${payment.ref_code}
+💳 ۴ رقم آخر کارت: ${payment.card_last4}
+📞 موبایل کاربر: ${payment.phone}
+🆔 شناسه فیش: ${payment.id}
+
+جهت بررسی و تایید فوری وارد پنل مدیریت شوید:`;
+
+    const resp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: text,
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: "🛡️ ورود به پنل مدیریت (/admin)", url: "https://pirancenter.shahramsade87.workers.dev/admin" }
+            ],
+            [
+              { text: "💬 پیام به کاربر در واتس‌اپ", url: `https://wa.me/${waNumber}` }
+            ]
+          ]
+        }
+      })
+    });
+    return await resp.json();
+  } catch (err) {
+    console.error('Admin Telegram notify error:', err);
+    return { ok: false, error: err.message };
+  }
+}
 
 async function sendToTelegramChannel(item, botToken = TELEGRAM_BOT_TOKEN, channel = TELEGRAM_CHANNEL) {
   try {
@@ -104,6 +145,18 @@ export default {
 
 
     // ----------------- TELEGRAM API -----------------
+    if (url.pathname === '/api/telegram/test-admin') {
+      const testRes = await sendAdminPaymentNotification({
+        id: 'test_' + Date.now(),
+        plan_name: 'تست اتصال اطلاع‌رسانی فوری پنل مدیریت',
+        amount: 50000,
+        ref_code: 'TEST-1465662511',
+        card_last4: '9556',
+        phone: '09141688217'
+      });
+      return Response.json({ success: Boolean(testRes && testRes.ok), telegram: testRes }, { headers: corsHeaders });
+    }
+
     if (url.pathname === '/api/telegram/me') {
       try {
         const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe`);
@@ -483,10 +536,19 @@ self.addEventListener('fetch', (e) => {
           'INSERT INTO payments (id, plan_name, amount, ref_code, card_last4, phone, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)'
         ).bind(id, plan_name, amount, ref_code, card_last4, phone, status).run();
 
+        let adminNotified = false;
+        try {
+          const tgRes = await sendAdminPaymentNotification({ id, plan_name, amount, ref_code, card_last4, phone });
+          adminNotified = Boolean(tgRes && tgRes.ok);
+        } catch (tgErr) {
+          console.warn('Payment TG notify failed:', tgErr);
+        }
+
         return Response.json({
           success: true,
           message: 'رسید کارت‌به‌کارت با موفقیت در پایگاه داده ثبت شد.',
-          paymentId: id
+          paymentId: id,
+          adminNotified: adminNotified
         }, { headers: corsHeaders });
       } catch (err) {
         return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
