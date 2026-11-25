@@ -2288,27 +2288,56 @@ footer strong {
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label class="form-label">دسته‌بندی</label>
-            <select id="newCategory" class="input-field select-field">
-              <option value="آپارتمان">آپارتمان</option>
-              <option value="ویلایی">خانه ویلایی</option>
-              <option value="تجاری">تجاری / مغازه</option>
-              <option value="زمین">زمین</option>
-              <option value="سواری">خودرو سواری</option>
-              <option value="شاسی‌بلند">شاسی‌بلند</option>
-            </select>
+            <label class="form-label">دسته‌بندی (انتخاب یا تایپ)</label>
+            <input type="text" id="newCategory" list="piranCategoryList" class="input-field" placeholder="مثال: املاک، طلا، پارچه، استوک..." required>
+            <datalist id="piranCategoryList">
+              <option value="املاک و مستغلات">
+              <option value="خودرو و ماشین‌آلات">
+              <option value="استوک و معاوضه">
+              <option value="مرزنشینی و نوبت‌دهی">
+              <option value="پارچه و لباس کردی">
+              <option value="طلا، زرگری و صرافی">
+              <option value="گمرک و ترخیص کالا">
+              <option value="تاکسی و باربری">
+              <option value="پزشکان و سلامت">
+              <option value="کشاورزی و دامداری">
+              <option value="لوازم خانگی">
+              <option value="مواد غذایی و رستوران">
+              <option value="آرایشگاه و زیبایی">
+              <option value="ورزش و باشگاه‌ها">
+              <option value="نانوایی و قنادی">
+              <option value="موبایل و دیجیتال">
+              <option value="خدمات و کاریابی">
+              <option value="سایر نیازمندی‌ها">
+            </datalist>
           </div>
 
           <div class="form-group">
-            <label class="form-label">محله یا محدوده در پیرانشهر</label>
-            <select id="newNeighborhood" class="input-field select-field">
-              <option value="شهرک فرهنگیان">شهرک فرهنگیان</option>
-              <option value="خیابان قدس">خیابان قدس</option>
-              <option value="کهنه‌خانه">کهنه‌خانه</option>
-              <option value="زرگتن">زرگتن</option>
-              <option value="کمربندی">کمربندی</option>
-              <option value="جاده مرز تمرچین">جاده مرز تمرچین</option>
-            </select>
+            <label class="form-label">محله یا روستای پیرانشهر (قابل تایپ)</label>
+            <input type="text" id="newNeighborhood" list="piranLocationList" class="input-field" placeholder="محله یا روستای پیرانشهر را بنویسید..." required>
+            <datalist id="piranLocationList">
+              <option value="پیرانشهر (مرکز شهر)">
+              <option value="شهرک فرهنگیان">
+              <option value="خیابان قدس">
+              <option value="کهنه‌خانه">
+              <option value="زرگتن">
+              <option value="کمربندی">
+              <option value="جاده مرز تمرچین">
+              <option value="مرز تمرچین">
+              <option value="شین‌آباد">
+              <option value="کهنه‌لاهیجان">
+              <option value="پسوه">
+              <option value="گردکشانه">
+              <option value="جلدیان">
+              <option value="خورنج">
+              <option value="چیانه">
+              <option value="کاسه‌گران">
+              <option value="کانی‌سپی">
+              <option value="بادین‌آباد">
+              <option value="اندیزه">
+              <option value="کوپر">
+              <option value="لاوین">
+            </datalist>
           </div>
         </div>
 
