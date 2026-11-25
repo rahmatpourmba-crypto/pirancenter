@@ -322,12 +322,12 @@ function switchTab(tab) {
   if (tab === 'properties') {
     propBtn.classList.add("active");
     carBtn.classList.remove("active", "car-mode");
-    sectionTitle.innerText = "فایل‌های برگزیده املاک پیرانشهر";
+    sectionTitle.innerText = "آگهی‌های پیران‌سنتر";
     updateCategoryDropdownForProps();
   } else {
     carBtn.classList.add("active", "car-mode");
     propBtn.classList.remove("active");
-    sectionTitle.innerText = "فایل‌های اختصاصی نمایشگاه خودرو پیرانشهر";
+    sectionTitle.innerText = "آگهی‌های خودرو پیران‌سنتر";
     updateCategoryDropdownForCars();
   }
 
@@ -837,42 +837,81 @@ window.installPwaApp = async function() {
 
 };
 
-
-
-// Auto-suggest Web App install while browsing (if not already installed or recently dismissed)
-window.showPwaSuggestToast = function() {
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (isStandalone) return;
-  const dismissedAt = Number(localStorage.getItem('piran_pwa_dismissed') || '0');
-  if (Date.now() - dismissedAt < 24 * 60 * 60 * 1000) return;
-  if (document.getElementById('piranInstallToast')) return;
-
-  const toast = document.createElement('div');
-  toast.id = 'piranInstallToast';
-  toast.className = 'pwa-suggest-toast';
-  toast.innerHTML = `
-    <img src="/app_icon_512.png" alt="پیران‌سنتر" class="pwa-suggest-icon">
-    <div class="pwa-suggest-text">
-      <strong>نصب وب‌اپلیکیشن پیران‌سنتر</strong>
-      <span>دسترسی سریع با آیکون اختصاصی روی صفحه گوشی</span>
-    </div>
-    <button type="button" class="pwa-suggest-btn" onclick="installPwaApp()">نصب فوری</button>
-    <button type="button" class="pwa-suggest-close" onclick="dismissPwaSuggest()" aria-label="بستن">&times;</button>
-  `;
-  document.body.appendChild(toast);
-};
-
-window.dismissPwaSuggest = function() {
-  localStorage.setItem('piran_pwa_dismissed', String(Date.now()));
-  const el = document.getElementById('piranInstallToast');
-  if (el) el.remove();
-};
-
-window.addEventListener('appinstalled', () => {
-  const el = document.getElementById('piranInstallToast');
-  if (el) el.remove();
-});
-
-window.addEventListener('load', () => {
-  setTimeout(window.showPwaSuggestToast, 3500);
-});
+
+
+
+
+// Auto-suggest Web App install while browsing (if not already installed or recently dismissed)
+
+window.showPwaSuggestToast = function() {
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+  if (isStandalone) return;
+
+  const dismissedAt = Number(localStorage.getItem('piran_pwa_dismissed') || '0');
+
+  if (Date.now() - dismissedAt < 24 * 60 * 60 * 1000) return;
+
+  if (document.getElementById('piranInstallToast')) return;
+
+
+
+  const toast = document.createElement('div');
+
+  toast.id = 'piranInstallToast';
+
+  toast.className = 'pwa-suggest-toast';
+
+  toast.innerHTML = `
+
+    <img src="/app_icon_512.png" alt="پیران‌سنتر" class="pwa-suggest-icon">
+
+    <div class="pwa-suggest-text">
+
+      <strong>نصب وب‌اپلیکیشن پیران‌سنتر</strong>
+
+      <span>دسترسی سریع با آیکون اختصاصی روی صفحه گوشی</span>
+
+    </div>
+
+    <button type="button" class="pwa-suggest-btn" onclick="installPwaApp()">نصب فوری</button>
+
+    <button type="button" class="pwa-suggest-close" onclick="dismissPwaSuggest()" aria-label="بستن">&times;</button>
+
+  `;
+
+  document.body.appendChild(toast);
+
+};
+
+
+
+window.dismissPwaSuggest = function() {
+
+  localStorage.setItem('piran_pwa_dismissed', String(Date.now()));
+
+  const el = document.getElementById('piranInstallToast');
+
+  if (el) el.remove();
+
+};
+
+
+
+window.addEventListener('appinstalled', () => {
+
+  const el = document.getElementById('piranInstallToast');
+
+  if (el) el.remove();
+
+});
+
+
+
+window.addEventListener('load', () => {
+
+  setTimeout(window.showPwaSuggestToast, 3500);
+
+});
+
