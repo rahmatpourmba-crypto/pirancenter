@@ -743,3 +743,50 @@ window.sharePiranCenter = async function() {
 
 };
 
+
+
+// PWA Service Worker & 1-Click Install Handler
+window._deferredPwaPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW reg:', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window._deferredPwaPrompt = e;
+});
+
+window.addEventListener('appinstalled', () => {
+  window._deferredPwaPrompt = null;
+  const btn = document.getElementById('btnPwaInstall');
+  if (btn) btn.style.display = 'none';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isStandalone) {
+    const btn = document.getElementById('btnPwaInstall');
+    if (btn) btn.style.display = 'none';
+  }
+});
+
+window.installPwaApp = async function() {
+  if (window._deferredPwaPrompt) {
+    window._deferredPwaPrompt.prompt();
+    const { outcome } = await window._deferredPwaPrompt.userChoice;
+    if (outcome === 'accepted') {
+      window._deferredPwaPrompt = null;
+    }
+    return;
+  }
+  const ua = navigator.userAgent.toLowerCase();
+  const isIos = /iphone|ipad|ipod/.test(ua);
+  if (isIos) {
+    alert('📲 راهنمای نصب در آیفون (iOS):\n\n۱. در پایین مرورگر سافاری روی آیکون اشتراک‌گذاری (مربع با فلش رو به بالا) بزنید.\n۲. گزینه «Add to Home Screen» (افزودن به صفحه اصلی) را انتخاب و تایید کنید.\n\nاپلیکیشن پیران‌سنتر با آیکون رسمی روی صفحه گوشی شما نصب می‌شود!');
+  } else {
+    alert('📲 راهنمای نصب وب‌اپلیکیشن پیران‌سنتر:\n\n۱. روی منوی سه نقطه (⋮) در بالای مرورگر Chrome بزنید.\n۲. گزینه «Install app» یا «Add to Home screen» (نصب برنامه / افزودن به صفحه اصلی) را انتخاب کنید.\n\n(نکته: اگر از داخل تلگرام یا اینستاگرام باز کرده‌اید، ابتدا گزینه Open in Chrome را بزنید.)');
+  }
+};

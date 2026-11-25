@@ -1758,53 +1758,140 @@ footer strong {
 
 }
 
+
+
+
+
+/* Interactive Banner Buttons (Share App + Add Listing Hotspot) */
+
+.banner-hotspot-add {
+
+  position: absolute;
+
+  left: 47.4%;
+
+  top: 69.5%;
+
+  width: 15%;
+
+  height: 12.6%;
+
+  z-index: 4;
+
+  background: transparent;
+
+  border: none;
+
+  border-radius: 999px;
+
+  cursor: pointer;
+
+  transition: box-shadow 0.2s ease;
+
+}
+
+
+
+.banner-hotspot-add:hover {
+
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.75);
+
+}
+
+
+
+.banner-btn-share {
+
+  position: absolute;
+
+  left: 32.4%;
+
+  top: 69.5%;
+
+  width: 14.6%;
+
+  height: 12.6%;
+
+  z-index: 4;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 4px;
+
+  padding: 0 4px;
+
+  border-radius: 999px;
+
+  border: 1px solid rgba(52, 211, 153, 0.85);
+
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+
+  color: #FFFFFF;
+
+  font-family: 'Vazirmatn', sans-serif;
+
+  font-size: clamp(6.5px, 1.25vw, 13px);
+
+  font-weight: 800;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45);
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+}
+
+
+
+.banner-btn-share:hover {
+
+  transform: scale(1.04);
+
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.7);
+
+}
+
 
 
-/* Interactive Banner Buttons (Share App + Add Listing Hotspot) */
-.banner-hotspot-add {
-  position: absolute;
-  left: 47.4%;
-  top: 69.5%;
-  width: 15%;
-  height: 12.6%;
-  z-index: 4;
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: box-shadow 0.2s ease;
-}
-
-.banner-hotspot-add:hover {
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.75);
-}
-
-.banner-btn-share {
-  position: absolute;
-  left: 32.4%;
-  top: 69.5%;
-  width: 14.6%;
-  height: 12.6%;
-  z-index: 4;
+/* PWA Install Button */
+.btn-pwa-nav {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 4px;
-  border-radius: 999px;
-  border: 1px solid rgba(52, 211, 153, 0.85);
+  gap: 6px;
   background: linear-gradient(135deg, #059669 0%, #047857 100%);
   color: #FFFFFF;
-  font-family: 'Vazirmatn', sans-serif;
-  font-size: clamp(6.5px, 1.25vw, 13px);
-  font-weight: 800;
-  white-space: nowrap;
+  border: none;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3);
+  transition: all 0.2s ease;
 }
 
-.banner-btn-share:hover {
-  transform: scale(1.04);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.7);
+.btn-pwa-nav:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.45);
+}
+
+@media (max-width: 768px) {
+  .btn-pwa-nav {
+    padding: 7px 9px;
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .btn-pwa-nav span {
+    display: none;
+  }
 }

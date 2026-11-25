@@ -257,12 +257,31 @@ export default {
       });
     }
 
+    // ----------------- PWA SERVICE WORKER -----------------
+    if (url.pathname === '/sw.js') {
+      const swCode = `const CACHE_NAME = 'pirancenter-pwa-v1';
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});`;
+      return new Response(swCode, {
+        headers: {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'no-cache'
+        }
+      });
+    }
+
     // ----------------- PWA MANIFEST -----------------
     if (url.pathname === '/manifest.json') {
       const manifest = {
+        id: "/",
         name: "پیران‌سنتر | ویترین همیشه بازِ بازار پیرانشهر",
-        short_name: "پیران سنتر",
+        short_name: "پیران‌سنتر",
         start_url: "/",
+        scope: "/",
         display: "standalone",
         background_color: "#0F172A",
         theme_color: "#A62626",

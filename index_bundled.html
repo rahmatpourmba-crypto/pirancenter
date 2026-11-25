@@ -1867,6 +1867,80 @@ footer strong {
 }
 
 
+
+
+
+/* PWA Install Button */
+
+.btn-pwa-nav {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+
+  color: #FFFFFF;
+
+  border: none;
+
+  padding: 8px 13px;
+
+  border-radius: 9px;
+
+  font-size: 0.84rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3);
+
+  transition: all 0.2s ease;
+
+}
+
+
+
+.btn-pwa-nav:hover {
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.45);
+
+}
+
+
+
+@media (max-width: 768px) {
+
+  .btn-pwa-nav {
+
+    padding: 7px 9px;
+
+    font-size: 0.75rem;
+
+    gap: 4px;
+
+  }
+
+}
+
+
+
+@media (max-width: 420px) {
+
+  .btn-pwa-nav span {
+
+    display: none;
+
+  }
+
+}
+
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -1898,6 +1972,10 @@ footer strong {
           <i class="fas fa-user-shield"></i>
           <span>پنل مدیریت</span>
         </a>
+        <button id="btnPwaInstall" class="btn-pwa-nav" onclick="installPwaApp()" title="نصب مستقیم به صورت وب‌اپلیکیشن روی گوشی">
+          <i class="fas fa-mobile-alt"></i>
+          <span>نصب وب‌اپ</span>
+        </button>
         <button class="btn-pay-nav" onclick="openModal('payModal')">
           <i class="fas fa-credit-card"></i>
           <span>کارت به کارت</span>
@@ -3125,6 +3203,100 @@ window.sharePiranCenter = async function() {
   } catch (e) {
 
     prompt('لینک معرفی پیران‌سنتر را کپی و منتشر کنید:', shareUrl);
+
+  }
+
+};
+
+
+
+
+
+// PWA Service Worker & 1-Click Install Handler
+
+window._deferredPwaPrompt = null;
+
+
+
+if ('serviceWorker' in navigator) {
+
+  window.addEventListener('load', () => {
+
+    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW reg:', err));
+
+  });
+
+}
+
+
+
+window.addEventListener('beforeinstallprompt', (e) => {
+
+  e.preventDefault();
+
+  window._deferredPwaPrompt = e;
+
+});
+
+
+
+window.addEventListener('appinstalled', () => {
+
+  window._deferredPwaPrompt = null;
+
+  const btn = document.getElementById('btnPwaInstall');
+
+  if (btn) btn.style.display = 'none';
+
+});
+
+
+
+window.addEventListener('DOMContentLoaded', () => {
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+  if (isStandalone) {
+
+    const btn = document.getElementById('btnPwaInstall');
+
+    if (btn) btn.style.display = 'none';
+
+  }
+
+});
+
+
+
+window.installPwaApp = async function() {
+
+  if (window._deferredPwaPrompt) {
+
+    window._deferredPwaPrompt.prompt();
+
+    const { outcome } = await window._deferredPwaPrompt.userChoice;
+
+    if (outcome === 'accepted') {
+
+      window._deferredPwaPrompt = null;
+
+    }
+
+    return;
+
+  }
+
+  const ua = navigator.userAgent.toLowerCase();
+
+  const isIos = /iphone|ipad|ipod/.test(ua);
+
+  if (isIos) {
+
+    alert('📲 راهنمای نصب در آیفون (iOS):\n\n۱. در پایین مرورگر سافاری روی آیکون اشتراک‌گذاری (مربع با فلش رو به بالا) بزنید.\n۲. گزینه «Add to Home Screen» (افزودن به صفحه اصلی) را انتخاب و تایید کنید.\n\nاپلیکیشن پیران‌سنتر با آیکون رسمی روی صفحه گوشی شما نصب می‌شود!');
+
+  } else {
+
+    alert('📲 راهنمای نصب وب‌اپلیکیشن پیران‌سنتر:\n\n۱. روی منوی سه نقطه (⋮) در بالای مرورگر Chrome بزنید.\n۲. گزینه «Install app» یا «Add to Home screen» (نصب برنامه / افزودن به صفحه اصلی) را انتخاب کنید.\n\n(نکته: اگر از داخل تلگرام یا اینستاگرام باز کرده‌اید، ابتدا گزینه Open in Chrome را بزنید.)');
 
   }
 
