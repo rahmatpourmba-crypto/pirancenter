@@ -458,7 +458,7 @@ self.addEventListener('fetch', (e) => {
         }
 
         const countQuery = `SELECT COUNT(*) AS total FROM listings ${whereSql}`;
-        const dataQuery = `SELECT * FROM listings ${whereSql} ORDER BY urgent DESC, created_at DESC LIMIT ? OFFSET ?`;
+        const dataQuery = `SELECT * FROM listings ${whereSql} ORDER BY (CASE WHEN phone = '0914.......' THEN 1 ELSE 0 END) ASC, urgent DESC, created_at DESC LIMIT ? OFFSET ?`;
 
         const countStmt = env.DB.prepare(countQuery);
         const dataStmt = env.DB.prepare(dataQuery);
