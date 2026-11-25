@@ -969,12 +969,13 @@ body {
 
 /* Card-to-Card Payment Design */
 .bank-card-visual {
-  background: linear-gradient(135deg, #A62626, #781717);
+  background: linear-gradient(135deg, #0072BC 0%, #004E92 55%, #002F6C 100%);
   color: #FFFFFF;
   padding: 18px 20px;
-  border-radius: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(125, 211, 252, 0.4);
   margin-bottom: 18px;
-  box-shadow: 0 8px 20px rgba(166, 38, 38, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 78, 146, 0.38);
   position: relative;
   overflow: hidden;
 }
@@ -1018,7 +1019,7 @@ body {
 
 .btn-copy-card {
   background: #FFFFFF;
-  color: var(--brand-red);
+  color: #004E92;
   border: none;
   padding: 5px 12px;
   border-radius: 6px;
@@ -1032,7 +1033,7 @@ body {
 }
 
 .btn-copy-card:hover {
-  background: #FEE2E2;
+  background: #E0F2FE;
 }
 
 .plan-picker-grid {
@@ -1858,40 +1859,77 @@ footer strong {
 
 }
 
-
-
-/* PWA Install Button */
-.btn-pwa-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  color: #FFFFFF;
-  border: none;
-  padding: 8px 13px;
-  border-radius: 9px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3);
-  transition: all 0.2s ease;
-}
-
-.btn-pwa-nav:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.45);
-}
-
-@media (max-width: 768px) {
-  .btn-pwa-nav {
-    padding: 7px 9px;
-    font-size: 0.75rem;
-    gap: 4px;
-  }
-}
-
-@media (max-width: 420px) {
-  .btn-pwa-nav span {
-    display: none;
-  }
-}
+
+
+
+
+/* PWA Install Button */
+
+.btn-pwa-nav {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+
+  color: #FFFFFF;
+
+  border: none;
+
+  padding: 8px 13px;
+
+  border-radius: 9px;
+
+  font-size: 0.84rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3);
+
+  transition: all 0.2s ease;
+
+}
+
+
+
+.btn-pwa-nav:hover {
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.45);
+
+}
+
+
+
+@media (max-width: 768px) {
+
+  .btn-pwa-nav {
+
+    padding: 7px 9px;
+
+    font-size: 0.75rem;
+
+    gap: 4px;
+
+  }
+
+}
+
+
+
+@media (max-width: 420px) {
+
+  .btn-pwa-nav span {
+
+    display: none;
+
+  }
+
+}
+
