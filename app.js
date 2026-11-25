@@ -697,26 +697,49 @@ async function handlePaymentSubmit(e) {
 جهت فعال‌سازی آنی و کمتر از ۵ دقیقه، اطلاعات تاییدیه به پشتیبانی ارسال می‌شود.`);
   window.open(whatsappUrl, '_blank');
 }
-
-
-// Share & Introduce PiranCenter App
-window.sharePiranCenter = async function() {
-  const shareUrl = 'https://pirancenter.shahramsade87.workers.dev';
-  const shareTitle = 'پیران‌سنتر | بازار آنلاین پیرانشهر و مرز تمرچین';
-  const shareText = '🌟 پیران‌سنتر | بزرگترین بازار آنلاین خرید، فروش، املاک، خودرو، استوک، طلا، پارچه و خدمات پیرانشهر\n\nهمین الان رایگان آگهی ثبت کن یا فایل‌های شهر رو ببین:\n' + shareUrl + '\n\n📢 کانال تلگرام: https://t.me/piran_cinter';
-
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(shareText);
-    alert('✅ لینک و متن معرفی پیران‌سنتر کپی شد!\n\nحالا می‌توانید به راحتی در واتس‌اپ، تلگرام یا پیامک برای دوستان و گروه‌های پیرانشهر ارسال کنید:\n' + shareUrl);
-  } catch (e) {
-    prompt('لینک معرفی پیران‌سنتر را کپی و منتشر کنید:', shareUrl);
-  }
-};
+
+
+
+
+// Share & Introduce PiranCenter App
+
+window.sharePiranCenter = async function() {
+
+  const shareUrl = 'https://pirancenter.shahramsade87.workers.dev';
+
+  const shareTitle = 'پیران‌سنتر؛ ویترین همیشه بازِ بازار پیرانشهر';
+
+  const shareText = '🌟 پیران‌سنتر؛ ویترین همیشه بازِ بازار پیرانشهر\\nبزرگترین بازار آنلاین خرید، فروش، املاک، خودرو، استوک، طلا، پارچه و خدمات پیرانشهر و مرز تمرچین\n\nهمین الان رایگان آگهی ثبت کن یا فایل‌های شهر رو ببین:\n' + shareUrl + '\n\n📢 کانال تلگرام: https://t.me/piran_cinter';
+
+
+
+  if (navigator.share) {
+
+    try {
+
+      await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+
+      return;
+
+    } catch (err) {
+
+      if (err.name === 'AbortError') return;
+
+    }
+
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(shareText);
+
+    alert('✅ لینک و متن معرفی پیران‌سنتر کپی شد!\n\nحالا می‌توانید به راحتی در واتس‌اپ، تلگرام یا پیامک برای دوستان و گروه‌های پیرانشهر ارسال کنید:\n' + shareUrl);
+
+  } catch (e) {
+
+    prompt('لینک معرفی پیران‌سنتر را کپی و منتشر کنید:', shareUrl);
+
+  }
+
+};
+

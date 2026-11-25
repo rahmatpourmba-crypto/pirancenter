@@ -260,7 +260,7 @@ export default {
     // ----------------- PWA MANIFEST -----------------
     if (url.pathname === '/manifest.json') {
       const manifest = {
-        name: "پیران سنتر | بازار هوشمند نیازمندی‌ها و مرز تمرچین",
+        name: "پیران‌سنتر | ویترین همیشه بازِ بازار پیرانشهر",
         short_name: "پیران سنتر",
         start_url: "/",
         display: "standalone",
