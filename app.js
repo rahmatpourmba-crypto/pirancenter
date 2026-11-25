@@ -44,12 +44,12 @@ const PIRAN_DATA = {
       rooms: 3,
       year: "۱۴۰۲",
       urgent: true,
-      source: "کانال تلگرام املاک پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "قیمت ۸٪ زیر میانگین منطقه فرهنگیان (فرصت خرید عالی)",
       image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-      phone: "09141441234",
-      whatsapp: "989141688217"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "p2",
@@ -67,8 +67,8 @@ const PIRAN_DATA = {
       aiVerified: true,
       aiAnalysis: "قیمت منصفانه و کارشناسی‌شده",
       image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
-      phone: "09142005678",
-      whatsapp: "989142005678"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "p3",
@@ -82,12 +82,12 @@ const PIRAN_DATA = {
       rooms: 2,
       year: "۱۴۰۰",
       urgent: true,
-      source: "املاک بازرگانان پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "ملک با پتانسیل جهش قیمت تجاری و ترانزیت مرزی",
       image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-      phone: "09143449012",
-      whatsapp: "989143449012"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "p4",
@@ -101,12 +101,12 @@ const PIRAN_DATA = {
       rooms: 0,
       year: "زمین",
       urgent: false,
-      source: "دیوار پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "موقعیت رو به رشد و مناسب سرمایه‌گذاری کوتاه‌مدت",
       image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
-      phone: "09149883456",
-      whatsapp: "989149883456"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "p5",
@@ -120,12 +120,12 @@ const PIRAN_DATA = {
       rooms: 2,
       year: "۱۴۰۱",
       urgent: true,
-      source: "کانال تلگرام نیازمندی‌های پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "قیمت استثنایی و مالک شدیداً پول‌لازم",
       image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      phone: "09147771122",
-      whatsapp: "989147771122"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "p6",
@@ -139,12 +139,12 @@ const PIRAN_DATA = {
       rooms: 0,
       year: "۱۳۹۹",
       urgent: false,
-      source: "مشاور املاک امین پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "بالاترین نرخ بازدهی اجاره ماهانه در محدوده کمربندی",
       image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
-      phone: "09145558899",
-      whatsapp: "989145558899"
+      phone: "0914.......",
+      whatsapp: ""
     }
   ],
   cars: [
@@ -158,12 +158,12 @@ const PIRAN_DATA = {
       priceFormatted: "۴ میلیارد و ۹۰۰ میلیون",
       specs: "مدل ۲۰۱۶ | کارکرد ۱۲۰,۰۰۰ | اتوماتیک دودیفرانسیل",
       urgent: true,
-      source: "کانال ماشین‌داران پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "شاسی پلمپ، بدنه بدون رنگ، قیمت مناسب بازار مرزی",
       image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
-      phone: "09144440011",
-      whatsapp: "989144440011"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "c2",
@@ -175,12 +175,12 @@ const PIRAN_DATA = {
       priceFormatted: "۷۸۰ میلیون",
       specs: "مدل ۱۳۹۱ | کارکرد ۱۱۰,۰۰۰ | موتور و سرسیلندر فابریک 7L4",
       urgent: false,
-      source: "دیوار پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "سند آماده انتقال، فنی درجه یک به شرط کارشناس",
       image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
-      phone: "09143445566",
-      whatsapp: "989143445566"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "c3",
@@ -196,8 +196,8 @@ const PIRAN_DATA = {
       aiVerified: true,
       aiAnalysis: "فوق‌العاده تمیز، موتور پلمپ، آماده تحویل فوری",
       image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-      phone: "09141112233",
-      whatsapp: "989141112233"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "c4",
@@ -209,12 +209,12 @@ const PIRAN_DATA = {
       priceFormatted: "۶۹۰ میلیون",
       specs: "مدل ۱۴۰۲ | کارکرد ۳۵,۰۰۰ | دیزل ۶ دنده کفی آجدار",
       urgent: false,
-      source: "کانال تلگرام خودرو غرب",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "فنی سالم، بدون بار سنگین، قیمت کف بازار",
       image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
-      phone: "09146663322",
-      whatsapp: "989146663322"
+      phone: "0914.......",
+      whatsapp: ""
     },
     {
       id: "c5",
@@ -226,12 +226,12 @@ const PIRAN_DATA = {
       priceFormatted: "۹۹۰ میلیون",
       specs: "مدل ۱۴۰۳ | صفر کیلومتر | گارانتی فعال کارت طلایی",
       urgent: true,
-      source: "نمایشگاه اتحاد پیرانشهر",
+      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
       aiVerified: true,
       aiAnalysis: "صفر خشک کمپانی زیر قیمت نمایندگی و بازار آزاد",
       image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80",
-      phone: "09148889900",
-      whatsapp: "989148889900"
+      phone: "0914.......",
+      whatsapp: ""
     }
   ]
 };
@@ -387,13 +387,14 @@ function renderListings() {
   }
 
   grid.innerHTML = filtered.map(item => {
+    const isSample = Boolean(item.isSample || (item.phone && item.phone.includes('...')) || (item.source && item.source.includes('نمونه')));
     return `
       <div class="listing-card card-3d">
         <div class="card-img-wrap">
           <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy">
           ${item.urgent ? `<span class="badge-urgent"><i class="fas fa-fire"></i> فروش فوری</span>` : ''} ${item.trade ? `<span class="badge-trade"><i class="fas fa-sync-alt"></i> معاوضه</span>` : ''}
           <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
-          
+          ${isSample ? `<span class="badge-sample"><i class="fas fa-info-circle"></i> آگهی نمونه و مثال (جهت راهنمایی)</span>` : ''}
         </div>
         <div class="card-content">
           <div class="card-price-row">
@@ -423,12 +424,21 @@ function renderListings() {
 
 
           <div class="card-actions">
-            <a href="tel:${item.phone}" class="btn-call">
-              <i class="fas fa-phone-alt"></i> تماس با مالک
-            </a>
-            <a href="https://wa.me/${item.whatsapp}?text=${encodeURIComponent('سلام، در مورد آگهی ' + item.title + ' در پیران‌سنتر پیام می‌دهم.')}" target="_blank" class="btn-whatsapp">
-              <i class="fab fa-whatsapp"></i> واتس‌اپ
-            </a>
+            ${isSample ? `
+              <button type="button" class="btn-call btn-sample-phone" onclick="alert('این آگهی صرفاً نمونه و مثال جهت راهنمایی و آموزش ثبت آگهی است و شماره تماس آن واقعی نمی‌باشد.')">
+                <i class="fas fa-phone-slash"></i> 0914....... (نمونه)
+              </button>
+              <button type="button" class="btn-whatsapp btn-sample-add" onclick="openModal('addModal')">
+                <i class="fas fa-plus-circle"></i> ثبت آگهی واقعی
+              </button>
+            ` : `
+              <a href="tel:${item.phone}" class="btn-call">
+                <i class="fas fa-phone-alt"></i> تماس با مالک
+              </a>
+              <a href="https://wa.me/${item.whatsapp}?text=${encodeURIComponent('سلام، در مورد آگهی ' + item.title + ' در پیران‌سنتر پیام می‌دهم.')}" target="_blank" class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> واتس‌اپ
+              </a>
+            `}
           </div>
         </div>
       </div>
@@ -594,8 +604,8 @@ function triggerChannelSync() {
         aiVerified: true,
         aiAnalysis: "موقعیت تجاری استثنایی تازه منتشرشده در تلگرام",
         image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
-        phone: "09141449988",
-        whatsapp: "989141449988"
+        phone: "0914.......",
+        whatsapp: ""
       });
     } else {
       PIRAN_DATA.cars.unshift({
@@ -612,8 +622,8 @@ function triggerChannelSync() {
         aiVerified: true,
         aiAnalysis: "سند آماده، فول آپشن زیر قیمت بازار دبی و منطقه",
         image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
-        phone: "09142223344",
-        whatsapp: "989142223344"
+        phone: "0914.......",
+        whatsapp: ""
       });
     }
 
