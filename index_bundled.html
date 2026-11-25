@@ -2117,6 +2117,134 @@ footer strong {
 }
 
 
+
+
+
+/* Compact Photo Upload in Add Listing Modal */
+
+.photo-upload-box {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.btn-upload-photo {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  background: #F3F4F6;
+
+  color: #1F2937;
+
+  border: 1px dashed #9CA3AF;
+
+  padding: 8px 12px;
+
+  border-radius: 9px;
+
+  font-size: 0.78rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.2s;
+
+}
+
+
+
+.btn-upload-photo:hover {
+
+  background: #FFF5F5;
+
+  border-color: var(--brand-red);
+
+  color: var(--brand-red);
+
+}
+
+
+
+.photo-preview-wrap {
+
+  position: relative;
+
+  width: 52px;
+
+  height: 52px;
+
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  border: 1px solid #D1D5DB;
+
+}
+
+
+
+.photo-preview-wrap img {
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+  display: block;
+
+}
+
+
+
+.btn-remove-photo {
+
+  position: absolute;
+
+  top: 2px;
+
+  right: 2px;
+
+  width: 18px;
+
+  height: 18px;
+
+  border-radius: 50%;
+
+  border: none;
+
+  background: rgba(220, 38, 38, 0.9);
+
+  color: #fff;
+
+  font-size: 12px;
+
+  line-height: 1;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -2521,7 +2649,21 @@ footer strong {
           </div>
         </div>
 
-                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+                <div class="form-group" style="margin-top: 4px;">
+          <label class="form-label">تصویر آگهی (اختیاری - گالری یا دوربین)</label>
+          <div class="photo-upload-box">
+            <input type="file" id="newImageFile" accept="image/*" style="display: none;" onchange="handleAdPhotoSelect(event)">
+            <button type="button" class="btn-upload-photo" onclick="document.getElementById('newImageFile').click()">
+              <i class="fas fa-camera"></i> انتخاب یا گرفتن عکس
+            </button>
+            <div id="newImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
+              <img id="newImagePreview" src="" alt="پیش‌نمایش عکس">
+              <button type="button" class="btn-remove-photo" onclick="clearAdPhoto()" title="حذف عکس">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
           <input type="checkbox" id="newTrade" style="width: 18px; height: 18px; accent-color: #2563EB;">
           <label for="newTrade" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #60A5FA;">
             🔄 مایل به معاوضه کالا با کالا هستم (با ملک، خودرو، طلا یا لوازم)

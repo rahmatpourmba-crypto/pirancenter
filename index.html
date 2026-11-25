@@ -409,7 +409,21 @@
           </div>
         </div>
 
-                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+                <div class="form-group" style="margin-top: 4px;">
+          <label class="form-label">تصویر آگهی (اختیاری - گالری یا دوربین)</label>
+          <div class="photo-upload-box">
+            <input type="file" id="newImageFile" accept="image/*" style="display: none;" onchange="handleAdPhotoSelect(event)">
+            <button type="button" class="btn-upload-photo" onclick="document.getElementById('newImageFile').click()">
+              <i class="fas fa-camera"></i> انتخاب یا گرفتن عکس
+            </button>
+            <div id="newImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
+              <img id="newImagePreview" src="" alt="پیش‌نمایش عکس">
+              <button type="button" class="btn-remove-photo" onclick="clearAdPhoto()" title="حذف عکس">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
           <input type="checkbox" id="newTrade" style="width: 18px; height: 18px; accent-color: #2563EB;">
           <label for="newTrade" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #60A5FA;">
             🔄 مایل به معاوضه کالا با کالا هستم (با ملک، خودرو، طلا یا لوازم)
