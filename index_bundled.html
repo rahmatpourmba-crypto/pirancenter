@@ -2275,6 +2275,47 @@ footer strong {
   box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);
 }
 
+/* Search Status & Back to Main Page Bar */
+.search-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 12px;
+}
+.search-status-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #E5E7EB;
+}
+.btn-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-back-home:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -2490,8 +2531,9 @@ footer strong {
   <section class="filter-container">
     <div class="search-box-glass glass">
       <div class="filter-grid">
-        <div class="input-field-wrap">
-          <input type="text" id="searchInput" class="input-field" placeholder="نام کالا، خدمات، ملک یا خودرو را بنویسید (مثلاً: پرده، طراحی سایت، آپارتمان)...">
+        <div class="input-field-wrap" style="position: relative;">
+          <input type="text" id="searchInput" class="input-field" placeholder="نام کالا، خدمات، ملک یا خودرو را بنویسید (مثلاً: پرده، طراحی سایت، آپارتمان)..." style="padding-left: 36px;">
+          <button type="button" id="btnClearSearch" onclick="resetFilters(false)" title="پاک کردن جستجو" style="display: none; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.14); color: #fff; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; align-items: center; justify-content: center;">&times;</button>
         </div>
 
         <div class="input-field-wrap">
@@ -2590,6 +2632,14 @@ footer strong {
       <div id="listingsCount" class="section-count">
         بارگذاری...
       </div>
+    </div>
+
+        <!-- Search / Filter Return Bar -->
+    <div id="searchStatusBar" class="search-status-bar" style="display: none;">
+      <div id="searchStatusText" class="search-status-text"></div>
+      <button type="button" class="btn-back-home" onclick="resetFilters(true)">
+        <i class="fas fa-arrow-right"></i> بازگشت به صفحه اصلی (همه آگهی‌ها)
+      </button>
     </div>
 
     <!-- The 3D Cards Grid -->
@@ -3231,6 +3281,21 @@ function renderListings() {
 
   document.getElementById("listingsCount").innerText = `${filtered.length} فایل فعال`;
 
+  const isFiltered = Boolean(normQuery || neighborhood !== "all" || category !== "all");
+  const statusBar = document.getElementById("searchStatusBar");
+  const statusText = document.getElementById("searchStatusText");
+  const clearBtn = document.getElementById("btnClearSearch");
+  if (clearBtn) clearBtn.style.display = rawQuery ? "flex" : "none";
+  if (statusBar && statusText) {
+    if (isFiltered) {
+      statusBar.style.display = "flex";
+      const label = rawQuery ? `نتایج جستجو برای «${rawQuery}» (${filtered.length} مورد)` : `فیلتر فعال (${filtered.length} مورد)`;
+      statusText.innerHTML = `<i class="fas fa-search" style="color:#34D399;"></i> <span>${label}</span>`;
+    } else {
+      statusBar.style.display = "none";
+    }
+  }
+
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
@@ -3327,11 +3392,22 @@ function init3DCardTilt() {
 }
 
 // Reset Filters
-function resetFilters() {
-  document.getElementById("searchInput").value = "";
-  document.getElementById("neighborhoodFilter").value = "all";
-  document.getElementById("categoryFilter").value = "all";
+function resetFilters(scrollToSearch = false) {
+  const s = document.getElementById("searchInput");
+  const n = document.getElementById("neighborhoodFilter");
+  const c = document.getElementById("categoryFilter");
+  if (s) s.value = "";
+  if (n) n.value = "all";
+  if (c) c.value = "all";
+  if (typeof onlyUrgentFilter !== 'undefined') onlyUrgentFilter = false;
+  if (typeof onlyTradeFilter !== 'undefined') onlyTradeFilter = false;
+  document.querySelectorAll('.quick-tag.active').forEach(el => el.classList.remove('active'));
   renderListings();
+  if (scrollToSearch) {
+    const searchWrap = document.querySelector('.filter-container');
+    if (searchWrap) searchWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 // Setup Event Listeners

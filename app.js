@@ -263,6 +263,21 @@ function renderListings() {
 
   document.getElementById("listingsCount").innerText = `${filtered.length} فایل فعال`;
 
+  const isFiltered = Boolean(normQuery || neighborhood !== "all" || category !== "all");
+  const statusBar = document.getElementById("searchStatusBar");
+  const statusText = document.getElementById("searchStatusText");
+  const clearBtn = document.getElementById("btnClearSearch");
+  if (clearBtn) clearBtn.style.display = rawQuery ? "flex" : "none";
+  if (statusBar && statusText) {
+    if (isFiltered) {
+      statusBar.style.display = "flex";
+      const label = rawQuery ? `نتایج جستجو برای «${rawQuery}» (${filtered.length} مورد)` : `فیلتر فعال (${filtered.length} مورد)`;
+      statusText.innerHTML = `<i class="fas fa-search" style="color:#34D399;"></i> <span>${label}</span>`;
+    } else {
+      statusBar.style.display = "none";
+    }
+  }
+
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
@@ -359,11 +374,22 @@ function init3DCardTilt() {
 }
 
 // Reset Filters
-function resetFilters() {
-  document.getElementById("searchInput").value = "";
-  document.getElementById("neighborhoodFilter").value = "all";
-  document.getElementById("categoryFilter").value = "all";
+function resetFilters(scrollToSearch = false) {
+  const s = document.getElementById("searchInput");
+  const n = document.getElementById("neighborhoodFilter");
+  const c = document.getElementById("categoryFilter");
+  if (s) s.value = "";
+  if (n) n.value = "all";
+  if (c) c.value = "all";
+  if (typeof onlyUrgentFilter !== 'undefined') onlyUrgentFilter = false;
+  if (typeof onlyTradeFilter !== 'undefined') onlyTradeFilter = false;
+  document.querySelectorAll('.quick-tag.active').forEach(el => el.classList.remove('active'));
   renderListings();
+  if (scrollToSearch) {
+    const searchWrap = document.querySelector('.filter-container');
+    if (searchWrap) searchWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 // Setup Event Listeners
