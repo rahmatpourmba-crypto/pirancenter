@@ -263,7 +263,7 @@
         </div>
 
         <div class="input-field-wrap">
-          <select class="input-field select-field">
+          <select id="priceFilter" class="input-field select-field">
             <option value="all">محدوده قیمت</option>
             <option value="1">زیر ۳ میلیارد تومان</option>
             <option value="2">۳ تا ۶ میلیارد تومان</option>
@@ -273,7 +273,7 @@
         </div>
 
         <div>
-          <button onclick="renderListings()" class="btn-add-listing" style="width: 100%; justify-content: center;">
+          <button type="button" onclick="executeSearch()" class="btn-add-listing" style="width: 100%; justify-content: center;">
             <i class="fas fa-search"></i>
             <span>جستجو</span>
           </button>

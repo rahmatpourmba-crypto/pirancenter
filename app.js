@@ -234,6 +234,7 @@ function renderListings() {
   const queryWords = normQuery ? normQuery.split(' ').filter(Boolean) : [];
   const neighborhood = document.getElementById("neighborhoodFilter")?.value || "all";
   const category = document.getElementById("categoryFilter")?.value || "all";
+  const priceRange = document.getElementById("priceFilter")?.value || "all";
 
   // When searching by product/service name, search across ALL listings regardless of tab
   const allItems = (PIRAN_DATA._all && PIRAN_DATA._all.length > 0)
@@ -245,7 +246,15 @@ function renderListings() {
   let scored = items.map((item, idx) => {
     const matchNeighborhood = (neighborhood === "all") || (item.neighborhood && normalizeFaSearch(item.neighborhood).includes(normalizeFaSearch(neighborhood)));
     const matchCategory = (category === "all") || (item.category && normalizeFaSearch(item.category).includes(normalizeFaSearch(category))) || (item.brand && normalizeFaSearch(item.brand).includes(normalizeFaSearch(category)));
-    if (!matchNeighborhood || !matchCategory) return null;
+    let matchPrice = true;
+    if (priceRange !== "all") {
+      const p = Number(item.price) || 0;
+      if (priceRange === "1") matchPrice = p > 0 && p < 3000000000;
+      else if (priceRange === "2") matchPrice = p >= 3000000000 && p <= 6000000000;
+      else if (priceRange === "3") matchPrice = p > 6000000000 && p <= 12000000000;
+      else if (priceRange === "4") matchPrice = p > 12000000000 || Boolean(item.urgent);
+    }
+    if (!matchNeighborhood || !matchCategory || !matchPrice) return null;
     const score = scoreListingRelevance(item, normQuery, queryWords);
     if (normQuery && score <= 0) return null;
     return { item, score, idx };
@@ -263,7 +272,7 @@ function renderListings() {
 
   document.getElementById("listingsCount").innerText = `${filtered.length} فایل فعال`;
 
-  const isFiltered = Boolean(normQuery || neighborhood !== "all" || category !== "all");
+  const isFiltered = Boolean(normQuery || neighborhood !== "all" || category !== "all" || priceRange !== "all");
   const statusBar = document.getElementById("searchStatusBar");
   const statusText = document.getElementById("searchStatusText");
   const clearBtn = document.getElementById("btnClearSearch");
@@ -374,7 +383,26 @@ function init3DCardTilt() {
 }
 
 // Reset Filters
+window.executeSearch = function() {
+  const inp = document.getElementById("searchInput");
+  const n = document.getElementById("neighborhoodFilter")?.value || "all";
+  const c = document.getElementById("categoryFilter")?.value || "all";
+  const p = document.getElementById("priceFilter")?.value || "all";
+  if (inp && !inp.value.trim() && n === "all" && c === "all" && p === "all") {
+    inp.focus();
+  }
+  renderListings();
+  const target = document.getElementById("searchStatusBar")?.style.display !== "none"
+    ? document.getElementById("searchStatusBar")
+    : document.getElementById("cardsGrid");
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.renderListings = renderListings;
+
 function resetFilters(scrollToSearch = false) {
+  const pf = document.getElementById("priceFilter");
+  if (pf) pf.value = "all";
   const s = document.getElementById("searchInput");
   const n = document.getElementById("neighborhoodFilter");
   const c = document.getElementById("categoryFilter");
@@ -397,6 +425,13 @@ function setupEventListeners() {
   document.getElementById("searchInput")?.addEventListener("input", renderListings);
   document.getElementById("neighborhoodFilter")?.addEventListener("change", renderListings);
   document.getElementById("categoryFilter")?.addEventListener("change", renderListings);
+  document.getElementById("priceFilter")?.addEventListener("change", renderListings);
+  document.getElementById("searchInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      window.executeSearch();
+    }
+  });
 
   // Language Toggle
   document.getElementById("btnLang")?.addEventListener("click", () => {
