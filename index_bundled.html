@@ -2491,7 +2491,7 @@ footer strong {
     <div class="search-box-glass glass">
       <div class="filter-grid">
         <div class="input-field-wrap">
-          <input type="text" id="searchInput" class="input-field" placeholder="جستجو در فایل‌ها (مثلاً: فرهنگیان، هایلوکس، قدس، ویلایی)...">
+          <input type="text" id="searchInput" class="input-field" placeholder="نام کالا، خدمات، ملک یا خودرو را بنویسید (مثلاً: پرده، طراحی سایت، آپارتمان)...">
         </div>
 
         <div class="input-field-wrap">
@@ -3128,20 +3128,106 @@ function updateCategoryDropdownForCars() {
 }
 
 // Render Listings Grid
+function normalizeFaSearch(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[يیى]/g, 'ی')
+    .replace(/[كک]/g, 'ک')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u200c\u200f\u064b-\u065f]/g, ' ')
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function editDistFa(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function scoreListingRelevance(item, normQuery, queryWords) {
+  if (!normQuery) return 1;
+  const t = normalizeFaSearch(item.title);
+  const c = normalizeFaSearch(item.category);
+  const s = normalizeFaSearch(item.specs);
+  const n = normalizeFaSearch(item.neighborhood);
+  const b = normalizeFaSearch(item.brand);
+
+  let score = 0;
+  if (t === normQuery) score += 120;
+  else if (t.startsWith(normQuery)) score += 70;
+  else if (t.includes(normQuery)) score += 45;
+
+  if (c.includes(normQuery)) score += 35;
+  if (s.includes(normQuery)) score += 20;
+  if (n.includes(normQuery)) score += 15;
+  if (b.includes(normQuery)) score += 20;
+
+  const targetWords = (t + ' ' + c + ' ' + s).split(' ').filter(Boolean);
+  for (const w of queryWords) {
+    if (w.length < 2) continue;
+    let matched = false;
+    if (t.includes(w)) { score += 20; matched = true; }
+    if (c.includes(w)) { score += 12; matched = true; }
+    if (s.includes(w)) { score += 8; matched = true; }
+    if (n.includes(w)) { score += 5; matched = true; }
+    if (!matched && w.length >= 3) {
+      const maxDist = w.length >= 6 ? 2 : 1;
+      for (const tw of targetWords) {
+        if (tw.length >= 3 && editDistFa(w, tw) <= maxDist) {
+          score += 6;
+          break;
+        }
+      }
+    }
+  }
+  return score;
+}
+
 function renderListings() {
   const grid = document.getElementById("cardsGrid");
-  const items = PIRAN_DATA[currentTab];
-  const query = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
+  const rawQuery = document.getElementById("searchInput")?.value.trim() || "";
+  const normQuery = normalizeFaSearch(rawQuery);
+  const queryWords = normQuery ? normQuery.split(' ').filter(Boolean) : [];
   const neighborhood = document.getElementById("neighborhoodFilter")?.value || "all";
   const category = document.getElementById("categoryFilter")?.value || "all";
 
-  // Filter items
-  const filtered = items.filter(item => {
-    const matchQuery = !query || item.title.toLowerCase().includes(query) || (item.specs && item.specs.toLowerCase().includes(query));
-    const matchNeighborhood = (neighborhood === "all") || (item.neighborhood && item.neighborhood.includes(neighborhood));
-    const matchCategory = (category === "all") || (item.category && item.category.includes(category)) || (item.brand && item.brand.includes(category));
-    return matchQuery && matchNeighborhood && matchCategory;
-  });
+  // When searching by product/service name, search across ALL listings regardless of tab
+  const allItems = (PIRAN_DATA._all && PIRAN_DATA._all.length > 0)
+    ? PIRAN_DATA._all
+    : (PIRAN_DATA.properties || []).concat(PIRAN_DATA.cars || []);
+  const items = normQuery ? allItems : (PIRAN_DATA[currentTab] || []);
+
+  // Filter & score by relevance
+  let scored = items.map((item, idx) => {
+    const matchNeighborhood = (neighborhood === "all") || (item.neighborhood && normalizeFaSearch(item.neighborhood).includes(normalizeFaSearch(neighborhood)));
+    const matchCategory = (category === "all") || (item.category && normalizeFaSearch(item.category).includes(normalizeFaSearch(category))) || (item.brand && normalizeFaSearch(item.brand).includes(normalizeFaSearch(category)));
+    if (!matchNeighborhood || !matchCategory) return null;
+    const score = scoreListingRelevance(item, normQuery, queryWords);
+    if (normQuery && score <= 0) return null;
+    return { item, score, idx };
+  }).filter(Boolean);
+
+  if (normQuery) {
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (Boolean(b.item.urgent) !== Boolean(a.item.urgent)) return b.item.urgent ? 1 : -1;
+      return a.idx - b.idx;
+    });
+  }
+
+  const filtered = scored.map(x => x.item);
 
   document.getElementById("listingsCount").innerText = `${filtered.length} فایل فعال`;
 
