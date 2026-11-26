@@ -1068,8 +1068,9 @@ window.handleEditListingSubmit = async function(e) {
     return;
   }
 
-  const priceNum = parseInt(price, 10) ? parseInt(price, 10) * 1000000 : 0;
-  const priceFormatted = price ? (priceNum >= 1000000000 ? (priceNum / 1000000000).toFixed(1) + ' میلیارد' : (priceNum / 1000000).toFixed(0) + ' میلیون') + ' تومان' : 'توافقی';
+  const numPrice = parseInt(price, 10) || 0;
+  const priceNum = numPrice > 0 ? numPrice * 1000000 : 0;
+  const priceFormatted = numPrice > 0 ? (numPrice + ' میلیون') : 'توافقی';
 
   const updatePayload = {
     id: id,

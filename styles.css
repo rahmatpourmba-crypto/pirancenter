@@ -2250,9 +2250,9 @@ footer strong {
   justify-content: center;
   gap: 6px;
   padding: 7px 12px;
-  background: rgba(245, 158, 11, 0.08);
-  color: #F59E0B;
-  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
   border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -2260,9 +2260,9 @@ footer strong {
   transition: all 0.25s ease;
 }
 .btn-edit-listing:hover {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: #F59E0B;
-  color: #FDE68A;
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10B981;
+  color: #A7F3D0;
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);
 }

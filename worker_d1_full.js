@@ -514,7 +514,7 @@ self.addEventListener('fetch', (e) => {
         const category = body.category || 'املاک و مستغلات';
         const neighborhood = body.neighborhood || 'پیرانشهر';
         const price = Number(body.price) || 0;
-        const price_formatted = body.priceFormatted || (price > 0 ? (price >= 1000000000 ? (price / 1000000000).toFixed(1) + ' میلیارد' : (price / 1000000).toFixed(0) + ' میلیون') + ' تومان' : 'توافقی');
+        const price_formatted = body.priceFormatted || (price > 0 ? (price / 1000000).toFixed(0) + ' میلیون' : 'توافقی');
         const price_per_meter = body.pricePerMeter || 'توافقی';
         const meterage = Number(body.meterage) || 0;
         const rooms = Number(body.rooms) || 0;
