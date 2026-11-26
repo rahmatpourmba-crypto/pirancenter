@@ -437,6 +437,11 @@ function renderListings() {
               </a>
             `}
           </div>
+          <div class="card-edit-row">
+            <button type="button" class="btn-edit-listing" onclick="openEditListingModal('${item.id}')">
+              <i class="fas fa-pen-to-square"></i> ویرایش آگهی
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -912,3 +917,218 @@ window.addEventListener('load', () => {
 
 });
 
+
+// ----------------- EDIT LISTING ENGINE -----------------
+window._piranEditSelectedImageDataUrl = "";
+
+window.openEditListingModal = function(id) {
+  const allListings = (PIRAN_DATA._all && PIRAN_DATA._all.length > 0)
+    ? PIRAN_DATA._all
+    : (PIRAN_DATA.properties || []).concat(PIRAN_DATA.cars || []);
+  const item = allListings.find(x => String(x.id) === String(id));
+  if (!item) {
+    alert("اطلاعات آگهی یافت نشد.");
+    return;
+  }
+
+  document.getElementById('editId').value = item.id;
+  document.getElementById('editOldPhone').value = item.phone || '';
+  document.getElementById('editTitle').value = item.title || '';
+  document.getElementById('editCategory').value = item.category || '';
+  document.getElementById('editNeighborhood').value = item.neighborhood || '';
+
+  let p = item.price ? (Number(item.price) / 1000000) : 0;
+  if (!p && item.priceFormatted) {
+    const m = String(item.priceFormatted).match(/\d+/);
+    if (m) p = parseInt(m[0], 10);
+  }
+  document.getElementById('editPrice').value = p || '';
+  document.getElementById('editPhone').value = item.phone && !item.phone.includes('...') ? item.phone : '';
+  document.getElementById('editMeterage').value = item.meterage || 0;
+  document.getElementById('editRooms').value = item.rooms || 0;
+  document.getElementById('editYear').value = item.year || '';
+  document.getElementById('editSpecs').value = item.specs || '';
+  document.getElementById('editTrade').checked = Boolean(item.trade);
+  document.getElementById('editUrgent').checked = Boolean(item.urgent);
+
+  // Check ownership in localStorage or Admin session
+  const authInput = document.getElementById('editAuthCode');
+  const authHint = document.getElementById('editAuthHint');
+  let myAds = {};
+  try { myAds = JSON.parse(localStorage.getItem('piran_my_ads') || '{}'); } catch (e) {}
+  const adminToken = localStorage.getItem('piran_admin_token') || sessionStorage.getItem('piran_admin_token') || '';
+
+  if (myAds[String(item.id)]) {
+    if (authInput) authInput.value = myAds[String(item.id)];
+    if (authHint) {
+      authHint.style.color = '#10B981';
+      authHint.innerText = '✅ مالکیت این آگهی روی دستگاه شما تأیید شده است.';
+    }
+  } else if (adminToken) {
+    if (authInput) authInput.value = adminToken;
+    if (authHint) {
+      authHint.style.color = '#60A5FA';
+      authHint.innerText = '🛡️ دسترسی مدیریت سایت فعال است (مجاز به ویرایش تمامی آگهی‌ها).';
+    }
+  } else {
+    if (authInput) authInput.value = '';
+    if (authHint) {
+      authHint.style.color = '#9CA3AF';
+      authHint.innerText = 'هر کاربر فقط با کد اختصاصی آگهی خود مجاز به ویرایش است. مدیریت سایت با رمز مدیریت به همه آگهی‌ها دسترسی دارد.';
+    }
+  }
+
+  window._piranEditSelectedImageDataUrl = "";
+  const prevWrap = document.getElementById('editImagePreviewWrap');
+  const prevImg = document.getElementById('editImagePreview');
+  const fileInput = document.getElementById('editImageFile');
+  if (fileInput) fileInput.value = "";
+  if (item.image) {
+    if (prevImg) prevImg.src = item.image;
+    if (prevWrap) prevWrap.style.display = 'block';
+  } else {
+    if (prevWrap) prevWrap.style.display = 'none';
+  }
+
+  openModal('editModal');
+};
+
+window.handleEditPhotoSelect = function(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 640;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.72);
+      window._piranEditSelectedImageDataUrl = compressed;
+      const prev = document.getElementById('editImagePreview');
+      const wrap = document.getElementById('editImagePreviewWrap');
+      if (prev && wrap) {
+        prev.src = compressed;
+        wrap.style.display = 'block';
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.clearEditPhoto = function() {
+  window._piranEditSelectedImageDataUrl = "";
+  const inp = document.getElementById('editImageFile');
+  if (inp) inp.value = "";
+  const wrap = document.getElementById('editImagePreviewWrap');
+  if (wrap) wrap.style.display = 'none';
+};
+
+window.handleEditListingSubmit = async function(e) {
+  e.preventDefault();
+  const submitBtn = e.target.querySelector('button[type="submit"]') || document.querySelector("#editModal button[type='submit']");
+  const origBtnText = submitBtn ? submitBtn.innerHTML : "";
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره تغییرات...';
+    submitBtn.disabled = true;
+  }
+
+  const id = document.getElementById("editId").value;
+  const authCode = (document.getElementById("editAuthCode")?.value || "").trim();
+  const title = document.getElementById("editTitle").value.trim();
+  const category = document.getElementById("editCategory").value.trim();
+  const neighborhood = document.getElementById("editNeighborhood").value.trim();
+  const price = document.getElementById("editPrice").value;
+  const phone = document.getElementById("editPhone").value.trim();
+  const meterage = Number(document.getElementById("editMeterage").value) || 0;
+  const rooms = Number(document.getElementById("editRooms").value) || 0;
+  const year = document.getElementById("editYear").value.trim();
+  const specs = document.getElementById("editSpecs").value.trim();
+  const isTrade = document.getElementById("editTrade").checked;
+  const isUrgent = document.getElementById("editUrgent").checked;
+
+  if (!authCode) {
+    alert("🔒 لطفاً کد ویرایش آگهی یا رمز مدیریت سایت را وارد نمایید.");
+    if (submitBtn) { submitBtn.innerHTML = origBtnText; submitBtn.disabled = false; }
+    return;
+  }
+
+  if (window.isNonPiranshahrCity && window.isNonPiranshahrCity(neighborhood)) {
+    alert("⚠️ خطا: سامانه پیران‌سنتر منحصراً مختص شهرستان پیرانشهر، مرز تمرچین و روستاهای تابعه است. ثبت محله یا شهرهای دیگر مجاز نمی‌باشد.");
+    if (submitBtn) { submitBtn.innerHTML = origBtnText; submitBtn.disabled = false; }
+    return;
+  }
+
+  const priceNum = parseInt(price, 10) ? parseInt(price, 10) * 1000000 : 0;
+  const priceFormatted = price ? (priceNum >= 1000000000 ? (priceNum / 1000000000).toFixed(1) + ' میلیارد' : (priceNum / 1000000).toFixed(0) + ' میلیون') + ' تومان' : 'توافقی';
+
+  const updatePayload = {
+    id: id,
+    authCode: authCode,
+    title: title,
+    category: category,
+    neighborhood: neighborhood,
+    price: priceNum,
+    priceFormatted: priceFormatted,
+    meterage: meterage,
+    rooms: rooms,
+    year: year,
+    specs: specs,
+    trade: isTrade,
+    urgent: isUrgent,
+    phone: phone,
+    whatsapp: '98' + phone.replace(/^0/, '')
+  };
+
+  if (window._piranEditSelectedImageDataUrl) {
+    updatePayload.image = window._piranEditSelectedImageDataUrl;
+  }
+
+  try {
+    const adminToken = localStorage.getItem('piran_admin_token') || sessionStorage.getItem('piran_admin_token') || '';
+    const headers = { 'Content-Type': 'application/json' };
+    if (adminToken) headers['Authorization'] = 'Bearer ' + adminToken;
+
+    const res = await fetch('/api/listings/update', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(updatePayload)
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      alert("❌ " + (json.error || "خطا در بروزرسانی آگهی"));
+      return;
+    }
+
+    const updateLocal = (list) => {
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx !== -1) {
+        list[idx] = { ...list[idx], ...updatePayload, priceFormatted: priceFormatted };
+      }
+    };
+    if (PIRAN_DATA.properties) updateLocal(PIRAN_DATA.properties);
+    if (PIRAN_DATA.cars) updateLocal(PIRAN_DATA.cars);
+    if (PIRAN_DATA._all) updateLocal(PIRAN_DATA._all);
+
+    closeModal('editModal');
+    renderListings();
+    alert("🎉 تغییرات آگهی با موفقیت در پایگاه داده ابری پیران‌سنتر ذخیره شد!");
+  } catch (err) {
+    console.error("Error updating listing:", err);
+    alert("❌ خطا در برقراری ارتباط با سرور: " + err.message);
+  } finally {
+    if (submitBtn) {
+      submitBtn.innerHTML = origBtnText;
+      submitBtn.disabled = false;
+    }
+  }
+};

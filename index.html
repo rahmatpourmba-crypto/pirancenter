@@ -423,6 +423,11 @@
           </div>
         </div>
 
+                <div class="form-group" style="margin-top: 4px;">
+          <label class="form-label">🔑 کد محرمانه ویرایش آگهی (اختیاری - ۴ رقم)</label>
+          <input type="text" id="newEditCode" class="input-field" maxlength="12" placeholder="مثلاً 1234 (اگر خالی باشد، سیستم کد خودکار می‌سازد)">
+        </div>
+
         <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
           <input type="checkbox" id="newTrade" style="width: 18px; height: 18px; accent-color: #2563EB;">
           <label for="newTrade" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #60A5FA;">
@@ -444,6 +449,118 @@
             <i class="fas fa-check"></i> ثبت و انتشار رایگان
           </button>
           <button type="button" class="btn-lang" onclick="closeModal('addModal')">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <!-- Modal: Edit Listing -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3><i class="fas fa-pen-to-square" style="color: #F59E0B;"></i> ویرایش اطلاعات آگهی</h3>
+        <button class="btn-close" onclick="closeModal('editModal')">&times;</button>
+      </div>
+
+      <form onsubmit="handleEditListingSubmit(event)">
+        <input type="hidden" id="editId">
+        <input type="hidden" id="editOldPhone">
+
+        <div class="form-group" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;">
+          <label class="form-label" style="color: #FBBF24; margin-bottom: 4px;">
+            <i class="fas fa-lock"></i> کد ویرایش آگهی (یا رمز مدیریت سایت)
+          </label>
+          <input type="password" id="editAuthCode" class="input-field" placeholder="کد ۴ رقمی ویرایش آگهی یا رمز مدیریت را وارد کنید" required>
+          <small id="editAuthHint" style="display:block; margin-top:4px; font-size:0.75rem; color:#9CA3AF;">
+            هر کاربر فقط با کد اختصاصی آگهی خود مجاز به ویرایش است. مدیریت سایت با رمز مدیریت به همه آگهی‌ها دسترسی دارد.
+          </small>
+        </div>
+
+
+
+        <div class="form-group">
+          <label class="form-label">عنوان آگهی</label>
+          <input type="text" id="editTitle" class="input-field" placeholder="عنوان کامل آگهی" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">دسته‌بندی (انتخاب یا تایپ)</label>
+            <input type="text" id="editCategory" list="piranCategoryList" class="input-field" placeholder="دسته‌بندی..." required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">محله یا روستای پیرانشهر</label>
+            <input type="text" id="editNeighborhood" list="piranLocationList" class="input-field" placeholder="محله پیرانشهر..." required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">قیمت کل (به میلیون تومان)</label>
+            <input type="number" id="editPrice" class="input-field" placeholder="مثال: 3500" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">شماره همراه آگهی‌دهنده (جهت تأیید)</label>
+            <input type="tel" id="editPhone" class="input-field" placeholder="0914xxxxxxx" required>
+          </div>
+        </div>
+
+        <div id="editSpecsRow" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+          <div class="form-group">
+            <label class="form-label">متراژ (اختیاری)</label>
+            <input type="number" id="editMeterage" class="input-field" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">تعداد خواب</label>
+            <input type="number" id="editRooms" class="input-field" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">سال ساخت / مدل</label>
+            <input type="text" id="editYear" class="input-field" placeholder="مثلاً: ۱۴۰۲">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 4px;">
+          <label class="form-label">مشخصات و توضیحات آگهی</label>
+          <input type="text" id="editSpecs" class="input-field" placeholder="توضیحات تکمیلی یا ویژگی‌های آگهی">
+        </div>
+
+        <div class="form-group" style="margin-top: 4px;">
+          <label class="form-label">تصویر آگهی (برای تغییر عکس قبلی)</label>
+          <div class="photo-upload-box">
+            <input type="file" id="editImageFile" accept="image/*" style="display: none;" onchange="handleEditPhotoSelect(event)">
+            <button type="button" class="btn-upload-photo" onclick="document.getElementById('editImageFile').click()">
+              <i class="fas fa-camera"></i> انتخاب یا تغییر عکس
+            </button>
+            <div id="editImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
+              <img id="editImagePreview" src="" alt="پیش‌نمایش عکس آگهی">
+              <button type="button" class="btn-remove-photo" onclick="clearEditPhoto()" title="حذف یا بازنشانی عکس">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+          <input type="checkbox" id="editTrade" style="width: 18px; height: 18px; accent-color: #2563EB;">
+          <label for="editTrade" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #60A5FA;">
+            🔄 مایل به معاوضه هستم
+          </label>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+          <input type="checkbox" id="editUrgent" style="width: 18px; height: 18px; accent-color: var(--danger);">
+          <label for="editUrgent" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #F87171;">
+            🔥 برچسب فروش فوری
+          </label>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; gap: 12px;">
+          <button type="submit" class="btn-add-listing" style="flex: 2; justify-content: center; background: linear-gradient(135deg, #F59E0B, #D97706); color: #000; font-weight: 800;">
+            <i class="fas fa-check"></i> ذخیره تغییرات آگهی
+          </button>
+          <button type="button" class="btn-lang" onclick="closeModal('editModal')" style="flex: 1;">انصراف</button>
         </div>
       </form>
     </div>
