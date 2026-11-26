@@ -2999,209 +2999,9 @@ window.toggleTradeFilter = function(tagEl) {
 };
 // Data Store for Piranshahr Real Estate & Cars
 const PIRAN_DATA = {
-  properties: [
-    {
-      id: "p1",
-      title: "آپارتمان تک‌واحدی لوکس ۱۵۰ متری با ویو ابدی",
-      category: "آپارتمان",
-      neighborhood: "شهرک فرهنگیان",
-      price: 4650000000,
-      priceFormatted: "۴ میلیارد و ۶۵۰ میلیون",
-      pricePerMeter: "۳۱ میلیون / متر",
-      meterage: 150,
-      rooms: 3,
-      year: "۱۴۰۲",
-      urgent: true,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "قیمت ۸٪ زیر میانگین منطقه فرهنگیان (فرصت خرید عالی)",
-      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "p2",
-      title: "خانه ویلایی دو کله با حیاط دلباز و پارکینگ مسقف",
-      category: "ویلایی",
-      neighborhood: "خیابان قدس (پیرانشهر)",
-      price: 6800000000,
-      priceFormatted: "۶ میلیارد و ۸۰۰ میلیون",
-      pricePerMeter: "۳۴ میلیون / متر",
-      meterage: 200,
-      rooms: 3,
-      year: "۱۳۹۸",
-      urgent: false,
-      source: "مشاور املاک پیران‌ملک",
-      aiVerified: true,
-      aiAnalysis: "قیمت منصفانه و کارشناسی‌شده",
-      image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "p3",
-      title: "سوله تجاری - انبار استراتژیک مرزی مناسب صادرات",
-      category: "تجاری/انبار",
-      neighborhood: "جاده مرز تمرچین",
-      price: 18500000000,
-      priceFormatted: "۱۸ میلیارد و ۵۰۰ میلیون",
-      pricePerMeter: "۱۸.۵ میلیون / متر",
-      meterage: 1000,
-      rooms: 2,
-      year: "۱۴۰۰",
-      urgent: true,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "ملک با پتانسیل جهش قیمت تجاری و ترانزیت مرزی",
-      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "p4",
-      title: "زمین مسکونی سند تک‌برگ با پروانه ساخت ۳ طبقه",
-      category: "زمین مسکونی",
-      neighborhood: "کهنه‌خانه",
-      price: 2400000000,
-      priceFormatted: "۲ میلیارد و ۴۰۰ میلیون",
-      pricePerMeter: "۱۶ میلیون / متر",
-      meterage: 150,
-      rooms: 0,
-      year: "زمین",
-      urgent: false,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "موقعیت رو به رشد و مناسب سرمایه‌گذاری کوتاه‌مدت",
-      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "p5",
-      title: "آپارتمان شیک خوش‌نقشه روبه‌نما در زرگتن",
-      category: "آپارتمان",
-      neighborhood: "زرگتن",
-      price: 3100000000,
-      priceFormatted: "۳ میلیارد و ۱۰۰ میلیون",
-      pricePerMeter: "۲۶ میلیون / متر",
-      meterage: 120,
-      rooms: 2,
-      year: "۱۴۰۱",
-      urgent: true,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "قیمت استثنایی و مالک شدیداً پول‌لازم",
-      image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "p6",
-      title: "مغازه تجاری سر نبش با پاخور عالی و دید کامل",
-      category: "تجاری/مغازه",
-      neighborhood: "کمربندی پیرانشهر",
-      price: 5200000000,
-      priceFormatted: "۵ میلیارد و ۲۰۰ میلیون",
-      pricePerMeter: "۸۰ میلیون / متر",
-      meterage: 65,
-      rooms: 0,
-      year: "۱۳۹۹",
-      urgent: false,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "بالاترین نرخ بازدهی اجاره ماهانه در محدوده کمربندی",
-      image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    }
-  ],
-  cars: [
-    {
-      id: "c1",
-      title: "تویوتا هایلوکس دوکابین فول آپشن بدون رنگ و خط",
-      category: "شاسی‌بلند / آفرود",
-      brand: "تویوتا",
-      neighborhood: "نمایشگاه مرکزی پیرانشهر",
-      price: 4900000000,
-      priceFormatted: "۴ میلیارد و ۹۰۰ میلیون",
-      specs: "مدل ۲۰۱۶ | کارکرد ۱۲۰,۰۰۰ | اتوماتیک دودیفرانسیل",
-      urgent: true,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "شاسی پلمپ، بدنه بدون رنگ، قیمت مناسب بازار مرزی",
-      image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "c2",
-      title: "پژو پارس ELX موتور زانتیا در حد صفر کلکسیونی",
-      category: "سواری",
-      brand: "ایران‌خودرو",
-      neighborhood: "خیابان قدس",
-      price: 780000000,
-      priceFormatted: "۷۸۰ میلیون",
-      specs: "مدل ۱۳۹۱ | کارکرد ۱۱۰,۰۰۰ | موتور و سرسیلندر فابریک 7L4",
-      urgent: false,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "سند آماده انتقال، فنی درجه یک به شرط کارشناس",
-      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "c3",
-      title: "تویوتا لندکروزر GXR V8 سفید صدفی استثنایی",
-      category: "شاسی‌بلند",
-      brand: "تویوتا",
-      neighborhood: "نمایشگاه اتومبیل شاهو پیرانشهر",
-      price: 11500000000,
-      priceFormatted: "۱۱ میلیارد و ۵۰۰ میلیون",
-      specs: "مدل ۲۰۱۳ | کارکرد ۱۴۵,۰۰۰ | فیس ۲۰۱۹ نیوفیس اصلی",
-      urgent: true,
-      source: "نمایشگاه تخصصی خودرو پیرانشهر",
-      aiVerified: true,
-      aiAnalysis: "فوق‌العاده تمیز، موتور پلمپ، آماده تحویل فوری",
-      image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "c4",
-      title: "نیسان زامیاد دیزل آپشنال لاستیک رادیال ۱۰۰٪",
-      category: "باری / وانت",
-      brand: "زامیاد",
-      neighborhood: "کاسه‌گران",
-      price: 690000000,
-      priceFormatted: "۶۹۰ میلیون",
-      specs: "مدل ۱۴۰۲ | کارکرد ۳۵,۰۰۰ | دیزل ۶ دنده کفی آجدار",
-      urgent: false,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "فنی سالم، بدون بار سنگین، قیمت کف بازار",
-      image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    },
-    {
-      id: "c5",
-      title: "دنا پلاس توربو اتوماتیک آپشنال مشکی آبنوس",
-      category: "سواری",
-      brand: "ایران‌خودرو",
-      neighborhood: "شهرک فرهنگیان",
-      price: 990000000,
-      priceFormatted: "۹۹۰ میلیون",
-      specs: "مدل ۱۴۰۳ | صفر کیلومتر | گارانتی فعال کارت طلایی",
-      urgent: true,
-      source: "نمونه و مثال (جهت راهنمایی و آموزش)",
-      aiVerified: true,
-      aiAnalysis: "صفر خشک کمپانی زیر قیمت نمایندگی و بازار آزاد",
-      image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80",
-      phone: "0914.......",
-      whatsapp: ""
-    }
-  ]
+  properties: [],
+  cars: [],
+  _all: []
 };
 
 // Current State
@@ -3258,11 +3058,12 @@ async function loadListingsFromApi() {
     const res = await fetch('/api/listings');
     if (!res.ok) return;
     const json = await res.json();
-    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+    if (json.success && Array.isArray(json.data)) {
       const props = json.data.filter(i => i.type === 'property');
       const cars = json.data.filter(i => i.type === 'car');
-      if (props.length > 0) PIRAN_DATA.properties = props;
-      if (cars.length > 0) PIRAN_DATA.cars = cars;
+      PIRAN_DATA.properties = props;
+      PIRAN_DATA.cars = cars;
+      PIRAN_DATA._all = json.data;
       renderListings();
       console.log('✅ ' + json.data.length + ' فایل از پایگاه داده SQL بارگذاری شد.');
     }
