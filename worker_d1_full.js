@@ -443,6 +443,108 @@ self.addEventListener('fetch', (e) => {
     }
 
     // ----------------- PUBLIC API -----------------
+    // API: GET /api/sponsor-banner
+    if (url.pathname === '/api/sponsor-banner' && request.method === 'GET') {
+      try {
+        const raw = await env.PIRANCENTER_KV.get('active_sponsor_banner');
+        if (!raw) return Response.json({ active: false }, { headers: corsHeaders });
+        const banner = JSON.parse(raw);
+        if (banner.expires_at && banner.expires_at < Date.now()) {
+          return Response.json({ active: false, expired: true }, { headers: corsHeaders });
+        }
+        return Response.json({ active: true, banner }, { headers: corsHeaders });
+      } catch (e) {
+        return Response.json({ active: false, error: e.message }, { headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/sponsor-banner/submit
+    if (url.pathname === '/api/sponsor-banner/submit' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const id = 'spon_' + Date.now();
+        const business_name = (body.business_name || '').trim() || 'کسب‌وکار بدون نام';
+        const phone = (body.phone || '').trim();
+        const link = (body.link || '').trim();
+        const plan_name = body.plan_name || 'رزرو بنر طلایی ۱ ماهه';
+        const amount = Number(body.amount) || 290000;
+        const ref_code = body.ref_code || '';
+        const card_last4 = body.card_last4 || '';
+        const image = body.image || '';
+
+        const reqData = {
+          id, business_name, phone, link, plan_name, amount,
+          ref_code, card_last4, image, created_at: new Date().toISOString()
+        };
+        await env.PIRANCENTER_KV.put('sponsor_req_' + id, JSON.stringify(reqData));
+
+        try {
+          await env.DB.prepare(
+            'INSERT INTO payments (id, plan_name, amount, ref_code, card_last4, phone, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)'
+          ).bind(id, `[بنر طلایی] ${business_name} - ${plan_name}`, amount, ref_code, card_last4, phone, 'pending_verification').run();
+        } catch (dbErr) {
+          console.warn('DB payment insert error:', dbErr);
+        }
+
+        try {
+          const tgText = `👑 درخواست جدید رزرو بنر طلایی پیران‌سنتر!\n\n🏢 کسب‌وکار: ${business_name}\n📞 تماس/واتساپ: ${phone}\n🔗 لینک: ${link || 'ندارد'}\n💰 پلن: ${plan_name} (${amount.toLocaleString()} تومان)\n🔢 کد رهگیری: ${ref_code}\n💳 ۴ رقم کارت: ${card_last4}\n🆔 شناسه: ${id}\n\nجهت فعال‌سازی، به پنل مدیریت (/admin) مراجعه فرمایید.`;
+          await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: ADMIN_TELEGRAM_CHAT_ID,
+              text: tgText
+            })
+          });
+        } catch (tgErr) {
+          console.warn('Telegram notify error:', tgErr);
+        }
+
+        return Response.json({
+          success: true,
+          message: 'درخواست و بنر شما با موفقیت ثبت شد.',
+          id
+        }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/admin/sponsor-banner/approve/:id
+    if (url.pathname.startsWith('/api/admin/sponsor-banner/approve/') && request.method === 'POST') {
+      try {
+        const id = url.pathname.split('/')[5];
+        const reqRaw = await env.PIRANCENTER_KV.get('sponsor_req_' + id);
+        if (!reqRaw) return Response.json({ success: false, message: 'Request not found' }, { status: 404, headers: corsHeaders });
+        const reqData = JSON.parse(reqRaw);
+
+        let days = 30;
+        if (reqData.plan_name && reqData.plan_name.includes('3')) days = 90;
+        if (reqData.plan_name && reqData.plan_name.includes('6')) days = 180;
+
+        const banner = {
+          business_name: reqData.business_name,
+          phone: reqData.phone,
+          link: reqData.link,
+          image: reqData.image,
+          plan_name: reqData.plan_name,
+          activated_at: Date.now(),
+          expires_at: Date.now() + days * 86400000
+        };
+        await env.PIRANCENTER_KV.put('active_sponsor_banner', JSON.stringify(banner));
+        await env.DB.prepare("UPDATE payments SET status = 'confirmed' WHERE id = ?").bind(id).run();
+        return Response.json({ success: true, message: 'بنر اسپانسر با موفقیت در بالای سایت فعال شد.', banner }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // API: POST /api/admin/sponsor-banner/clear
+    if (url.pathname === '/api/admin/sponsor-banner/clear' && request.method === 'POST') {
+      await env.PIRANCENTER_KV.delete('active_sponsor_banner');
+      return Response.json({ success: true, message: 'جایگاه بنر اسپانسر خالی شد.' }, { headers: corsHeaders });
+    }
+
     // API: GET/POST /api/stats/visit (Real site visit counter)
     if (url.pathname === '/api/stats/visit') {
       try {

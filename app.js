@@ -123,7 +123,185 @@ async function loadSiteVisits() {
   }
 }
 
+
+// ----------------- SPONSOR BANNER RESERVATION & UPLOAD ENGINE -----------------
+window.selectedSponsorPlan = { name: '۱ ماهه', price: 290000 };
+window._sponsorSelectedImageDataUrl = "";
+
+window.selectSponsorPlan = function(planKey, price, el) {
+  document.querySelectorAll('#sponsorModal .plan-card-option').forEach(card => card.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  const names = { '1month': '۱ ماهه', '3month': '۳ ماهه ویژه', '6month': '۶ ماهه طلایی' };
+  window.selectedSponsorPlan = { name: names[planKey] || '۱ ماهه', price: price };
+};
+
+window.handleSponsorPhotoSelect = function(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 1080;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.80);
+      window._sponsorSelectedImageDataUrl = compressed;
+      const prev = document.getElementById('sponsorImagePreview');
+      const wrap = document.getElementById('sponsorImagePreviewWrap');
+      if (prev && wrap) {
+        prev.src = compressed;
+        wrap.style.display = 'block';
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.clearSponsorPhoto = function() {
+  window._sponsorSelectedImageDataUrl = "";
+  const inp = document.getElementById('sponsorImageFile');
+  if (inp) inp.value = "";
+  const wrap = document.getElementById('sponsorImagePreviewWrap');
+  if (wrap) wrap.style.display = 'none';
+};
+
+window.handleSponsorSubmit = async function(e) {
+  e.preventDefault();
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const origBtnText = submitBtn ? submitBtn.innerHTML : "";
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ارسال بنر و اطلاعات...';
+    submitBtn.disabled = true;
+  }
+
+  const business = (document.getElementById("sponsorBusiness")?.value || "").trim();
+  const phone = (document.getElementById("sponsorPhone")?.value || "").trim();
+  const link = (document.getElementById("sponsorLink")?.value || "").trim();
+  const refCode = (document.getElementById("sponsorRefCode")?.value || "").trim();
+  const cardLast4 = (document.getElementById("sponsorCardLast4")?.value || "").trim();
+
+  if (!window._sponsorSelectedImageDataUrl) {
+    alert("⚠️ لطفاً عکس یا بنر تبلیغاتی کسب‌وکار خود را انتخاب فرمایید.");
+    if (submitBtn) { submitBtn.innerHTML = origBtnText; submitBtn.disabled = false; }
+    return;
+  }
+
+  const planName = window.selectedSponsorPlan?.name || "اسپانسرینگ بنر طلایی ویژه";
+  const planPrice = window.selectedSponsorPlan?.price || 150000;
+
+  // 1. Log payment in D1 & send instant Telegram notification to Mr. Rahmatpour
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: `بنر VIP: ${business}`,
+        amount: planPrice,
+        ref_code: refCode,
+        card_last4: cardLast4,
+        phone: phone
+      })
+    });
+  } catch (payErr) {
+    console.warn("Payment log error:", payErr);
+  }
+
+  // 2. Also attempt /api/sponsor-banner/submit if available
+  try {
+    const payload = {
+      business_name: business,
+      phone: phone,
+      link: link,
+      plan_name: planName,
+      amount: planPrice,
+      ref_code: refCode,
+      card_last4: cardLast4,
+      image: window._sponsorSelectedImageDataUrl
+    };
+    await fetch('/api/sponsor-banner/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => null);
+  } catch (ign) {}
+
+  // 3. Save banner locally
+  try {
+    localStorage.setItem('piran_my_sponsor_preview', JSON.stringify({
+      business_name: business,
+      phone: phone,
+      link: link,
+      image: window._sponsorSelectedImageDataUrl,
+      submitted_at: Date.now()
+    }));
+  } catch (le) {}
+
+  closeModal('sponsorModal');
+  alert("🎉 فیش واریز و بنر تبلیغاتی «" + business + "» با موفقیت ثبت شد!\n\nاطلاعات و تصویر بنر جهت بررسی و فعال‌سازی فوری به واتساپ و تلگرام مدیریت پیران‌سنتر ارسال گردید.");
+
+  const msg = `سلام آقای رحمت‌پور (مدیریت پیران‌سنتر)، من بنر تبلیغاتی «${business}» را برای «${planName}» در سایت پیران‌سنتر ثبت و واریز کردم.\nکد رهگیری: ${refCode}\n۴ رقم آخر کارت: ${cardLast4}\nشماره تماس: ${phone}\nلینک: ${link || 'ندارد'}`;
+  window.open(`https://wa.me/989141688217?text=${encodeURIComponent(msg)}`, '_blank');
+
+  if (submitBtn) {
+    submitBtn.innerHTML = origBtnText;
+    submitBtn.disabled = false;
+  }
+};
+
+window.loadActiveSponsorBanner = async function() {
+  try {
+    const res = await fetch('/api/sponsor-banner');
+    if (!res.ok) return;
+    const json = await res.json();
+    const defView = document.getElementById('adSponsorDefaultView');
+    const actView = document.getElementById('adSponsorActiveView');
+    if (json.active && json.banner && actView && defView) {
+      const b = json.banner;
+      const targetUrl = b.link || ('https://wa.me/98' + (b.phone || '').replace(/^0/, ''));
+      actView.innerHTML = `
+        <div>
+          <div class="ad-sponsor-badge">
+            <i class="fas fa-crown" style="color: #F59E0B;"></i>
+            <span>حامی طلایی پیران‌سنتر</span>
+          </div>
+          <div class="sponsor-active-img-wrap">
+            <img src="${b.image}" alt="${b.business_name}" class="sponsor-active-img">
+          </div>
+          <div class="sponsor-active-meta">
+            <span class="sponsor-active-title">${b.business_name}</span>
+            <span style="font-size:0.75rem; color:#A7F3D0;"><i class="fas fa-check-circle"></i> تایید شده</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <a href="${targetUrl}" target="_blank" class="btn-ad-reserve" style="flex:1;">
+            <i class="fas fa-external-link-alt"></i>
+            <span>مشاهده و ارتباط با کسب‌وکار</span>
+          </a>
+          <button type="button" onclick="openModal('sponsorModal')" class="btn-food-add" style="font-size:0.76rem; padding:6px 10px;">
+            <span>رزرو نوبت بعدی</span>
+          </button>
+        </div>
+      `;
+      defView.style.display = 'none';
+      actView.style.display = 'flex';
+    }
+  } catch (e) {
+    console.warn("Active sponsor load err:", e);
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
+  loadActiveSponsorBanner();
   loadSiteVisits();
   renderListings();
   loadListingsFromApi();

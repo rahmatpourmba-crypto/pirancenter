@@ -94,25 +94,37 @@
         </div>
       </div>
 
-      <!-- 2. VIP Ad Rental Slot (Restaurants, Catering, Local Businesses) -->
-      <div class="ad-sponsor-card">
-        <div>
-          <div class="ad-sponsor-badge">
-            <i class="fas fa-crown" style="color: #F59E0B;"></i>
-            <span>ویترین VIP و پربازدید شهر</span>
+      <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
+      <div id="adSponsorSlotContainer" class="ad-sponsor-card">
+        <div id="adSponsorDefaultView" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+          <div>
+            <div class="ad-sponsor-badge">
+              <i class="fas fa-crown" style="color: #F59E0B;"></i>
+              <span>ویترین VIP و پربازدید شهر</span>
+            </div>
+            <div class="ad-sponsor-title">
+              <i class="fas fa-bullhorn" style="color: #FBBF24;"></i>
+              <span>جایگاه اجاره تبلیغات و اسپانسرینگ</span>
+            </div>
+            <p class="ad-sponsor-desc">
+              ویژه تمامی مشاغل، اصناف، فروشگاه‌ها، شرکت‌ها، پزشکان، خدمات، رستوران‌ها و بازرگانان شهرستان پیرانشهر و تمرچین. بنر طلایی شما در بالاترین نقطه دید هزاران همشهری قرار می‌گیرد.
+            </p>
           </div>
-          <div class="ad-sponsor-title">
-            <i class="fas fa-bullhorn" style="color: #FBBF24;"></i>
-            <span>جایگاه اجاره تبلیغات و اسپانسرینگ</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-ad-reserve" onclick="openModal('sponsorModal')" style="flex: 1; border: none; cursor: pointer;">
+              <i class="fas fa-camera"></i>
+              <span>رزرو جایگاه و بارگذاری بنر</span>
+            </button>
+            <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-reserve" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #FDE68A;">
+              <i class="fab fa-whatsapp"></i>
+              <span>مشاوره</span>
+            </a>
           </div>
-          <p class="ad-sponsor-desc">
-            ویژه رستوران‌ها، کترینگ‌ها، فست‌فودها، اصناف و بازرگانان مرزی پیرانشهر. بنر طلایی شما در بالاترین نقطه دید هزاران همشهری قرار می‌گیرد.
-          </p>
         </div>
-        <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-reserve">
-          <i class="fab fa-whatsapp"></i>
-          <span>رزرو این جایگاه تبلیغاتی (واتساپ مدیریت)</span>
-        </a>
+
+        <div id="adSponsorActiveView" style="display: none; flex-direction: column; justify-content: space-between; height: 100%;">
+          <!-- Dynamically populated if sponsor banner is active -->
+        </div>
       </div>
     </div>
     <div class="hero-tag">
@@ -625,6 +637,108 @@
             <i class="fas fa-check"></i> ذخیره تغییرات آگهی
           </button>
           <button type="button" class="btn-lang" onclick="closeModal('editModal')" style="flex: 1;">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Sponsor Banner Reservation & Photo Upload -->
+  <div id="sponsorModal" class="modal-overlay">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3><i class="fas fa-crown" style="color: #F59E0B;"></i> رزرو جایگاه تبلیغات و بارگذاری بنر طلایی</h3>
+        <button class="btn-close" onclick="closeModal('sponsorModal')">&times;</button>
+      </div>
+
+      <form onsubmit="handleSponsorSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">نام کسب‌وکار / عنوان تبلیغاتی شما</label>
+          <input type="text" id="sponsorBusiness" class="input-field" placeholder="مثال: کلینیک تخصصی دکتر رحمانی / رستوران سنتی / فروشگاه استوک مرزی" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">شماره همراه و واتساپ</label>
+            <input type="tel" id="sponsorPhone" class="input-field" placeholder="0914xxxxxxx" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">لینک وب‌سایت یا پیج اینستاگرام (اختیاری)</label>
+            <input type="url" id="sponsorLink" class="input-field" placeholder="https://instagram.com/yourpage">
+          </div>
+        </div>
+
+        <!-- Plan Selection -->
+        <div class="form-group">
+          <label class="form-label">انتخاب دوره نمایش بنر در بالای سایت:</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+            <label class="plan-card-option selected" id="optSponsorPlan1" onclick="selectSponsorPlan('1month', 290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+              <strong style="display:block; font-size:0.85rem;">۱ ماهه</strong>
+              <span style="font-size:0.75rem; color:#F59E0B;">۲۹۰,۰۰۰ تومان</span>
+            </label>
+            <label class="plan-card-option" id="optSponsorPlan2" onclick="selectSponsorPlan('3month', 690000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+              <strong style="display:block; font-size:0.85rem;">۳ ماهه ویژه</strong>
+              <span style="font-size:0.75rem; color:#F59E0B;">۶۹۰,۰۰۰ تومان</span>
+            </label>
+            <label class="plan-card-option" id="optSponsorPlan3" onclick="selectSponsorPlan('6month', 1290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+              <strong style="display:block; font-size:0.85rem;">۶ ماهه طلایی</strong>
+              <span style="font-size:0.75rem; color:#F59E0B;">۱,۲۹۰,۰۰۰ تومان</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="form-group">
+          <label class="form-label">بارگذاری عکس یا بنر تبلیغاتی شما (افقی / کارت)</label>
+          <div class="photo-upload-box">
+            <input type="file" id="sponsorImageFile" accept="image/*" style="display: none;" onchange="handleSponsorPhotoSelect(event)" required>
+            <button type="button" class="btn-upload-photo" onclick="document.getElementById('sponsorImageFile').click()">
+              <i class="fas fa-camera"></i> انتخاب و بارگذاری عکس بنر
+            </button>
+            <div id="sponsorImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
+              <img id="sponsorImagePreview" src="" alt="پیش‌نمایش بنر تبلیغاتی">
+              <button type="button" class="btn-remove-photo" onclick="clearSponsorPhoto()" title="حذف">&times;</button>
+            </div>
+          </div>
+          <small style="display:block; margin-top:4px; font-size:0.72rem; color:#9CA3AF;">
+            می‌توانید عکس تابلوی مغازه، بنر گرافیکی، یا کارت ویزیت باکیفیت خود را آپلود کنید.
+          </small>
+        </div>
+
+        <!-- Bank Card Payment Info -->
+        <div class="bank-card-visual" style="margin: 12px 0 8px; padding: 14px 18px; border-radius: 12px; background: linear-gradient(135deg, #0072BC, #002F6C);">
+          <div class="bank-card-head" style="font-size:0.75rem;">
+            <span>بانک کشاورزی ایران / شتاب</span>
+            <span>مدیریت پیران‌سنتر</span>
+          </div>
+          <div class="bank-card-number" style="font-size:1.15rem; letter-spacing:2px; margin:8px 0;">۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶</div>
+          <div class="bank-card-foot" style="font-size:0.78rem;">
+            <div>
+              <span>صاحب حساب: </span><strong>عبدالباسط رحمت‌پور</strong>
+            </div>
+            <button type="button" class="btn-copy-card" onclick="copyCardNumber()" style="font-size:0.72rem; padding:4px 8px;">
+              <i class="fas fa-copy"></i> کپی شماره کارت
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">کد رهگیری یا شماره ارجاع واریز</label>
+            <input type="text" id="sponsorRefCode" class="input-field" placeholder="مثال: 987654321" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">۴ رقم آخر کارت واریزکننده</label>
+            <input type="text" id="sponsorCardLast4" class="input-field" maxlength="4" placeholder="مثال: 4567" required>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; gap: 12px;">
+          <button type="submit" class="btn-add-listing" style="flex: 2; justify-content: center; background: linear-gradient(135deg, #F59E0B, #D97706); color: #000; font-weight: 800;">
+            <i class="fas fa-check-circle"></i> ثبت نهایی بنر و ارسال جهت فعال‌سازی
+          </button>
+          <button type="button" class="btn-lang" onclick="closeModal('sponsorModal')" style="flex: 1;">انصراف</button>
         </div>
       </form>
     </div>
