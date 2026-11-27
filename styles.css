@@ -2559,6 +2559,28 @@ footer strong {
   transform: translateY(-1px);
 }
 
+.btn-food-sell {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s;
+}
+
+.btn-food-sell:hover {
+  background: linear-gradient(135deg, #1D4ED8, #1E40AF);
+  transform: translateY(-1px);
+  color: #FFFFFF;
+}
+
 .price-quick-pills {
   display: inline-flex;
   gap: 4px;
@@ -2620,6 +2642,35 @@ footer strong {
   color: #FFFFFF !important;
   border-color: #D97706 !important;
   box-shadow: 0 3px 8px rgba(245, 158, 11, 0.3) !important;
+}
+
+.food-intent-btn.active.sell-active {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
+  color: #FFFFFF !important;
+  border-color: #1D4ED8 !important;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35) !important;
+}
+
+.food-preset-chip {
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.food-preset-chip:hover {
+  background: #EFF6FF;
+  border-color: #3B82F6;
+  color: #1D4ED8;
+  transform: translateY(-1px);
 }
 
 

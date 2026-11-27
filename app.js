@@ -423,7 +423,13 @@ function renderListings() {
   // Filter & score by relevance
   let scored = items.map((item, idx) => {
     const matchNeighborhood = (neighborhood === "all") || (item.neighborhood && normalizeFaSearch(item.neighborhood).includes(normalizeFaSearch(neighborhood)));
-    const matchCategory = (category === "all") || (item.category && normalizeFaSearch(item.category).includes(normalizeFaSearch(category))) || (item.brand && normalizeFaSearch(item.brand).includes(normalizeFaSearch(category)));
+    const isFoodCatFilter = (category === "غذای خانگی و ترشیجات" || category === "سفره همسایه");
+    const isFoodItem = Boolean(item.category && /غذا|ترشی|کیک|شیرینی|خانگی|سفره/.test(item.category));
+    const matchCategory = (category === "all") || 
+      (isFoodCatFilter && isFoodItem) ||
+      (normQuery && /غذا|ترشی|کیک|شیرینی|خانگی|سفره/.test(normQuery) && isFoodItem) ||
+      (item.category && normalizeFaSearch(item.category).includes(normalizeFaSearch(category))) || 
+      (item.brand && normalizeFaSearch(item.brand).includes(normalizeFaSearch(category)));
     let matchPrice = true;
     if (priceRange !== "all") {
       const p = Number(item.price) || 0;
@@ -490,7 +496,6 @@ function renderListings() {
         <div class="card-content">
           <div class="card-price-row">
             <div>
-              <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
               <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
             </div>
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
@@ -662,6 +667,8 @@ async function handleAddListing(e) {
 
   let priceFormatted = "توافقی";
   let numPrice = 0;
+  const isFoodCategory = /غذا|سفره|ترشی|کیک|شیرینی|خانگی|محصولات/.test(category);
+
   if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
     priceFormatted = priceRaw;
     numPrice = 0;
@@ -671,12 +678,24 @@ async function handleAddListing(e) {
   } else if (/توافقی/.test(priceRaw)) {
     priceFormatted = "توافقی";
     numPrice = 0;
+  } else if (isFoodCategory && /کیلو|دانه|ظرف|پرس|بسته/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
   } else {
     const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
     const parsedNum = parseFloat(cleanNum);
     if (!isNaN(parsedNum) && parsedNum > 0) {
-      numPrice = parsedNum;
-      priceFormatted = parsedNum + " میلیون";
+      if (isFoodCategory) {
+        numPrice = parsedNum;
+        if (parsedNum >= 1000) {
+          priceFormatted = Number(parsedNum).toLocaleString('fa-IR') + " تومان";
+        } else {
+          priceFormatted = Number(parsedNum).toLocaleString('fa-IR') + " هزار تومان";
+        }
+      } else {
+        numPrice = parsedNum;
+        priceFormatted = parsedNum + " میلیون";
+      }
     } else if (priceRaw) {
       priceFormatted = priceRaw;
       numPrice = 0;
@@ -1214,6 +1233,8 @@ window.handleEditListingSubmit = async function(e) {
   const priceRaw = (document.getElementById("editPrice") ? document.getElementById("editPrice").value : "").trim();
   let priceFormatted = "توافقی";
   let numPrice = 0;
+  const isFoodCategory = /غذا|سفره|ترشی|کیک|شیرینی|خانگی|محصولات/.test(category);
+
   if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
     priceFormatted = priceRaw;
     numPrice = 0;
@@ -1223,12 +1244,24 @@ window.handleEditListingSubmit = async function(e) {
   } else if (/توافقی/.test(priceRaw)) {
     priceFormatted = "توافقی";
     numPrice = 0;
+  } else if (isFoodCategory && /کیلو|دانه|ظرف|پرس|بسته/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
   } else {
     const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
     const parsedNum = parseFloat(cleanNum);
     if (!isNaN(parsedNum) && parsedNum > 0) {
-      numPrice = parsedNum;
-      priceFormatted = parsedNum + " میلیون";
+      if (isFoodCategory) {
+        numPrice = parsedNum;
+        if (parsedNum >= 1000) {
+          priceFormatted = Number(parsedNum).toLocaleString('fa-IR') + " تومان";
+        } else {
+          priceFormatted = Number(parsedNum).toLocaleString('fa-IR') + " هزار تومان";
+        }
+      } else {
+        numPrice = parsedNum;
+        priceFormatted = parsedNum + " میلیون";
+      }
     } else if (priceRaw) {
       priceFormatted = priceRaw;
       numPrice = 0;
@@ -1336,36 +1369,71 @@ window.selectFoodIntent = function(intent) {
   window._currentFoodIntent = intent;
   const btnDonate = document.getElementById('btnFoodIntentDonate');
   const btnExchange = document.getElementById('btnFoodIntentExchange');
+  const btnSell = document.getElementById('btnFoodIntentSell');
   const wrapTarget = document.getElementById('foodExchangeTargetWrap');
+  const wrapSubtype = document.getElementById('foodSellSubtypeWrap');
   const priceInput = document.getElementById('newPrice');
   const titleInput = document.getElementById('newTitle');
+  const catInput = document.getElementById('newCategory');
   const tradeCheck = document.getElementById('newTrade');
 
-  if (intent === 'exchange') {
+  if (intent === 'sell') {
+    if (btnDonate) btnDonate.className = 'food-intent-btn';
+    if (btnExchange) btnExchange.className = 'food-intent-btn';
+    if (btnSell) btnSell.className = 'food-intent-btn active sell-active';
+    if (wrapTarget) wrapTarget.style.display = 'none';
+    if (wrapSubtype) wrapSubtype.style.display = 'block';
+    if (tradeCheck) tradeCheck.checked = false;
+    if (catInput) catInput.value = 'غذای خانگی و ترشیجات';
+    if (priceInput && (priceInput.value === 'اهدایی' || priceInput.value === 'معاوضه' || priceInput.value === 'رایگان')) {
+      priceInput.value = '';
+    }
+    if (priceInput) priceInput.placeholder = 'قیمت فروش (مثلاً: ۵۰,۰۰۰ تومان، کیلویی، پرسی یا توافقی)';
+    if (titleInput && (!titleInput.value || titleInput.value.includes('اهدای') || titleInput.value.includes('معاوضه'))) {
+      titleInput.value = 'فروش خانگی: ';
+      setTimeout(() => titleInput.focus(), 150);
+    }
+  } else if (intent === 'exchange') {
     if (btnDonate) btnDonate.className = 'food-intent-btn';
     if (btnExchange) btnExchange.className = 'food-intent-btn active exchange-active';
+    if (btnSell) btnSell.className = 'food-intent-btn';
     if (wrapTarget) wrapTarget.style.display = 'block';
+    if (wrapSubtype) wrapSubtype.style.display = 'none';
     if (tradeCheck) tradeCheck.checked = true;
-    if (priceInput && (!priceInput.value || priceInput.value === 'اهدایی')) {
+    if (catInput) catInput.value = 'سفره همسایه (معاوضه غذای خانگی)';
+    if (priceInput && (!priceInput.value || priceInput.value === 'اهدایی' || priceInput.value === 'رایگان')) {
       priceInput.value = 'معاوضه';
     }
-    if (titleInput && (!titleInput.value || titleInput.value.includes('اهدای'))) {
+    if (titleInput && (!titleInput.value || titleInput.value.includes('اهدای') || titleInput.value.includes('فروش خانگی'))) {
       titleInput.value = 'معاوضه غذای خانگی: ';
     }
     const targetInp = document.getElementById('foodExchangeTarget');
     if (targetInp) setTimeout(() => targetInp.focus(), 150);
   } else {
-    // donate
+    // donate (free food)
     if (btnDonate) btnDonate.className = 'food-intent-btn active';
     if (btnExchange) btnExchange.className = 'food-intent-btn';
+    if (btnSell) btnSell.className = 'food-intent-btn';
     if (wrapTarget) wrapTarget.style.display = 'none';
+    if (wrapSubtype) wrapSubtype.style.display = 'none';
     if (tradeCheck) tradeCheck.checked = false;
+    if (catInput) catInput.value = 'سفره همسایه (غذای خانگی)';
     if (priceInput && (!priceInput.value || priceInput.value === 'معاوضه')) {
       priceInput.value = 'اهدایی';
     }
-    if (titleInput && (!titleInput.value || titleInput.value.includes('معاوضه'))) {
+    if (titleInput && (!titleInput.value || titleInput.value.includes('معاوضه') || titleInput.value.includes('فروش خانگی'))) {
       titleInput.value = 'اهدای غذای گرم خانگی: ';
     }
+  }
+};
+
+window.applyFoodPreset = function(presetName) {
+  const titleInp = document.getElementById('newTitle');
+  const catInp = document.getElementById('newCategory');
+  if (catInp) catInp.value = 'غذای خانگی و ترشیجات';
+  if (titleInp) {
+    titleInp.value = presetName + ' - ';
+    titleInp.focus();
   }
 };
 
@@ -1376,7 +1444,15 @@ window.openFoodShareModal = function(intent) {
   if (intentBox) intentBox.style.display = 'block';
 
   const catInput = document.getElementById('newCategory');
-  if (catInput) catInput.value = chosenIntent === 'exchange' ? 'سفره همسایه (معاوضه غذای خانگی)' : 'سفره همسایه (غذای خانگی)';
+  if (catInput) {
+    if (chosenIntent === 'sell') {
+      catInput.value = 'غذای خانگی و ترشیجات';
+    } else if (chosenIntent === 'exchange') {
+      catInput.value = 'سفره همسایه (معاوضه غذای خانگی)';
+    } else {
+      catInput.value = 'سفره همسایه (غذای خانگی)';
+    }
+  }
 
   selectFoodIntent(chosenIntent);
   setTimeout(() => {
@@ -1393,7 +1469,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const val = (e.target.value || '').toLowerCase();
       const intentBox = document.getElementById('foodShareIntentBox');
       if (intentBox) {
-        if (val.includes('سفره') || val.includes('غذا')) {
+        if (val.includes('سفره') || val.includes('غذا') || val.includes('ترشی') || val.includes('کیک') || val.includes('خانگی')) {
           intentBox.style.display = 'block';
         } else {
           intentBox.style.display = 'none';

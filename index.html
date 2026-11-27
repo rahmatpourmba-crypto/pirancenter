@@ -65,36 +65,40 @@
 
     <!-- Featured Top Grid: Sofreh Hamsayeh + VIP Ad Slot -->
     <div class="top-featured-grid">
-      <!-- 1. Sofreh Hamsayeh (Free Food Share & Exchange) -->
+      <!-- 1. Sofreh Hamsayeh & Homemade Products (Free Food, Exchange & Sales) -->
       <div class="food-share-card">
         <div class="food-share-badge">
           <i class="fas fa-heart" style="color: #EF4444;"></i>
-          <span>پویش مهربانی محله‌های پیرانشهر</span>
+          <span>سفره همسایه و بازارچه محصولات خانگی پیرانشهر</span>
         </div>
         <div class="food-share-title">
           <i class="fas fa-utensils" style="color: #34D399;"></i>
-          <span>سفره رایگان همسایه (معاوضه و اهدای غذای خانگی)</span>
+          <span>سفره همسایه، ترشیجات، کیک و غذای خانگی</span>
         </div>
         <p class="food-share-desc">
-          غذای گرم اضافه و معاوضه طعم‌های خانگی برای کلیه همسایگان ساکن شهر و روستاهای تابعه پیرانشهر. با مهربانی برکت سفره‌ها را شریک شویم.
+          اهدای رایگان غذای اضافه، معاوضه طعم‌های خانگی، و بازارچه فروش انواع غذای گرم، ترشیجات اصیل، کیک و شیرینی، مربا و محصولات خانگی بانوان و خانواده‌های پیرانشهر و حومه.
         </p>
         <div class="food-share-actions">
-          <button type="button" class="btn-food-view" onclick="document.getElementById('searchInput').value='سفره همسایه'; executeSearch();">
+          <button type="button" class="btn-food-view" onclick="document.getElementById('searchInput').value='خانگی'; executeSearch();">
             <i class="fas fa-search"></i>
-            <span>مشاهده غذاهای فعال امروز</span>
+            <span>مشاهده خوراکی‌ها و محصولات خانگی</span>
           </button>
           <button type="button" class="btn-food-add" onclick="openFoodShareModal('donate')">
             <i class="fas fa-gift" style="color: #34D399;"></i>
-            <span>+ خواهان اهدای غذا هستم</span>
+            <span>+ اهدای رایگان غذا</span>
           </button>
           <button type="button" class="btn-food-exchange" onclick="openFoodShareModal('exchange')">
             <i class="fas fa-exchange-alt" style="color: #FBBF24;"></i>
-            <span>+ خواهان معاوضه غذا هستم</span>
+            <span>+ معاوضه غذای خانگی</span>
+          </button>
+          <button type="button" class="btn-food-sell" onclick="openFoodShareModal('sell')">
+            <i class="fas fa-store" style="color: #60A5FA;"></i>
+            <span>+ فروش غذای خانگی، ترشی و کیک</span>
           </button>
         </div>
         <div class="food-disclaimer-box">
           <i class="fas fa-shield-alt" style="color: #F59E0B; margin-left: 4px;"></i>
-          <strong>سلب مسئولیت بهداشتی:</strong> این بخش صرفاً پل ارتباطی و احسان است؛ بررسی سلامت، بهداشت و تازگی غذا بر عهده اهداکننده و تحویل‌گیرنده است. انقضای خودکار: ۲۴ ساعت.
+          <strong>سلب مسئولیت بهداشتی:</strong> این بخش پل ارتباطی محلی جهت حمایت از تغذیه سالم، احسان و کسب‌وکارهای خانگی است؛ بررسی سلامت، بهداشت و کیفیت بر عهده طرفین می‌باشد.
         </div>
       </div>
 
@@ -255,6 +259,10 @@
         <span class="cat-emoji">📺</span>
         <span>لوازم خانگی و مرزی</span>
       </button>
+      <button class="cat-pill-btn" data-cat="غذای خانگی و ترشیجات" onclick="filterByCategory('غذای خانگی و ترشیجات', this)">
+        <span class="cat-emoji">🍲</span>
+        <span>غذای خانگی، ترشی و کیک</span>
+      </button>
       <button class="cat-pill-btn" data-cat="مواد غذایی و رستوران" onclick="filterByCategory('مواد غذایی و رستوران', this)">
         <span class="cat-emoji">🍞</span>
         <span>مواد غذایی و رستوران</span>
@@ -321,6 +329,7 @@
             <option value="خودرو و ماشین‌آلات">🚗 خودرو، وانت و ادوات کشاورزی</option>
             <option value="کشاورزی و دامداری">🚜 کشاورزی، دام زنده و نهاده‌ها</option>
             <option value="لوازم خانگی">📺 لوازم خانگی و کالای مرزی</option>
+            <option value="غذای خانگی و ترشیجات">🍲 غذای خانگی، ترشیجات، کیک و محصولات خانگی</option>
             <option value="مواد غذایی و رستوران">🍞 مواد غذایی، رستورانی و سوپرمارکت</option>
             <option value="سیسمونی و لوازم کودک">🍼 سیسمونی، پوشاک نوزاد و لوازم کودک</option>
             <option value="ورزش و باشگاه‌ها">🏋️‍♂️ ورزش، باشگاه‌ها و استخر</option>
@@ -353,7 +362,9 @@
       <div class="quick-tags">
         <span class="quick-tag-label"><i class="fas fa-fire" style="color: var(--danger);"></i> برچسب‌های پرطرفدار:</span>
         <span class="tag-chip active" onclick="toggleTradeFilter(this);">🔄 فقط آگهی‌های معاوضه</span>
-        <span class="tag-chip" onclick="document.getElementById('searchInput').value='سفره همسایه'; executeSearch();" style="border-color: rgba(16,185,129,0.4); color: #34D399;">🍲 سفره همسایه (غذای رایگان)</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='غذای خانگی'; executeSearch();" style="border-color: rgba(59,130,246,0.4); color: #60A5FA;">🍲 غذای خانگی، ترشی و کیک</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='ترشی خانگی'; executeSearch();" style="border-color: rgba(16,185,129,0.4); color: #34D399;">🥒 ترشیجات سنتی</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='کیک خانگی'; executeSearch();" style="border-color: rgba(236,72,153,0.4); color: #F472B6;">🎂 کیک و شیرینی خانگی</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='پارچه'; renderListings();">👗 پارچه مجلسی</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='تراکتور'; renderListings();">🚜 تراکتور و ادوات</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='دربستی'; renderListings();">🚕 تاکسی دربستی تمرچین</span>
@@ -420,14 +431,17 @@
                 <!-- Food Share Intent Box -->
         <div id="foodShareIntentBox" style="display: none; background: rgba(16, 185, 129, 0.08); border: 1.5px dashed #10B981; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;">
           <div style="font-weight: 700; color: #047857; margin-bottom: 8px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
-            <i class="fas fa-utensils"></i> نوع مشارکت در سفره همسایه پیرانشهر:
+            <i class="fas fa-utensils"></i> نوع مشارکت در سفره همسایه و محصولات خانگی:
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px;">
             <button type="button" id="btnFoodIntentDonate" class="food-intent-btn active" onclick="selectFoodIntent('donate')">
-              <i class="fas fa-gift"></i> خواهان اهدای غذا هستم
+              <i class="fas fa-gift"></i> اهدای رایگان
             </button>
             <button type="button" id="btnFoodIntentExchange" class="food-intent-btn" onclick="selectFoodIntent('exchange')">
-              <i class="fas fa-exchange-alt"></i> خواهان معاوضه غذا هستم
+              <i class="fas fa-exchange-alt"></i> معاوضه غذا
+            </button>
+            <button type="button" id="btnFoodIntentSell" class="food-intent-btn" onclick="selectFoodIntent('sell')">
+              <i class="fas fa-store"></i> فروش خانگی
             </button>
           </div>
           <div id="foodExchangeTargetWrap" style="display: none; margin-top: 8px;">
@@ -435,6 +449,19 @@
               🍲 با چه غذایی معاوضه می‌کنم؟
             </label>
             <input type="text" id="foodExchangeTarget" class="input-field" placeholder="مثال: ترجیحاً با قورمه‌سبزی، زرشک‌پلو، دلمه، ترشی خانگی یا هر غذای دلخواه...">
+          </div>
+          <div id="foodSellSubtypeWrap" style="display: none; margin-top: 8px; padding: 8px 12px; background: rgba(59, 130, 246, 0.08); border-radius: 10px; border: 1.5px dashed rgba(59, 130, 246, 0.4);">
+            <div style="font-size: 0.82rem; color: #1D4ED8; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+              <i class="fas fa-magic"></i> انتخاب سریع نوع محصول خانگی:
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('غذای گرم خانگی (دلمه، کوفته، پلو)')">🍲 غذای گرم</button>
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('ترشیجات، سیرترشی و شور سنتی')">🥒 ترشی و شور</button>
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('کیک خانگی، دسر و شیرینی تازه')">🎂 کیک و شیرینی</button>
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('مربا، رب خانگی و سبزیجات خشک')">🍯 مربا و رب محلی</button>
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('نان محلی، کلانه داغ و تیری')">🥖 نان و کلانه</button>
+              <button type="button" class="food-preset-chip" onclick="applyFoodPreset('لبنیات سنتی و محصولات روستایی')">🧀 لبنیات محلی</button>
+            </div>
           </div>
         </div>
 <div class="form-group">
@@ -458,6 +485,8 @@
               <option value="پزشکان و سلامت">
               <option value="کشاورزی و دامداری">
               <option value="لوازم خانگی">
+              <option value="غذای خانگی و ترشیجات">
+              <option value="کیک و شیرینی خانگی">
               <option value="مواد غذایی و رستوران">
               <option value="سیسمونی و لوازم کودک">
               <option value="ورزش و باشگاه‌ها">
@@ -506,6 +535,9 @@
                 <button type="button" class="pill-btn" onclick="setPricePreset('رایگان', 'newPrice')">💚 رایگان</button>
                 <button type="button" class="pill-btn" onclick="setPricePreset('معاوضه', 'newPrice')">🤝 معاوضه</button>
                 <button type="button" class="pill-btn" onclick="setPricePreset('توافقی', 'newPrice')">توافقی</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('کیلویی', 'newPrice')">⚖️ کیلویی</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('دانه‌ای', 'newPrice')">🧁 دانه‌ای</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('ظرفی', 'newPrice')">🍲 ظرفی</button>
               </div>
             </div>
             <input type="text" id="newPrice" list="piranPriceSuggestions" class="input-field" placeholder="تایپ کنید: رایگان، اهدایی، توافقی یا قیمت به میلیون..." required>

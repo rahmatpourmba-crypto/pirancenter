@@ -760,7 +760,7 @@ self.addEventListener('fetch', (e) => {
         const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50));
         const offset = (page - 1) * limit;
 
-        let whereSql = 'WHERE status = "active" AND ((category LIKE "%سفره همسایه%" AND created_at >= datetime("now", "-1 day")) OR (category NOT LIKE "%سفره همسایه%" AND (phone = "0914......." OR created_at >= datetime("now", "-30 days"))))';
+        let whereSql = 'WHERE status = "active" AND ((category LIKE "%سفره همسایه%" AND title NOT LIKE "%فروش%" AND category NOT LIKE "%فروش%" AND category NOT LIKE "%ترشی%" AND category NOT LIKE "%کیک%" AND created_at >= datetime("now", "-1 day")) OR ((category NOT LIKE "%سفره همسایه%" OR title LIKE "%فروش%" OR category LIKE "%فروش%" OR category LIKE "%ترشی%" OR category LIKE "%کیک%") AND (phone = "0914......." OR created_at >= datetime("now", "-30 days"))))';
         const params = [];
 
         if (type && type !== 'all') {
@@ -844,7 +844,7 @@ self.addEventListener('fetch', (e) => {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`;
 
         await env.DB.prepare("UPDATE listings SET status = 'expired' WHERE status = 'active' AND phone != '0914.......' AND created_at < datetime('now', '-30 days')").run();
-        await env.DB.prepare("UPDATE listings SET status = 'expired' WHERE status = 'active' AND category LIKE '%سفره همسایه%' AND created_at < datetime('now', '-1 day')").run();
+        await env.DB.prepare("UPDATE listings SET status = 'expired' WHERE status = 'active' AND category LIKE '%سفره همسایه%' AND title NOT LIKE '%فروش%' AND category NOT LIKE '%فروش%' AND category NOT LIKE '%ترشی%' AND category NOT LIKE '%کیک%' AND created_at < datetime('now', '-1 day')").run();
 
         await env.DB.prepare(insertSql).bind(
           id, type, title, category, neighborhood, price, price_formatted, price_per_meter,
