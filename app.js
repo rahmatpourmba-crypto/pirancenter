@@ -509,8 +509,8 @@ function renderListings() {
         <div class="card-content">
           <div class="card-price-row">
             <div>
-              <span class="card-price">${showFreeLabel ? 'رایگان / معاوضه همسایه' : item.priceFormatted}</span>
-              ${showFreeLabel ? '' : '<span class="card-price-unit">تومان</span>'}
+              <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
+              <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
             </div>
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
@@ -674,18 +674,53 @@ async function handleAddListing(e) {
   const title = document.getElementById("newTitle").value;
   const category = document.getElementById("newCategory").value;
   const neighborhood = document.getElementById("newNeighborhood").value;
-  const price = document.getElementById("newPrice").value;
+  const priceRaw = (document.getElementById("newPrice") ? document.getElementById("newPrice").value : "").trim();
   const phone = document.getElementById("newPhone").value;
   const isUrgent = document.getElementById("newUrgent").checked;
   const listingType = currentTab === 'cars' ? 'car' : 'property';
 
+  let priceFormatted = "توافقی";
+  let numPrice = 0;
+  if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/معاوضه/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/توافقی/.test(priceRaw)) {
+    priceFormatted = "توافقی";
+    numPrice = 0;
+  } else {
+    const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
+    const parsedNum = parseFloat(cleanNum);
+    if (!isNaN(parsedNum) && parsedNum > 0) {
+      numPrice = parsedNum;
+      priceFormatted = parsedNum + " میلیون";
+    } else if (priceRaw) {
+      priceFormatted = priceRaw;
+      numPrice = 0;
+    }
+  }
+
+  let finalTitle = title;
+  let finalSpecs = "";
+  const exchangeTarget = (document.getElementById("foodExchangeTarget") ? document.getElementById("foodExchangeTarget").value : "").trim();
+  if (window._currentFoodIntent === 'exchange' && exchangeTarget) {
+    if (!finalTitle.includes('معاوضه با')) {
+      finalTitle += ` (معاوضه با: ${exchangeTarget})`;
+    }
+    finalSpecs = `خواهان معاوضه با: ${exchangeTarget}`;
+  }
+
   const newItem = {
     type: listingType,
-    title: title,
+    title: finalTitle,
     category: category,
     neighborhood: neighborhood,
-    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,
-    priceFormatted: price + " میلیون",
+    price: numPrice > 0 ? numPrice * 1000000 : 0,
+    priceFormatted: priceFormatted,
+    specs: finalSpecs,
+    trade: (document.getElementById("newTrade") ? document.getElementById("newTrade").checked : false) || Boolean(window._currentFoodIntent === "exchange"),
     pricePerMeter: listingType === 'property' ? "توافقی" : "",
     meterage: listingType === 'property' ? 120 : 0,
     rooms: listingType === 'property' ? 2 : 0,
@@ -1195,7 +1230,30 @@ window.handleEditListingSubmit = async function(e) {
   const title = document.getElementById("editTitle").value.trim();
   const category = document.getElementById("editCategory").value.trim();
   const neighborhood = document.getElementById("editNeighborhood").value.trim();
-  const price = document.getElementById("editPrice").value;
+  const priceRaw = (document.getElementById("editPrice") ? document.getElementById("editPrice").value : "").trim();
+  let priceFormatted = "توافقی";
+  let numPrice = 0;
+  if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/معاوضه/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/توافقی/.test(priceRaw)) {
+    priceFormatted = "توافقی";
+    numPrice = 0;
+  } else {
+    const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
+    const parsedNum = parseFloat(cleanNum);
+    if (!isNaN(parsedNum) && parsedNum > 0) {
+      numPrice = parsedNum;
+      priceFormatted = parsedNum + " میلیون";
+    } else if (priceRaw) {
+      priceFormatted = priceRaw;
+      numPrice = 0;
+    }
+  }
+  const price = numPrice;
   const phone = document.getElementById("editPhone").value.trim();
   const meterage = Number(document.getElementById("editMeterage").value) || 0;
   const rooms = Number(document.getElementById("editRooms").value) || 0;
@@ -1216,9 +1274,8 @@ window.handleEditListingSubmit = async function(e) {
     return;
   }
 
-  const numPrice = parseInt(price, 10) || 0;
   const priceNum = numPrice > 0 ? numPrice * 1000000 : 0;
-  const priceFormatted = numPrice > 0 ? (numPrice + ' میلیون') : 'توافقی';
+  // priceFormatted already computed above
 
   const updatePayload = {
     id: id,
@@ -1283,15 +1340,85 @@ window.handleEditListingSubmit = async function(e) {
 };
 
 
-window.openFoodShareModal = function() {
-  openModal('addModal');
-  const catInput = document.getElementById('newCategory');
-  const priceInput = document.getElementById('newPrice');
-  const titleInput = document.getElementById('newTitle');
-  if (catInput) catInput.value = 'سفره همسایه (غذای رایگان / معاوضه)';
-  if (priceInput) priceInput.value = '0';
-  if (titleInput) {
-    titleInput.value = 'اهدای غذای خانگی: ';
-    setTimeout(() => { titleInput.focus(); }, 200);
+window._currentFoodIntent = 'donate';
+
+window.setPricePreset = function(preset, targetInputId) {
+  const targetId = targetInputId || 'newPrice';
+  const inp = document.getElementById(targetId);
+  if (inp) {
+    inp.value = preset;
+    inp.focus();
   }
 };
+
+window.selectFoodIntent = function(intent) {
+  window._currentFoodIntent = intent;
+  const btnDonate = document.getElementById('btnFoodIntentDonate');
+  const btnExchange = document.getElementById('btnFoodIntentExchange');
+  const wrapTarget = document.getElementById('foodExchangeTargetWrap');
+  const priceInput = document.getElementById('newPrice');
+  const titleInput = document.getElementById('newTitle');
+  const tradeCheck = document.getElementById('newTrade');
+
+  if (intent === 'exchange') {
+    if (btnDonate) btnDonate.className = 'food-intent-btn';
+    if (btnExchange) btnExchange.className = 'food-intent-btn active exchange-active';
+    if (wrapTarget) wrapTarget.style.display = 'block';
+    if (tradeCheck) tradeCheck.checked = true;
+    if (priceInput && (!priceInput.value || priceInput.value === 'اهدایی')) {
+      priceInput.value = 'معاوضه';
+    }
+    if (titleInput && (!titleInput.value || titleInput.value.includes('اهدای'))) {
+      titleInput.value = 'معاوضه غذای خانگی: ';
+    }
+    const targetInp = document.getElementById('foodExchangeTarget');
+    if (targetInp) setTimeout(() => targetInp.focus(), 150);
+  } else {
+    // donate
+    if (btnDonate) btnDonate.className = 'food-intent-btn active';
+    if (btnExchange) btnExchange.className = 'food-intent-btn';
+    if (wrapTarget) wrapTarget.style.display = 'none';
+    if (tradeCheck) tradeCheck.checked = false;
+    if (priceInput && (!priceInput.value || priceInput.value === 'معاوضه')) {
+      priceInput.value = 'اهدایی';
+    }
+    if (titleInput && (!titleInput.value || titleInput.value.includes('معاوضه'))) {
+      titleInput.value = 'اهدای غذای گرم خانگی: ';
+    }
+  }
+};
+
+window.openFoodShareModal = function(intent) {
+  const chosenIntent = intent || 'donate';
+  openModal('addModal');
+  const intentBox = document.getElementById('foodShareIntentBox');
+  if (intentBox) intentBox.style.display = 'block';
+
+  const catInput = document.getElementById('newCategory');
+  if (catInput) catInput.value = chosenIntent === 'exchange' ? 'سفره همسایه (معاوضه غذای خانگی)' : 'سفره همسایه (غذای خانگی)';
+
+  selectFoodIntent(chosenIntent);
+  setTimeout(() => {
+    const titleInput = document.getElementById('newTitle');
+    if (titleInput) titleInput.focus();
+  }, 200);
+};
+
+// Auto toggle food intent box if user types food category
+document.addEventListener('DOMContentLoaded', () => {
+  const catInput = document.getElementById('newCategory');
+  if (catInput) {
+    catInput.addEventListener('input', function(e) {
+      const val = (e.target.value || '').toLowerCase();
+      const intentBox = document.getElementById('foodShareIntentBox');
+      if (intentBox) {
+        if (val.includes('سفره') || val.includes('غذا')) {
+          intentBox.style.display = 'block';
+        } else {
+          intentBox.style.display = 'none';
+        }
+      }
+    });
+  }
+});
+

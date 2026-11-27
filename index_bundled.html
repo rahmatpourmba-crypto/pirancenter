@@ -2544,6 +2544,92 @@ footer strong {
   color: #FFFBEB;
 }
 
+
+/* Food Share Intent & Price Quick Pills */
+.btn-food-exchange {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #FFFFFF;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  transition: all 0.2s;
+}
+
+.btn-food-exchange:hover {
+  background: linear-gradient(135deg, #D97706, #B45309);
+  transform: translateY(-1px);
+}
+
+.price-quick-pills {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  background: #F3F4F6;
+  color: #374151;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-btn:hover {
+  background: #E5E7EB;
+  border-color: #9CA3AF;
+  transform: translateY(-1px);
+}
+
+.pill-btn:active {
+  transform: translateY(0);
+}
+
+.food-intent-btn {
+  background: #FFFFFF;
+  color: #4B5563;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.food-intent-btn:hover {
+  border-color: #10B981;
+  color: #059669;
+}
+
+.food-intent-btn.active {
+  background: linear-gradient(135deg, #10B981, #059669) !important;
+  color: #FFFFFF !important;
+  border-color: #059669 !important;
+  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3) !important;
+}
+
+.food-intent-btn.active.exchange-active {
+  background: linear-gradient(135deg, #F59E0B, #D97706) !important;
+  color: #FFFFFF !important;
+  border-color: #D97706 !important;
+  box-shadow: 0 3px 8px rgba(245, 158, 11, 0.3) !important;
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -2615,16 +2701,20 @@ footer strong {
           <span>سفره رایگان همسایه (معاوضه و اهدای غذای خانگی)</span>
         </div>
         <p class="food-share-desc">
-          اهدای نذورات، غذای گرم اضافه و معاوضه طعم‌های خانگی برای کلیه همسایگان ساکن شهر و روستاهای تابعه پیرانشهر. با مهربانی برکت سفره‌ها را شریک شویم.
+          غذای گرم اضافه و معاوضه طعم‌های خانگی برای کلیه همسایگان ساکن شهر و روستاهای تابعه پیرانشهر. با مهربانی برکت سفره‌ها را شریک شویم.
         </p>
         <div class="food-share-actions">
           <button type="button" class="btn-food-view" onclick="document.getElementById('searchInput').value='سفره همسایه'; executeSearch();">
             <i class="fas fa-search"></i>
             <span>مشاهده غذاهای فعال امروز</span>
           </button>
-          <button type="button" class="btn-food-add" onclick="openFoodShareModal()">
-            <i class="fas fa-plus-circle"></i>
-            <span>+ ثبت و اهدای غذای رایگان</span>
+          <button type="button" class="btn-food-add" onclick="openFoodShareModal('donate')">
+            <i class="fas fa-gift" style="color: #34D399;"></i>
+            <span>+ خواهان اهدای غذا هستم</span>
+          </button>
+          <button type="button" class="btn-food-exchange" onclick="openFoodShareModal('exchange')">
+            <i class="fas fa-exchange-alt" style="color: #FBBF24;"></i>
+            <span>+ خواهان معاوضه غذا هستم</span>
           </button>
         </div>
         <div class="food-disclaimer-box">
@@ -2952,7 +3042,27 @@ footer strong {
       </div>
 
       <form onsubmit="handleAddListing(event)">
-        <div class="form-group">
+                <!-- Food Share Intent Box -->
+        <div id="foodShareIntentBox" style="display: none; background: rgba(16, 185, 129, 0.08); border: 1.5px dashed #10B981; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;">
+          <div style="font-weight: 700; color: #047857; margin-bottom: 8px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+            <i class="fas fa-utensils"></i> نوع مشارکت در سفره همسایه پیرانشهر:
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <button type="button" id="btnFoodIntentDonate" class="food-intent-btn active" onclick="selectFoodIntent('donate')">
+              <i class="fas fa-gift"></i> خواهان اهدای غذا هستم
+            </button>
+            <button type="button" id="btnFoodIntentExchange" class="food-intent-btn" onclick="selectFoodIntent('exchange')">
+              <i class="fas fa-exchange-alt"></i> خواهان معاوضه غذا هستم
+            </button>
+          </div>
+          <div id="foodExchangeTargetWrap" style="display: none; margin-top: 8px;">
+            <label class="form-label" style="color: #065F46; font-size: 0.85rem; font-weight: 700;">
+              🍲 با چه غذایی معاوضه می‌کنم؟
+            </label>
+            <input type="text" id="foodExchangeTarget" class="input-field" placeholder="مثال: ترجیحاً با قورمه‌سبزی، زرشک‌پلو، دلمه، ترشی خانگی یا هر غذای دلخواه...">
+          </div>
+        </div>
+<div class="form-group">
           <label class="form-label">عنوان آگهی</label>
           <input type="text" id="newTitle" class="input-field" placeholder="مثال: آپارتمان ۱۳۰ متری نوساز در فرهنگیان" required>
         </div>
@@ -3014,8 +3124,27 @@ footer strong {
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label class="form-label">قیمت کل (به میلیون تومان)</label>
-            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500 (برای غذای رایگان 0)" required>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label class="form-label" style="margin-bottom: 0;">قیمت یا وضعیت آگهی</label>
+              <div class="price-quick-pills">
+                <button type="button" class="pill-btn" onclick="setPricePreset('اهدایی', 'newPrice')">🎁 اهدایی</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('رایگان', 'newPrice')">💚 رایگان</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('معاوضه', 'newPrice')">🤝 معاوضه</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('توافقی', 'newPrice')">توافقی</button>
+              </div>
+            </div>
+            <input type="text" id="newPrice" list="piranPriceSuggestions" class="input-field" placeholder="تایپ کنید: رایگان، اهدایی، توافقی یا قیمت به میلیون..." required>
+            <datalist id="piranPriceSuggestions">
+              <option value="اهدایی">
+              <option value="رایگان">
+              <option value="معاوضه">
+              <option value="توافقی">
+              <option value="۵۰">
+              <option value="۱۰۰">
+              <option value="۵۰۰">
+              <option value="۱۰۰۰">
+              <option value="۳۵۰۰">
+            </datalist>
           </div>
 
           <div class="form-group">
@@ -3113,8 +3242,16 @@ footer strong {
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label class="form-label">قیمت کل (به میلیون تومان)</label>
-            <input type="number" id="editPrice" class="input-field" placeholder="مثال: 3500" required>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label class="form-label" style="margin-bottom: 0;">قیمت یا وضعیت آگهی</label>
+              <div class="price-quick-pills">
+                <button type="button" class="pill-btn" onclick="setPricePreset('اهدایی', 'editPrice')">🎁 اهدایی</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('رایگان', 'editPrice')">💚 رایگان</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('معاوضه', 'editPrice')">🤝 معاوضه</button>
+                <button type="button" class="pill-btn" onclick="setPricePreset('توافقی', 'editPrice')">توافقی</button>
+              </div>
+            </div>
+            <input type="text" id="editPrice" list="piranPriceSuggestions" class="input-field" placeholder="تایپ کنید: رایگان، اهدایی، توافقی یا قیمت به میلیون..." required>
           </div>
 
           <div class="form-group">
@@ -3928,8 +4065,8 @@ function renderListings() {
         <div class="card-content">
           <div class="card-price-row">
             <div>
-              <span class="card-price">${showFreeLabel ? 'رایگان / معاوضه همسایه' : item.priceFormatted}</span>
-              ${showFreeLabel ? '' : '<span class="card-price-unit">تومان</span>'}
+              <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
+              <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
             </div>
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
@@ -4093,18 +4230,53 @@ async function handleAddListing(e) {
   const title = document.getElementById("newTitle").value;
   const category = document.getElementById("newCategory").value;
   const neighborhood = document.getElementById("newNeighborhood").value;
-  const price = document.getElementById("newPrice").value;
+  const priceRaw = (document.getElementById("newPrice") ? document.getElementById("newPrice").value : "").trim();
   const phone = document.getElementById("newPhone").value;
   const isUrgent = document.getElementById("newUrgent").checked;
   const listingType = currentTab === 'cars' ? 'car' : 'property';
 
+  let priceFormatted = "توافقی";
+  let numPrice = 0;
+  if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/معاوضه/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/توافقی/.test(priceRaw)) {
+    priceFormatted = "توافقی";
+    numPrice = 0;
+  } else {
+    const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
+    const parsedNum = parseFloat(cleanNum);
+    if (!isNaN(parsedNum) && parsedNum > 0) {
+      numPrice = parsedNum;
+      priceFormatted = parsedNum + " میلیون";
+    } else if (priceRaw) {
+      priceFormatted = priceRaw;
+      numPrice = 0;
+    }
+  }
+
+  let finalTitle = title;
+  let finalSpecs = "";
+  const exchangeTarget = (document.getElementById("foodExchangeTarget") ? document.getElementById("foodExchangeTarget").value : "").trim();
+  if (window._currentFoodIntent === 'exchange' && exchangeTarget) {
+    if (!finalTitle.includes('معاوضه با')) {
+      finalTitle += ` (معاوضه با: ${exchangeTarget})`;
+    }
+    finalSpecs = `خواهان معاوضه با: ${exchangeTarget}`;
+  }
+
   const newItem = {
     type: listingType,
-    title: title,
+    title: finalTitle,
     category: category,
     neighborhood: neighborhood,
-    price: parseInt(price) ? parseInt(price) * 1000000 : 1000000000,
-    priceFormatted: price + " میلیون",
+    price: numPrice > 0 ? numPrice * 1000000 : 0,
+    priceFormatted: priceFormatted,
+    specs: finalSpecs,
+    trade: (document.getElementById("newTrade") ? document.getElementById("newTrade").checked : false) || Boolean(window._currentFoodIntent === "exchange"),
     pricePerMeter: listingType === 'property' ? "توافقی" : "",
     meterage: listingType === 'property' ? 120 : 0,
     rooms: listingType === 'property' ? 2 : 0,
@@ -4614,7 +4786,30 @@ window.handleEditListingSubmit = async function(e) {
   const title = document.getElementById("editTitle").value.trim();
   const category = document.getElementById("editCategory").value.trim();
   const neighborhood = document.getElementById("editNeighborhood").value.trim();
-  const price = document.getElementById("editPrice").value;
+  const priceRaw = (document.getElementById("editPrice") ? document.getElementById("editPrice").value : "").trim();
+  let priceFormatted = "توافقی";
+  let numPrice = 0;
+  if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/معاوضه/.test(priceRaw)) {
+    priceFormatted = priceRaw;
+    numPrice = 0;
+  } else if (/توافقی/.test(priceRaw)) {
+    priceFormatted = "توافقی";
+    numPrice = 0;
+  } else {
+    const cleanNum = priceRaw.replace(/,/g, '').replace(/[^\d.]/g, '');
+    const parsedNum = parseFloat(cleanNum);
+    if (!isNaN(parsedNum) && parsedNum > 0) {
+      numPrice = parsedNum;
+      priceFormatted = parsedNum + " میلیون";
+    } else if (priceRaw) {
+      priceFormatted = priceRaw;
+      numPrice = 0;
+    }
+  }
+  const price = numPrice;
   const phone = document.getElementById("editPhone").value.trim();
   const meterage = Number(document.getElementById("editMeterage").value) || 0;
   const rooms = Number(document.getElementById("editRooms").value) || 0;
@@ -4635,9 +4830,8 @@ window.handleEditListingSubmit = async function(e) {
     return;
   }
 
-  const numPrice = parseInt(price, 10) || 0;
   const priceNum = numPrice > 0 ? numPrice * 1000000 : 0;
-  const priceFormatted = numPrice > 0 ? (numPrice + ' میلیون') : 'توافقی';
+  // priceFormatted already computed above
 
   const updatePayload = {
     id: id,
@@ -4702,18 +4896,88 @@ window.handleEditListingSubmit = async function(e) {
 };
 
 
-window.openFoodShareModal = function() {
-  openModal('addModal');
-  const catInput = document.getElementById('newCategory');
-  const priceInput = document.getElementById('newPrice');
-  const titleInput = document.getElementById('newTitle');
-  if (catInput) catInput.value = 'سفره همسایه (غذای رایگان / معاوضه)';
-  if (priceInput) priceInput.value = '0';
-  if (titleInput) {
-    titleInput.value = 'اهدای غذای خانگی: ';
-    setTimeout(() => { titleInput.focus(); }, 200);
+window._currentFoodIntent = 'donate';
+
+window.setPricePreset = function(preset, targetInputId) {
+  const targetId = targetInputId || 'newPrice';
+  const inp = document.getElementById(targetId);
+  if (inp) {
+    inp.value = preset;
+    inp.focus();
   }
 };
+
+window.selectFoodIntent = function(intent) {
+  window._currentFoodIntent = intent;
+  const btnDonate = document.getElementById('btnFoodIntentDonate');
+  const btnExchange = document.getElementById('btnFoodIntentExchange');
+  const wrapTarget = document.getElementById('foodExchangeTargetWrap');
+  const priceInput = document.getElementById('newPrice');
+  const titleInput = document.getElementById('newTitle');
+  const tradeCheck = document.getElementById('newTrade');
+
+  if (intent === 'exchange') {
+    if (btnDonate) btnDonate.className = 'food-intent-btn';
+    if (btnExchange) btnExchange.className = 'food-intent-btn active exchange-active';
+    if (wrapTarget) wrapTarget.style.display = 'block';
+    if (tradeCheck) tradeCheck.checked = true;
+    if (priceInput && (!priceInput.value || priceInput.value === 'اهدایی')) {
+      priceInput.value = 'معاوضه';
+    }
+    if (titleInput && (!titleInput.value || titleInput.value.includes('اهدای'))) {
+      titleInput.value = 'معاوضه غذای خانگی: ';
+    }
+    const targetInp = document.getElementById('foodExchangeTarget');
+    if (targetInp) setTimeout(() => targetInp.focus(), 150);
+  } else {
+    // donate
+    if (btnDonate) btnDonate.className = 'food-intent-btn active';
+    if (btnExchange) btnExchange.className = 'food-intent-btn';
+    if (wrapTarget) wrapTarget.style.display = 'none';
+    if (tradeCheck) tradeCheck.checked = false;
+    if (priceInput && (!priceInput.value || priceInput.value === 'معاوضه')) {
+      priceInput.value = 'اهدایی';
+    }
+    if (titleInput && (!titleInput.value || titleInput.value.includes('معاوضه'))) {
+      titleInput.value = 'اهدای غذای گرم خانگی: ';
+    }
+  }
+};
+
+window.openFoodShareModal = function(intent) {
+  const chosenIntent = intent || 'donate';
+  openModal('addModal');
+  const intentBox = document.getElementById('foodShareIntentBox');
+  if (intentBox) intentBox.style.display = 'block';
+
+  const catInput = document.getElementById('newCategory');
+  if (catInput) catInput.value = chosenIntent === 'exchange' ? 'سفره همسایه (معاوضه غذای خانگی)' : 'سفره همسایه (غذای خانگی)';
+
+  selectFoodIntent(chosenIntent);
+  setTimeout(() => {
+    const titleInput = document.getElementById('newTitle');
+    if (titleInput) titleInput.focus();
+  }, 200);
+};
+
+// Auto toggle food intent box if user types food category
+document.addEventListener('DOMContentLoaded', () => {
+  const catInput = document.getElementById('newCategory');
+  if (catInput) {
+    catInput.addEventListener('input', function(e) {
+      const val = (e.target.value || '').toLowerCase();
+      const intentBox = document.getElementById('foodShareIntentBox');
+      if (intentBox) {
+        if (val.includes('سفره') || val.includes('غذا')) {
+          intentBox.style.display = 'block';
+        } else {
+          intentBox.style.display = 'none';
+        }
+      }
+    });
+  }
+});
+
 
 </script>
 </body>
