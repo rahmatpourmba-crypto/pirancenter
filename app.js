@@ -179,10 +179,6 @@ window.handleSponsorSubmit = async function(e) {
   e.preventDefault();
   const submitBtn = e.target.querySelector('button[type="submit"]');
   const origBtnText = submitBtn ? submitBtn.innerHTML : "";
-  if (submitBtn) {
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ارسال بنر و اطلاعات...';
-    submitBtn.disabled = true;
-  }
 
   const business = (document.getElementById("sponsorBusiness")?.value || "").trim();
   const phone = (document.getElementById("sponsorPhone")?.value || "").trim();
@@ -190,22 +186,37 @@ window.handleSponsorSubmit = async function(e) {
   const refCode = (document.getElementById("sponsorRefCode")?.value || "").trim();
   const cardLast4 = (document.getElementById("sponsorCardLast4")?.value || "").trim();
 
-  if (!window._sponsorSelectedImageDataUrl) {
-    alert("⚠️ لطفاً عکس یا بنر تبلیغاتی کسب‌وکار خود را انتخاب فرمایید.");
-    if (submitBtn) { submitBtn.innerHTML = origBtnText; submitBtn.disabled = false; }
+  if (!business) {
+    alert("⚠️ لطفاً نام کسب‌وکار خود را وارد فرمایید.");
+    document.getElementById("sponsorBusiness")?.focus();
     return;
   }
 
-  const planName = window.selectedSponsorPlan?.name || "اسپانسرینگ بنر طلایی ویژه";
-  const planPrice = window.selectedSponsorPlan?.price || 150000;
+  if (!window._sponsorSelectedImageDataUrl) {
+    alert("⚠️ لطفاً عکس یا بنر تبلیغاتی کسب‌وکار خود را انتخاب فرمایید.");
+    document.getElementById("sponsorImageFile")?.click();
+    return;
+  }
 
-  // 1. Log payment in D1 & send instant Telegram notification to Mr. Rahmatpour
+  if (!refCode || !cardLast4) {
+    alert("⚠️ برای ثبت فیش کارت به کارت، ورود کد پیگیری و ۴ رقم آخر کارت الزامی است.\n(اگر مایل به پرداخت آنلاین هستید، از تب «روش ۱: پرداخت آنلاین با بله پی» استفاده فرمایید)");
+    return;
+  }
+
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ارسال فیش...';
+    submitBtn.disabled = true;
+  }
+
+  const planName = window.selectedSponsorPlan?.name || "۱ ماهه";
+  const planPrice = window.selectedSponsorPlan?.price || 290000;
+
   try {
     await fetch('/api/payments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        plan_name: `بنر VIP: ${business}`,
+        plan_name: `[کارت به کارت] بنر VIP: ${business}`,
         amount: planPrice,
         ref_code: refCode,
         card_last4: cardLast4,
@@ -216,40 +227,10 @@ window.handleSponsorSubmit = async function(e) {
     console.warn("Payment log error:", payErr);
   }
 
-  // 2. Also attempt /api/sponsor-banner/submit if available
-  try {
-    const payload = {
-      business_name: business,
-      phone: phone,
-      link: link,
-      plan_name: planName,
-      amount: planPrice,
-      ref_code: refCode,
-      card_last4: cardLast4,
-      image: window._sponsorSelectedImageDataUrl
-    };
-    await fetch('/api/sponsor-banner/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => null);
-  } catch (ign) {}
-
-  // 3. Save banner locally
-  try {
-    localStorage.setItem('piran_my_sponsor_preview', JSON.stringify({
-      business_name: business,
-      phone: phone,
-      link: link,
-      image: window._sponsorSelectedImageDataUrl,
-      submitted_at: Date.now()
-    }));
-  } catch (le) {}
-
   closeModal('sponsorModal');
-  alert("🎉 فیش واریز و بنر تبلیغاتی «" + business + "» با موفقیت ثبت شد!\n\nاطلاعات و تصویر بنر جهت بررسی و فعال‌سازی فوری به واتساپ و تلگرام مدیریت پیران‌سنتر ارسال گردید.");
+  alert("✅ اطلاعات فیش واریز کارت به کارت «" + business + "» با موفقیت ارسال شد.\n\nاطلاعات و تصویر بنر جهت بررسی و فعال‌سازی به واتساپ مدیریت ارسال می‌گردد.");
 
-  const msg = `سلام آقای رحمت‌پور (مدیریت پیران‌سنتر)، من بنر تبلیغاتی «${business}» را برای «${planName}» در سایت پیران‌سنتر ثبت و واریز کردم.\nکد رهگیری: ${refCode}\n۴ رقم آخر کارت: ${cardLast4}\nشماره تماس: ${phone}\nلینک: ${link || 'ندارد'}`;
+  const msg = `سلام آقای رحمت‌پور (مدیریت پیران‌سنتر)، من فیش کارت به کارت بنر تبلیغاتی «${business}» را برای پلن «${planName}» ثبت کردم.\nکد رهگیری: ${refCode}\n۴ رقم کارت: ${cardLast4}\nشماره تماس: ${phone}\nلینک: ${link || 'ندارد'}`;
   window.open(`https://wa.me/989141688217?text=${encodeURIComponent(msg)}`, '_blank');
 
   if (submitBtn) {
@@ -1444,102 +1425,56 @@ window.switchPayMethod = function(method) {
   }
 };
 
-window.startBaleListingPay = async function() {
+window.switchSponsorPayMethod = function(method) {
+  const tabBale = document.getElementById('tabSponsorBale');
+  const tabCard = document.getElementById('tabSponsorCard');
+  const secBale = document.getElementById('sponsorBaleSection');
+  const secCard = document.getElementById('sponsorCardSection');
+
+  if (method === 'bale') {
+    if (tabBale) tabBale.classList.add('active');
+    if (tabCard) tabCard.classList.remove('active');
+    if (secBale) secBale.style.display = 'block';
+    if (secCard) secCard.style.display = 'none';
+  } else {
+    if (tabBale) tabBale.classList.remove('active');
+    if (tabCard) tabCard.classList.add('active');
+    if (secBale) secBale.style.display = 'none';
+    if (secCard) secCard.style.display = 'block';
+  }
+};
+
+window.startBaleListingPay = function() {
   const phone = (document.getElementById('baleListingPhone')?.value || '').trim();
   const plan = window.currentPlan || { name: 'نردبان آگهی', price: 50000 };
   const orderId = 'bp_' + Date.now();
 
-  const btn = document.querySelector('.btn-launch-bale');
-  const origBtnText = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال اتصال به بله پی...';
-    btn.disabled = true;
-  }
-
-  // 1. Record order in D1 payments table & notify admin
-  try {
-    await fetch('/api/payments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        plan_name: `[بله پی] ${plan.name}`,
-        amount: plan.price,
-        ref_code: orderId,
-        card_last4: 'بله پی',
-        phone: phone
-      })
-    });
-  } catch (e) {
-    console.warn('Bale pay order log warning:', e);
-  }
-
-  // 2. Also try /api/bale/create-payment
-  try {
-    await fetch('/api/bale/create-payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        plan_name: plan.name,
-        amount: plan.price,
-        phone: phone,
-        order_id: orderId
-      })
-    }).catch(() => null);
-  } catch (ign) {}
-
   closeModal('payModal');
   const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
-  alert('🟢 سفارش شما با شناسه ' + orderId + ' با موفقیت ثبت شد!\n\nاکنون به پیام‌رسان بله و بازوی رسمی @piran_63_bot منتقل می‌شوید.\nبه محض پرداخت، ارتقای آگهی فعال خواهد شد.');
+  alert('🟢 در حال انتقال به پیام‌رسان بله...\n\nفاکتور آنلاین برای «' + plan.name + '» در بازوی رسمی @piran_63_bot برای شما ارسال شد.\nلطفاً در پیام‌رسان بله دکمه پرداخت را لمس فرمایید.');
   window.open(payUrl, '_blank');
-
-  if (btn) {
-    btn.innerHTML = origBtnText;
-    btn.disabled = false;
-  }
 };
 
-window.startBaleSponsorPay = async function() {
+window.startBaleSponsorPay = function() {
   const business = (document.getElementById('sponsorBusiness')?.value || '').trim();
   const phone = (document.getElementById('sponsorPhone')?.value || '').trim();
   const link = (document.getElementById('sponsorLink')?.value || '').trim();
 
   if (!business) {
-    alert('⚠️ لطفاً نام کسب‌وکار یا برند خود را وارد فرمایید.');
+    alert('⚠️ لطفاً ابتدا نام کسب‌وکار یا عنوان تبلیغاتی خود را وارد فرمایید.');
+    document.getElementById('sponsorBusiness')?.focus();
     return;
   }
   if (!window._sponsorSelectedImageDataUrl) {
     alert('⚠️ لطفاً عکس یا بنر تبلیغاتی خود را انتخاب فرمایید.');
+    document.getElementById('sponsorImageFile')?.click();
     return;
   }
 
-  const plan = window.selectedSponsorPlan || { name: 'اسپانسر بنر طلایی', price: 150000 };
+  const plan = window.selectedSponsorPlan || { name: '۱ ماهه', price: 290000 };
   const orderId = 'bp_sp_' + Date.now();
 
-  const btn = document.getElementById('btnBaleSponsor');
-  const origBtnText = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال انتقال به بله پی...';
-    btn.disabled = true;
-  }
-
-  // 1. Record payment in D1
-  try {
-    await fetch('/api/payments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        plan_name: `[بله پی] بنر VIP: ${business}`,
-        amount: plan.price,
-        ref_code: orderId,
-        card_last4: 'بله پی',
-        phone: phone
-      })
-    });
-  } catch (e) {
-    console.warn('Sponsor Bale pay log warning:', e);
-  }
-
-  // 2. Save preview locally
+  // Save preview locally
   try {
     localStorage.setItem('piran_my_sponsor_preview', JSON.stringify({
       business_name: business,
@@ -1553,11 +1488,6 @@ window.startBaleSponsorPay = async function() {
 
   closeModal('sponsorModal');
   const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
-  alert('🟢 بنر و سفارش تبلیغاتی «' + business + '» ثبت شد!\n\nاکنون به بازوی رسمی @piran_63_bot در پیام‌رسان بله منتقل می‌شوید.\nبه محض پرداخت فاکتور آنلاین، بنر طلایی شما در بالای سایت فعال می‌گردد.');
+  alert('🟢 در حال انتقال به پیام‌رسان بله...\n\nفاکتور آنلاین برای بنر «' + business + '» در بازوی @piran_63_bot صادر گردید.\nبه محض پرداخت، بنر طلایی شما در بالای سایت فعال خواهد شد.');
   window.open(payUrl, '_blank');
-
-  if (btn) {
-    btn.innerHTML = origBtnText;
-    btn.disabled = false;
-  }
 };

@@ -711,6 +711,7 @@
   </div>
 
   <!-- Modal: Sponsor Banner Reservation & Photo Upload -->
+    <!-- Modal: Sponsor Slot Reservation & Banner Upload -->
   <div id="sponsorModal" class="modal-overlay">
     <div class="modal-box glass">
       <div class="modal-header">
@@ -718,63 +719,91 @@
         <button class="btn-close" onclick="closeModal('sponsorModal')">&times;</button>
       </div>
 
-      <form onsubmit="handleSponsorSubmit(event)">
+      <!-- Common Business Info Form -->
+      <div class="form-group">
+        <label class="form-label">نام کسب‌وکار / عنوان تبلیغاتی شما</label>
+        <input type="text" id="sponsorBusiness" class="input-field" placeholder="مثال: کلینیک تخصصی دکتر رحمانی / رستوران سنتی / فروشگاه استوک مرزی" required>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
-          <label class="form-label">نام کسب‌وکار / عنوان تبلیغاتی شما</label>
-          <input type="text" id="sponsorBusiness" class="input-field" placeholder="مثال: کلینیک تخصصی دکتر رحمانی / رستوران سنتی / فروشگاه استوک مرزی" required>
+          <label class="form-label">شماره همراه و واتساپ</label>
+          <input type="tel" id="sponsorPhone" class="input-field" placeholder="0914xxxxxxx" required>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="form-group">
-            <label class="form-label">شماره همراه و واتساپ</label>
-            <input type="tel" id="sponsorPhone" class="input-field" placeholder="0914xxxxxxx" required>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">لینک وب‌سایت یا پیج اینستاگرام (اختیاری)</label>
-            <input type="url" id="sponsorLink" class="input-field" placeholder="https://instagram.com/yourpage">
-          </div>
-        </div>
-
-        <!-- Plan Selection -->
         <div class="form-group">
-          <label class="form-label">انتخاب دوره نمایش بنر در بالای سایت:</label>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-            <label class="plan-card-option selected" id="optSponsorPlan1" onclick="selectSponsorPlan('1month', 290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
-              <strong style="display:block; font-size:0.85rem;">۱ ماهه</strong>
-              <span style="font-size:0.75rem; color:#F59E0B;">۲۹۰,۰۰۰ تومان</span>
-            </label>
-            <label class="plan-card-option" id="optSponsorPlan2" onclick="selectSponsorPlan('3month', 690000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
-              <strong style="display:block; font-size:0.85rem;">۳ ماهه ویژه</strong>
-              <span style="font-size:0.75rem; color:#F59E0B;">۶۹۰,۰۰۰ تومان</span>
-            </label>
-            <label class="plan-card-option" id="optSponsorPlan3" onclick="selectSponsorPlan('6month', 1290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
-              <strong style="display:block; font-size:0.85rem;">۶ ماهه طلایی</strong>
-              <span style="font-size:0.75rem; color:#F59E0B;">۱,۲۹۰,۰۰۰ تومان</span>
-            </label>
+          <label class="form-label">لینک وب‌سایت یا اینستاگرام (اختیاری)</label>
+          <input type="url" id="sponsorLink" class="input-field" placeholder="https://instagram.com/yourpage">
+        </div>
+      </div>
+
+      <!-- Plan Selection -->
+      <div class="form-group">
+        <label class="form-label">انتخاب دوره نمایش بنر در بالای سایت:</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+          <label class="plan-card-option selected" id="optSponsorPlan1" onclick="selectSponsorPlan('1month', 290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+            <strong style="display:block; font-size:0.85rem;">۱ ماهه</strong>
+            <span style="font-size:0.75rem; color:#F59E0B;">۲۹۰,۰۰۰ تومان</span>
+          </label>
+          <label class="plan-card-option" id="optSponsorPlan2" onclick="selectSponsorPlan('3month', 690000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+            <strong style="display:block; font-size:0.85rem;">۳ ماهه ویژه</strong>
+            <span style="font-size:0.75rem; color:#F59E0B;">۶۹۰,۰۰۰ تومان</span>
+          </label>
+          <label class="plan-card-option" id="optSponsorPlan3" onclick="selectSponsorPlan('6month', 1290000, this)" style="cursor: pointer; text-align: center; padding: 10px 6px;">
+            <strong style="display:block; font-size:0.85rem;">۶ ماهه طلایی</strong>
+            <span style="font-size:0.75rem; color:#F59E0B;">۱,۲۹۰,۰۰۰ تومان</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Photo Upload -->
+      <div class="form-group">
+        <label class="form-label">بارگذاری عکس یا بنر تبلیغاتی شما (افقی / کارت)</label>
+        <div class="photo-upload-box">
+          <input type="file" id="sponsorImageFile" accept="image/*" style="display: none;" onchange="handleSponsorPhotoSelect(event)" required>
+          <button type="button" class="btn-upload-photo" onclick="document.getElementById('sponsorImageFile').click()">
+            <i class="fas fa-camera"></i> انتخاب و بارگذاری عکس بنر
+          </button>
+          <div id="sponsorImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
+            <img id="sponsorImagePreview" src="" alt="پیش‌نمایش بنر تبلیغاتی">
+            <button type="button" class="btn-remove-photo" onclick="clearSponsorPhoto()" title="حذف">&times;</button>
           </div>
         </div>
+        <small style="display:block; margin-top:4px; font-size:0.72rem; color:#9CA3AF;">
+          می‌توانید عکس تابلوی مغازه، بنر گرافیکی، یا کارت ویزیت باکیفیت خود را آپلود کنید.
+        </small>
+      </div>
 
-        <!-- Photo Upload -->
-        <div class="form-group">
-          <label class="form-label">بارگذاری عکس یا بنر تبلیغاتی شما (افقی / کارت)</label>
-          <div class="photo-upload-box">
-            <input type="file" id="sponsorImageFile" accept="image/*" style="display: none;" onchange="handleSponsorPhotoSelect(event)" required>
-            <button type="button" class="btn-upload-photo" onclick="document.getElementById('sponsorImageFile').click()">
-              <i class="fas fa-camera"></i> انتخاب و بارگذاری عکس بنر
-            </button>
-            <div id="sponsorImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
-              <img id="sponsorImagePreview" src="" alt="پیش‌نمایش بنر تبلیغاتی">
-              <button type="button" class="btn-remove-photo" onclick="clearSponsorPhoto()" title="حذف">&times;</button>
-            </div>
+      <!-- Payment Method Switcher Tabs for Sponsor -->
+      <div class="payment-tabs-bar">
+        <button type="button" id="tabSponsorBale" class="pay-method-tab active" onclick="switchSponsorPayMethod('bale')">
+          <i class="fas fa-bolt" style="color: #10B981;"></i> روش ۱: پرداخت آنلاین با بله پی
+        </button>
+        <button type="button" id="tabSponsorCard" class="pay-method-tab" onclick="switchSponsorPayMethod('card')">
+          <i class="fas fa-credit-card"></i> روش ۲: کارت به کارت
+        </button>
+      </div>
+
+      <!-- Container 1: Bale Pay for Sponsor -->
+      <div id="sponsorBaleSection" class="pay-method-content">
+        <div class="bale-pay-banner">
+          <div class="bale-badge">
+            <i class="fas fa-shield-alt"></i> درگاه رسمی بله پی (کیف پول و بازوی پیران‌سنتر)
           </div>
-          <small style="display:block; margin-top:4px; font-size:0.72rem; color:#9CA3AF;">
-            می‌توانید عکس تابلوی مغازه، بنر گرافیکی، یا کارت ویزیت باکیفیت خود را آپلود کنید.
-          </small>
+          <h4>پرداخت آنلاین بنر و فعال‌سازی خودکار</h4>
+          <p>
+            با زدن دکمه زیر، فاکتور رسمی در بازوی بله (<strong dir="ltr">@piran_63_bot</strong>) برای شما ارسال می‌شود.<br>
+            <strong>بلافاصله پس از پرداخت در بله، بنر شما به صورت آنی در بالای سایت فعال می‌گردد.</strong>
+          </p>
+          <button type="button" class="btn-launch-bale" onclick="startBaleSponsorPay()">
+            <i class="fas fa-bolt"></i> صدور فاکتور و پرداخت آنلاین در بله
+          </button>
         </div>
+      </div>
 
-        <!-- Bank Card Payment Info -->
-        <div class="bank-card-visual" style="margin: 12px 0 8px; padding: 14px 18px; border-radius: 12px; background: linear-gradient(135deg, #0072BC, #002F6C);">
+      <!-- Container 2: Card to Card for Sponsor -->
+      <div id="sponsorCardSection" class="pay-method-content" style="display: none;">
+        <div class="bank-card-visual" style="margin: 8px 0 10px; padding: 14px 18px; border-radius: 12px; background: linear-gradient(135deg, #0072BC, #002F6C);">
           <div class="bank-card-head" style="font-size:0.75rem;">
             <span>بانک کشاورزی ایران / شتاب</span>
             <span>مدیریت پیران‌سنتر</span>
@@ -790,25 +819,27 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div class="form-group">
-            <label class="form-label">کد رهگیری یا شماره ارجاع واریز</label>
-            <input type="text" id="sponsorRefCode" class="input-field" placeholder="مثال: 987654321" required>
+        <form onsubmit="handleSponsorSubmit(event)">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label">شماره پیگیری واریز کارت به کارت</label>
+              <input type="text" id="sponsorRefCode" class="input-field" placeholder="مثال: 987654321" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">۴ رقم آخر کارت واریزکننده</label>
+              <input type="text" id="sponsorCardLast4" class="input-field" maxlength="4" placeholder="مثال: 4567" required>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">۴ رقم آخر کارت واریزکننده</label>
-            <input type="text" id="sponsorCardLast4" class="input-field" maxlength="4" placeholder="مثال: 4567" required>
+          <div style="margin-top: 14px; display: flex; gap: 12px;">
+            <button type="submit" class="btn-add-listing" style="flex: 2; justify-content: center; background: linear-gradient(135deg, #0072BC, #002F6C); color: #fff; font-weight: 800;">
+              <i class="fas fa-receipt"></i> ثبت فیش و ارسال به واتساپ مدیریت
+            </button>
+            <button type="button" class="btn-lang" onclick="closeModal('sponsorModal')" style="flex: 1;">انصراف</button>
           </div>
-        </div>
-
-        <div style="margin-top: 14px; display: flex; gap: 12px;">
-          <button type="submit" class="btn-add-listing" style="flex: 2; justify-content: center; background: linear-gradient(135deg, #F59E0B, #D97706); color: #000; font-weight: 800;">
-            <i class="fas fa-check-circle"></i> ثبت نهایی بنر و ارسال جهت فعال‌سازی
-          </button>
-          <button type="button" class="btn-lang" onclick="closeModal('sponsorModal')" style="flex: 1;">انصراف</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 
