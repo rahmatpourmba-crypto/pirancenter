@@ -258,6 +258,7 @@
             <option value="نانوایی و قنادی">🥖 نانوایی سنتی، کلانه و قنادی</option>
             <option value="موبایل و دیجیتال">📱 موبایل، لپ‌تاپ و دیجیتال</option>
             <option value="خدمات و کاریابی">💼 خدمات، استادکار و استخدام</option>
+            <option value="سفره همسایه">🍲 سفره همسایه (غذای رایگان / معاوضه)</option>
             <option value="سایر نیازمندی‌ها">📦 سایر نیازمندی‌ها و متفرقه</option>
           </select>
         </div>
@@ -283,6 +284,7 @@
       <div class="quick-tags">
         <span class="quick-tag-label"><i class="fas fa-fire" style="color: var(--danger);"></i> برچسب‌های پرطرفدار:</span>
         <span class="tag-chip active" onclick="toggleTradeFilter(this);">🔄 فقط آگهی‌های معاوضه</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='سفره همسایه'; executeSearch();" style="border-color: rgba(16,185,129,0.4); color: #34D399;">🍲 سفره همسایه (غذای رایگان)</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='پارچه'; renderListings();">👗 پارچه مجلسی</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='تراکتور'; renderListings();">🚜 تراکتور و ادوات</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='دربستی'; renderListings();">🚕 تاکسی دربستی تمرچین</span>
@@ -409,7 +411,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label class="form-label">قیمت کل (به میلیون تومان)</label>
-            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500" required>
+            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500 (برای غذای رایگان 0)" required>
           </div>
 
           <div class="form-group">
@@ -451,7 +453,7 @@
         </div>
 
         <p style="font-size: 0.72rem; color: #6B7280; margin-top: 8px; line-height: 1.4;">
-          ⚖️ مسئولیت صحت، کیفیت و اصالت آگهی بر عهده آگهی‌دهنده است و سایت پیران‌سنتر مسئولیتی ندارد.
+          ⚖️ مسئولیت صحت، کیفیت و اصالت آگهی بر عهده آگهی‌دهنده است و سایت پیران‌سنتر مسئولیتی ندارد. آگهی‌های <strong>سفره همسایه (غذای خانگی)</strong> فقط ۲۴ ساعت اعتبار دارند و مسئولیت سلامت و تازگی غذا با آگهی‌دهنده و دریافت‌کننده است.
         </p>
         <div style="margin-top: 12px; display: flex; gap: 12px;">
           <button type="submit" class="btn-add-listing" style="flex: 1; justify-content: center;">
@@ -691,6 +693,10 @@
         <p style="font-size: 0.8rem; margin-top: 4px;">مرجع معاملات، نیازمندی‌ها، مشاغل و بازار مرزی شهرستان پیرانشهر و تمرچین</p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <div id="siteVisitBadge" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:#10B981; font-size:0.84rem; font-weight:700;">
+          <i class="fas fa-eye"></i>
+          <span>بازدید کل سایت: <strong id="siteVisitCount">...</strong></span>
+        </div>
         <a href="https://t.me/Ra63im" target="_blank" class="btn-tg-nav" style="padding: 8px 14px; font-size: 0.82rem;">
           <i class="fab fa-telegram-plane"></i> پشتیبانی تلگرام
         </a>

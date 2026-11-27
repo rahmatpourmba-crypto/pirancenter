@@ -105,7 +105,26 @@ async function loadListingsFromApi() {
 }
 
 // Initialize App
+
+async function loadSiteVisits() {
+  try {
+    const visited = sessionStorage.getItem('piran_visited');
+    const url = visited ? '/api/stats/visit' : '/api/stats/visit?inc=1';
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json.success) {
+      if (!visited) sessionStorage.setItem('piran_visited', '1');
+      const el = document.getElementById('siteVisitCount');
+      if (el) el.innerText = Number(json.visits || 0).toLocaleString('fa-IR');
+    }
+  } catch (e) {
+    console.warn('Visit counter err:', e);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  loadSiteVisits();
   renderListings();
   loadListingsFromApi();
   setupEventListeners();
@@ -299,6 +318,8 @@ function renderListings() {
 
   grid.innerHTML = filtered.map(item => {
     const isSample = Boolean(item.isSample || (item.phone && item.phone.includes('...')) || (item.source && item.source.includes('نمونه')));
+    const isFoodShare = Boolean(item.category && (item.category.includes('سفره همسایه') || item.category.includes('غذای رایگان')));
+    const showFreeLabel = isFoodShare && (!item.price || Number(item.price) === 0);
     return `
       <div class="listing-card card-3d">
         <div class="card-img-wrap">
@@ -310,8 +331,8 @@ function renderListings() {
         <div class="card-content">
           <div class="card-price-row">
             <div>
-              <span class="card-price">${item.priceFormatted}</span>
-              <span class="card-price-unit">تومان</span>
+              <span class="card-price">${showFreeLabel ? 'رایگان / معاوضه همسایه' : item.priceFormatted}</span>
+              ${showFreeLabel ? '' : '<span class="card-price-unit">تومان</span>'}
             </div>
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
@@ -327,6 +348,7 @@ function renderListings() {
             ${(item.rooms && Number(item.rooms) > 0) ? `<span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
             ${(item.specs) ? `<span class="spec-chip"><i class="fas fa-info-circle"></i> ${item.specs}</span>` : ''}
             ${(item.year && ((item.meterage && Number(item.meterage) > 0) || item.type === 'car')) ? `<span class="spec-chip"><i class="fas fa-calendar-alt"></i> ${item.year}</span>` : ''}
+            ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
 
 

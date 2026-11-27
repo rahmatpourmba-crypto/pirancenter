@@ -443,6 +443,22 @@ self.addEventListener('fetch', (e) => {
     }
 
     // ----------------- PUBLIC API -----------------
+    // API: GET/POST /api/stats/visit (Real site visit counter)
+    if (url.pathname === '/api/stats/visit') {
+      try {
+        const currentRaw = await env.PIRANCENTER_KV.get('site_visits');
+        let visits = parseInt(currentRaw || '0', 10) || 0;
+        const shouldInc = request.method === 'POST' || url.searchParams.get('inc') === '1';
+        if (shouldInc) {
+          visits += 1;
+          await env.PIRANCENTER_KV.put('site_visits', String(visits));
+        }
+        return Response.json({ success: true, visits }, { headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
+      } catch (err) {
+        return Response.json({ success: false, visits: 0, error: err.message }, { headers: corsHeaders });
+      }
+    }
+
     // API: GET /api/listings (50 per page + automatic 30-day expiry filter)
     if (url.pathname === '/api/listings' && request.method === 'GET') {
       try {
@@ -451,7 +467,7 @@ self.addEventListener('fetch', (e) => {
         const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50));
         const offset = (page - 1) * limit;
 
-        let whereSql = 'WHERE status = "active" AND (phone = "0914......." OR created_at >= datetime("now", "-30 days"))';
+        let whereSql = 'WHERE status = "active" AND ((category LIKE "%سفره همسایه%" AND created_at >= datetime("now", "-1 day")) OR (category NOT LIKE "%سفره همسایه%" AND (phone = "0914......." OR created_at >= datetime("now", "-30 days"))))';
         const params = [];
 
         if (type && type !== 'all') {
@@ -535,6 +551,7 @@ self.addEventListener('fetch', (e) => {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`;
 
         await env.DB.prepare("UPDATE listings SET status = 'expired' WHERE status = 'active' AND phone != '0914.......' AND created_at < datetime('now', '-30 days')").run();
+        await env.DB.prepare("UPDATE listings SET status = 'expired' WHERE status = 'active' AND category LIKE '%سفره همسایه%' AND created_at < datetime('now', '-1 day')").run();
 
         await env.DB.prepare(insertSql).bind(
           id, type, title, category, neighborhood, price, price_formatted, price_per_meter,

@@ -2569,6 +2569,7 @@ footer strong {
             <option value="نانوایی و قنادی">🥖 نانوایی سنتی، کلانه و قنادی</option>
             <option value="موبایل و دیجیتال">📱 موبایل، لپ‌تاپ و دیجیتال</option>
             <option value="خدمات و کاریابی">💼 خدمات، استادکار و استخدام</option>
+            <option value="سفره همسایه">🍲 سفره همسایه (غذای رایگان / معاوضه)</option>
             <option value="سایر نیازمندی‌ها">📦 سایر نیازمندی‌ها و متفرقه</option>
           </select>
         </div>
@@ -2594,6 +2595,7 @@ footer strong {
       <div class="quick-tags">
         <span class="quick-tag-label"><i class="fas fa-fire" style="color: var(--danger);"></i> برچسب‌های پرطرفدار:</span>
         <span class="tag-chip active" onclick="toggleTradeFilter(this);">🔄 فقط آگهی‌های معاوضه</span>
+        <span class="tag-chip" onclick="document.getElementById('searchInput').value='سفره همسایه'; executeSearch();" style="border-color: rgba(16,185,129,0.4); color: #34D399;">🍲 سفره همسایه (غذای رایگان)</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='پارچه'; renderListings();">👗 پارچه مجلسی</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='تراکتور'; renderListings();">🚜 تراکتور و ادوات</span>
         <span class="tag-chip" onclick="document.getElementById('searchInput').value='دربستی'; renderListings();">🚕 تاکسی دربستی تمرچین</span>
@@ -2720,7 +2722,7 @@ footer strong {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label class="form-label">قیمت کل (به میلیون تومان)</label>
-            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500" required>
+            <input type="number" id="newPrice" class="input-field" placeholder="مثال: 3500 (برای غذای رایگان 0)" required>
           </div>
 
           <div class="form-group">
@@ -2762,7 +2764,7 @@ footer strong {
         </div>
 
         <p style="font-size: 0.72rem; color: #6B7280; margin-top: 8px; line-height: 1.4;">
-          ⚖️ مسئولیت صحت، کیفیت و اصالت آگهی بر عهده آگهی‌دهنده است و سایت پیران‌سنتر مسئولیتی ندارد.
+          ⚖️ مسئولیت صحت، کیفیت و اصالت آگهی بر عهده آگهی‌دهنده است و سایت پیران‌سنتر مسئولیتی ندارد. آگهی‌های <strong>سفره همسایه (غذای خانگی)</strong> فقط ۲۴ ساعت اعتبار دارند و مسئولیت سلامت و تازگی غذا با آگهی‌دهنده و دریافت‌کننده است.
         </p>
         <div style="margin-top: 12px; display: flex; gap: 12px;">
           <button type="submit" class="btn-add-listing" style="flex: 1; justify-content: center;">
@@ -3002,6 +3004,10 @@ footer strong {
         <p style="font-size: 0.8rem; margin-top: 4px;">مرجع معاملات، نیازمندی‌ها، مشاغل و بازار مرزی شهرستان پیرانشهر و تمرچین</p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <div id="siteVisitBadge" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:#10B981; font-size:0.84rem; font-weight:700;">
+          <i class="fas fa-eye"></i>
+          <span>بازدید کل سایت: <strong id="siteVisitCount">...</strong></span>
+        </div>
         <a href="https://t.me/Ra63im" target="_blank" class="btn-tg-nav" style="padding: 8px 14px; font-size: 0.82rem;">
           <i class="fab fa-telegram-plane"></i> پشتیبانی تلگرام
         </a>
@@ -3123,7 +3129,26 @@ async function loadListingsFromApi() {
 }
 
 // Initialize App
+
+async function loadSiteVisits() {
+  try {
+    const visited = sessionStorage.getItem('piran_visited');
+    const url = visited ? '/api/stats/visit' : '/api/stats/visit?inc=1';
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json.success) {
+      if (!visited) sessionStorage.setItem('piran_visited', '1');
+      const el = document.getElementById('siteVisitCount');
+      if (el) el.innerText = Number(json.visits || 0).toLocaleString('fa-IR');
+    }
+  } catch (e) {
+    console.warn('Visit counter err:', e);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  loadSiteVisits();
   renderListings();
   loadListingsFromApi();
   setupEventListeners();
@@ -3317,6 +3342,8 @@ function renderListings() {
 
   grid.innerHTML = filtered.map(item => {
     const isSample = Boolean(item.isSample || (item.phone && item.phone.includes('...')) || (item.source && item.source.includes('نمونه')));
+    const isFoodShare = Boolean(item.category && (item.category.includes('سفره همسایه') || item.category.includes('غذای رایگان')));
+    const showFreeLabel = isFoodShare && (!item.price || Number(item.price) === 0);
     return `
       <div class="listing-card card-3d">
         <div class="card-img-wrap">
@@ -3328,8 +3355,8 @@ function renderListings() {
         <div class="card-content">
           <div class="card-price-row">
             <div>
-              <span class="card-price">${item.priceFormatted}</span>
-              <span class="card-price-unit">تومان</span>
+              <span class="card-price">${showFreeLabel ? 'رایگان / معاوضه همسایه' : item.priceFormatted}</span>
+              ${showFreeLabel ? '' : '<span class="card-price-unit">تومان</span>'}
             </div>
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
@@ -3345,6 +3372,7 @@ function renderListings() {
             ${(item.rooms && Number(item.rooms) > 0) ? `<span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
             ${(item.specs) ? `<span class="spec-chip"><i class="fas fa-info-circle"></i> ${item.specs}</span>` : ''}
             ${(item.year && ((item.meterage && Number(item.meterage) > 0) || item.type === 'car')) ? `<span class="spec-chip"><i class="fas fa-calendar-alt"></i> ${item.year}</span>` : ''}
+            ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
 
 
