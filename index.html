@@ -44,7 +44,7 @@
           <i class="fas fa-credit-card"></i>
           <span>کارت به کارت</span>
         </button>
-        <button class="btn-add-listing" onclick="openModal('addModal')">
+        <button class="btn-add-listing" onclick="openGeneralAddModal()">
           <i class="fas fa-plus-circle"></i>
           <span id="btnAddText">+ ثبت آگهی</span>
         </button>
@@ -55,8 +55,8 @@
   <!-- Hero Section -->
   <section class="hero-section">
     <div class="hero-banner-wrap">
-      <img src="/header_banner.jpg?v=5" alt="پیران سنتر - بزرگترین بازار آنلاین خرید، فروش و خدمات پیرانشهر" class="hero-banner-img">
-      <button type="button" class="banner-hotspot-add" onclick="openModal('addModal')" aria-label="ثبت آگهی رایگان" title="ثبت آگهی رایگان"></button>
+      <img src="/header_banner.jpg?v=6" alt="پیران سنتر - بزرگترین بازار آنلاین خرید، فروش و خدمات پیرانشهر" class="hero-banner-img">
+      <button type="button" class="banner-hotspot-add" onclick="openGeneralAddModal()" aria-label="ثبت آگهی رایگان" title="ثبت آگهی رایگان"></button>
       <button type="button" class="banner-btn-share" onclick="sharePiranCenter()" title="اشتراک‌گذاری و معرفی پیران‌سنتر به دوستان">
         <i class="fas fa-share-alt"></i>
         <span>معرفی و اشتراک اپ</span>
@@ -471,8 +471,26 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label class="form-label">دسته‌بندی (انتخاب یا تایپ)</label>
-            <input type="text" id="newCategory" list="piranCategoryList" class="input-field" placeholder="مثال: املاک، طلا، پارچه، استوک..." required>
+            <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>دسته‌بندی آگهی</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">(انتخاب ۱-کلیک یا تایپ آزاد)</span>
+            </label>
+            <input type="text" id="newCategory" list="piranCategoryList" class="input-field" placeholder="دسته‌بندی را انتخاب یا تایپ کنید..." required>
+            <div class="quick-category-picker" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('املاک و مستغلات')">🏡 املاک</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('خودرو و ماشین‌آلات')">🚗 خودرو</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('استوک و معاوضه')">🔄 استوک</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('مرزنشینی و نوبت‌دهی')">🛂 مرز تمرچین</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('پارچه و لباس کردی')">👗 پارچه و لباس</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('طلا، زرگری و صرافی')">💰 طلا و صرافی</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('لوازم خانگی')">📺 لوازم خانگی</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('خدمات و کاریابی')">💼 خدمات</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('پزشکان و سلامت')">🩺 سلامت</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('کشاورزی و دامداری')">🚜 کشاورزی</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('غذای خانگی و ترشیجات')">🍲 غذای خانگی و ترشی</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('کیک و شیرینی خانگی')">🎂 کیک و شیرینی</button>
+              <button type="button" class="cat-chip-btn" onclick="selectQuickCategory('سایر نیازمندی‌ها')">📦 سایر</button>
+            </div>
             <datalist id="piranCategoryList">
               <option value="املاک و مستغلات">
               <option value="خودرو و ماشین‌آلات">

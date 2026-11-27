@@ -644,7 +644,13 @@ function openModal(id) {
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.remove("active");
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("active");
+  if (id === 'addModal') {
+    const intentBox = document.getElementById('foodShareIntentBox');
+    if (intentBox) intentBox.style.display = 'none';
+    window._currentFoodIntent = null;
+  }
 }
 
 // Add New Listing to Cloudflare D1 SQL Database
@@ -1603,3 +1609,74 @@ document.addEventListener('DOMContentLoaded', () => {
   const cardEl = document.getElementById('cardNumText');
   if (cardEl) cardEl.innerText = '۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴';
 });
+
+
+// ----------------- UNIVERSAL GENERAL ADD LISTING MODAL -----------------
+window.openGeneralAddModal = function() {
+  window._currentFoodIntent = null;
+  const intentBox = document.getElementById('foodShareIntentBox');
+  if (intentBox) intentBox.style.display = 'none';
+  const targetWrap = document.getElementById('foodExchangeTargetWrap');
+  if (targetWrap) targetWrap.style.display = 'none';
+  const subtypeWrap = document.getElementById('foodSellSubtypeWrap');
+  if (subtypeWrap) subtypeWrap.style.display = 'none';
+
+  const modalTitle = document.querySelector('#addModal .modal-header h3');
+  if (modalTitle) modalTitle.innerHTML = '<i class="fas fa-plus-circle" style="color: var(--accent-emerald);"></i> ثبت رایگان آگهی در پیران‌سنتر';
+
+  const titleInput = document.getElementById('newTitle');
+  if (titleInput) {
+    titleInput.value = '';
+    titleInput.placeholder = 'مثال: آپارتمان ۱۳۰ متری در فرهنگیان، تویوتا هایلوکس، خدمات مرزی...';
+  }
+
+  const catInput = document.getElementById('newCategory');
+  if (catInput) catInput.value = '';
+
+  const priceInput = document.getElementById('newPrice');
+  if (priceInput) {
+    priceInput.value = '';
+    priceInput.placeholder = 'قیمت به تومان (یا انتخاب توافقی)';
+  }
+
+  const tradeCheck = document.getElementById('newTrade');
+  if (tradeCheck) tradeCheck.checked = false;
+
+  document.querySelectorAll('.cat-chip-btn').forEach(btn => btn.classList.remove('active'));
+
+  openModal('addModal');
+  setTimeout(() => {
+    if (titleInput) titleInput.focus();
+  }, 200);
+};
+
+window.selectQuickCategory = function(cat) {
+  const catInput = document.getElementById('newCategory');
+  if (catInput) catInput.value = cat;
+
+  document.querySelectorAll('.cat-chip-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.innerText.includes(cat.slice(0, 4)));
+  });
+
+  const isFood = /غذا|سفره|ترشی|کیک|محصولات/.test(cat);
+  const intentBox = document.getElementById('foodShareIntentBox');
+  if (intentBox) {
+    intentBox.style.display = isFood ? 'block' : 'none';
+  }
+  if (isFood) {
+    selectFoodIntent('sell');
+  }
+
+  const titleInput = document.getElementById('newTitle');
+  if (titleInput && (!titleInput.value || titleInput.value.includes('مثال'))) {
+    if (cat.includes('املاک')) titleInput.placeholder = 'مثال: آپارتمان ۱۳۰ متری نوساز در فرهنگیان';
+    else if (cat.includes('خودرو')) titleInput.placeholder = 'مثال: تویوتا هایلوکس دوکابین مدل ۲۰۱۶';
+    else if (cat.includes('استوک')) titleInput.placeholder = 'مثال: تلویزیون ۶۵ اینچ سونی استوک دبی';
+    else if (cat.includes('مرز')) titleInput.placeholder = 'مثال: نوبت‌دهی کارگری مرز تمرچین و ترانزیت';
+    else if (cat.includes('پارچه')) titleInput.placeholder = 'مثال: پارچه پولکی و حریر مجلسی سنندج/پیرانشهر';
+    else if (cat.includes('طلا')) titleInput.placeholder = 'مثال: النگو و سرویس طلای ۱۸ عیار کم‌اجرت';
+    else if (cat.includes('غذا')) titleInput.placeholder = 'مثال: دلمه و کوفته تبریزی داغ خانگی روز';
+    else if (cat.includes('کیک')) titleInput.placeholder = 'مثال: کیک تولد خانگی خامه تازه با فیلینگ موز و گردو';
+    else titleInput.placeholder = 'عنوان کامل آگهی خود را بنویسید...';
+  }
+};
