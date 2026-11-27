@@ -1103,3 +1103,17 @@ window.handleEditListingSubmit = async function(e) {
     }
   }
 };
+
+
+window.openFoodShareModal = function() {
+  openModal('addModal');
+  const catInput = document.getElementById('newCategory');
+  const priceInput = document.getElementById('newPrice');
+  const titleInput = document.getElementById('newTitle');
+  if (catInput) catInput.value = 'سفره همسایه (غذای رایگان / معاوضه)';
+  if (priceInput) priceInput.value = '0';
+  if (titleInput) {
+    titleInput.value = 'اهدای غذای خانگی: ';
+    setTimeout(() => { titleInput.focus(); }, 200);
+  }
+};

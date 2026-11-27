@@ -2307,3 +2307,202 @@ footer strong {
   color: #fff;
   transform: translateY(-1px);
 }
+
+
+/* ----------------- SOFREH HAMSAYEH & AD RENTAL CARDS ----------------- */
+.top-featured-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  max-width: 1080px;
+  margin: 0 auto 18px;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .top-featured-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Food Share Card */
+.food-share-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 78, 59, 0.35) 100%), #062319;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(16, 185, 129, 0.18);
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.food-share-card:hover {
+  transform: translateY(-2px);
+  border-color: #34D399;
+}
+
+.food-share-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  border-radius: 20px;
+  color: #6EE7B7;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.food-share-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.food-share-desc {
+  font-size: 0.82rem;
+  color: #D1FAE5;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.food-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.btn-food-view {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #FFFFFF;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  transition: all 0.2s;
+}
+
+.btn-food-view:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-1px);
+}
+
+.btn-food-add {
+  background: rgba(255, 255, 255, 0.12);
+  color: #A7F3D0;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn-food-add:hover {
+  background: rgba(52, 211, 153, 0.2);
+  color: #FFFFFF;
+}
+
+.food-disclaimer-box {
+  background: rgba(0, 0, 0, 0.3);
+  border-right: 3px solid #F59E0B;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: #FDE68A;
+  line-height: 1.45;
+}
+
+/* Ad Sponsor Rental Slot Card */
+.ad-sponsor-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(120, 53, 15, 0.45) 100%), #1C1304;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(245, 158, 11, 0.18);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.ad-sponsor-card:hover {
+  transform: translateY(-2px);
+  border-color: #FBBF24;
+}
+
+.ad-sponsor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(251, 191, 36, 0.6);
+  border-radius: 20px;
+  color: #FDE68A;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.ad-sponsor-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #FFFBEB;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-sponsor-desc {
+  font-size: 0.8rem;
+  color: #FDE68A;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.btn-ad-reserve {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #1E1B4B;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+  transition: all 0.2s;
+}
+
+.btn-ad-reserve:hover {
+  background: linear-gradient(135deg, #FBBF24, #F59E0B);
+  color: #000;
+  transform: translateY(-1px);
+}
