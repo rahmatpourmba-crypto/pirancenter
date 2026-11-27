@@ -2630,6 +2630,98 @@ footer strong {
   box-shadow: 0 3px 8px rgba(245, 158, 11, 0.3) !important;
 }
 
+
+/* Bale Pay Styles */
+.payment-tabs-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.pay-method-tab {
+  background: #F3F4F6;
+  color: #4B5563;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 10px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.pay-method-tab.active {
+  background: #FFFFFF;
+  color: #059669;
+  border-color: #10B981;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
+}
+
+.bale-pay-banner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.12));
+  border: 1.5px solid rgba(16, 185, 129, 0.4);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.bale-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #10B981;
+  color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.bale-pay-banner h4 {
+  color: #065F46;
+  font-size: 0.98rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.bale-pay-banner p {
+  color: #374151;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.btn-launch-bale {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #FFFFFF;
+  border: none;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  transition: all 0.2s ease;
+}
+
+.btn-launch-bale:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -3308,6 +3400,23 @@ footer strong {
           </label>
         </div>
 
+        <!-- Bale Pay Instant Option for Sponsor -->
+        <div style="background: rgba(16, 185, 129, 0.08); border: 1.5px dashed #10B981; border-radius: 12px; padding: 12px; text-align: center; margin: 12px 0 8px;">
+          <div style="font-size: 0.82rem; font-weight: 800; color: #047857; margin-bottom: 6px;">
+            <i class="fas fa-bolt"></i> پرداخت فوری و تایید خودکار با بله پی:
+          </div>
+          <p style="font-size: 0.75rem; color: #4B5563; line-height: 1.5; margin-bottom: 10px;">
+            می‌توانید به جای کارت به کارت، مستقیماً از طریق بازوی بله (<strong dir="ltr">@piran_63_bot</strong>) پرداخت کنید تا بنر شما به صورت آنی فعال شود.
+          </p>
+          <button type="button" id="btnBaleSponsor" class="btn-launch-bale" onclick="startBaleSponsorPay()">
+            <i class="fas fa-bolt"></i> صدور فاکتور و پرداخت آنلاین در بله
+          </button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; margin: 10px 0;">
+          <hr style="flex: 1; border: none; border-top: 1px solid #E5E7EB;">
+          <span style="font-size: 0.75rem; color: #6B7280; font-weight: 600;">یا ثبت فیش کارت به کارت</span>
+          <hr style="flex: 1; border: none; border-top: 1px solid #E5E7EB;">
+        </div>
         <div style="margin-top: 14px; display: flex; gap: 12px;">
           <button type="submit" class="btn-add-listing" style="flex: 2; justify-content: center; background: linear-gradient(135deg, #F59E0B, #D97706); color: #000; font-weight: 800;">
             <i class="fas fa-check"></i> ذخیره تغییرات آگهی
@@ -3428,6 +3537,38 @@ footer strong {
         <button class="btn-close" onclick="closeModal('payModal')">&times;</button>
       </div>
 
+      <!-- Payment Method Switcher Tabs -->
+      <div class="payment-tabs-bar">
+        <button type="button" id="tabPayBale" class="pay-method-tab active" onclick="switchPayMethod('bale')">
+          <i class="fas fa-bolt" style="color: #10B981;"></i> پرداخت آنلاین بله پی (تایید خودکار)
+        </button>
+        <button type="button" id="tabPayCard" class="pay-method-tab" onclick="switchPayMethod('card')">
+          <i class="fas fa-credit-card"></i> کارت به کارت (بانک کشاورزی)
+        </button>
+      </div>
+
+      <!-- Container 1: Bale Pay Method -->
+      <div id="balePaySection" class="pay-method-content">
+        <div class="bale-pay-banner">
+          <div class="bale-badge">
+            <i class="fas fa-shield-alt"></i> درگاه رسمی بله پی (پیام‌رسان بانکی بانک ملی)
+          </div>
+          <h4>پرداخت مستقیم و آنی با بازوی رسمی پیران‌سنتر</h4>
+          <p>
+            با لمس دکمه زیر، فاکتور ریالی در بازوی رسمی پیران‌سنتر (<strong dir="ltr">@piran_63_bot</strong>) صادر می‌شود و به محض پرداخت، ارتقای آگهی به صورت ۱۰۰٪ خودکار و بدون نیاز به ارسال فیش فعال می‌گردد.
+          </p>
+          <div class="form-group" style="text-align: right; margin-bottom: 12px;">
+            <label class="form-label">شماره همراه شما (جهت تطبیق با آگهی):</label>
+            <input type="tel" id="baleListingPhone" class="input-field" placeholder="0914xxxxxxx">
+          </div>
+          <button type="button" class="btn-launch-bale" onclick="startBaleListingPay()">
+            <i class="fas fa-bolt"></i> صدور فاکتور و پرداخت آنلاین در بله
+          </button>
+        </div>
+      </div>
+
+      <!-- Container 2: Card to Card Method -->
+      <div id="cardPaySection" class="pay-method-content" style="display: none;">
       <!-- Bank Card Visual -->
       <div class="bank-card-visual">
         <div class="bank-card-head">
@@ -3502,6 +3643,7 @@ footer strong {
           <button type="button" class="btn-lang" onclick="closeModal('payModal')">بستن</button>
         </div>
       </form>
+      </div><!-- /#cardPaySection -->
     </div>
   </div>
 
@@ -4978,6 +5120,145 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+
+// ----------------- BALE PAY FRONTEND CONTROLLERS -----------------
+window.switchPayMethod = function(method) {
+  const tabBale = document.getElementById('tabPayBale');
+  const tabCard = document.getElementById('tabPayCard');
+  const secBale = document.getElementById('balePaySection');
+  const secCard = document.getElementById('cardPaySection');
+
+  if (method === 'bale') {
+    if (tabBale) tabBale.classList.add('active');
+    if (tabCard) tabCard.classList.remove('active');
+    if (secBale) secBale.style.display = 'block';
+    if (secCard) secCard.style.display = 'none';
+  } else {
+    if (tabBale) tabBale.classList.remove('active');
+    if (tabCard) tabCard.classList.add('active');
+    if (secBale) secBale.style.display = 'none';
+    if (secCard) secCard.style.display = 'block';
+  }
+};
+
+window.startBaleListingPay = async function() {
+  const phone = (document.getElementById('baleListingPhone')?.value || '').trim();
+  const plan = window.currentPlan || { name: 'نردبان آگهی', price: 50000 };
+  const orderId = 'bp_' + Date.now();
+
+  const btn = document.querySelector('.btn-launch-bale');
+  const origBtnText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال اتصال به بله پی...';
+    btn.disabled = true;
+  }
+
+  // 1. Record order in D1 payments table & notify admin
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: `[بله پی] ${plan.name}`,
+        amount: plan.price,
+        ref_code: orderId,
+        card_last4: 'بله پی',
+        phone: phone
+      })
+    });
+  } catch (e) {
+    console.warn('Bale pay order log warning:', e);
+  }
+
+  // 2. Also try /api/bale/create-payment
+  try {
+    await fetch('/api/bale/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: plan.name,
+        amount: plan.price,
+        phone: phone,
+        order_id: orderId
+      })
+    }).catch(() => null);
+  } catch (ign) {}
+
+  closeModal('payModal');
+  const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
+  alert('🟢 سفارش شما با شناسه ' + orderId + ' با موفقیت ثبت شد!\n\nاکنون به پیام‌رسان بله و بازوی رسمی @piran_63_bot منتقل می‌شوید.\nبه محض پرداخت، ارتقای آگهی فعال خواهد شد.');
+  window.open(payUrl, '_blank');
+
+  if (btn) {
+    btn.innerHTML = origBtnText;
+    btn.disabled = false;
+  }
+};
+
+window.startBaleSponsorPay = async function() {
+  const business = (document.getElementById('sponsorBusiness')?.value || '').trim();
+  const phone = (document.getElementById('sponsorPhone')?.value || '').trim();
+  const link = (document.getElementById('sponsorLink')?.value || '').trim();
+
+  if (!business) {
+    alert('⚠️ لطفاً نام کسب‌وکار یا برند خود را وارد فرمایید.');
+    return;
+  }
+  if (!window._sponsorSelectedImageDataUrl) {
+    alert('⚠️ لطفاً عکس یا بنر تبلیغاتی خود را انتخاب فرمایید.');
+    return;
+  }
+
+  const plan = window.selectedSponsorPlan || { name: 'اسپانسر بنر طلایی', price: 150000 };
+  const orderId = 'bp_sp_' + Date.now();
+
+  const btn = document.getElementById('btnBaleSponsor');
+  const origBtnText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال انتقال به بله پی...';
+    btn.disabled = true;
+  }
+
+  // 1. Record payment in D1
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: `[بله پی] بنر VIP: ${business}`,
+        amount: plan.price,
+        ref_code: orderId,
+        card_last4: 'بله پی',
+        phone: phone
+      })
+    });
+  } catch (e) {
+    console.warn('Sponsor Bale pay log warning:', e);
+  }
+
+  // 2. Save preview locally
+  try {
+    localStorage.setItem('piran_my_sponsor_preview', JSON.stringify({
+      business_name: business,
+      phone: phone,
+      link: link,
+      image: window._sponsorSelectedImageDataUrl,
+      order_id: orderId,
+      submitted_at: Date.now()
+    }));
+  } catch (le) {}
+
+  closeModal('sponsorModal');
+  const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
+  alert('🟢 بنر و سفارش تبلیغاتی «' + business + '» ثبت شد!\n\nاکنون به بازوی رسمی @piran_63_bot در پیام‌رسان بله منتقل می‌شوید.\nبه محض پرداخت فاکتور آنلاین، بنر طلایی شما در بالای سایت فعال می‌گردد.');
+  window.open(payUrl, '_blank');
+
+  if (btn) {
+    btn.innerHTML = origBtnText;
+    btn.disabled = false;
+  }
+};
 
 </script>
 </body>

@@ -1422,3 +1422,142 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+
+// ----------------- BALE PAY FRONTEND CONTROLLERS -----------------
+window.switchPayMethod = function(method) {
+  const tabBale = document.getElementById('tabPayBale');
+  const tabCard = document.getElementById('tabPayCard');
+  const secBale = document.getElementById('balePaySection');
+  const secCard = document.getElementById('cardPaySection');
+
+  if (method === 'bale') {
+    if (tabBale) tabBale.classList.add('active');
+    if (tabCard) tabCard.classList.remove('active');
+    if (secBale) secBale.style.display = 'block';
+    if (secCard) secCard.style.display = 'none';
+  } else {
+    if (tabBale) tabBale.classList.remove('active');
+    if (tabCard) tabCard.classList.add('active');
+    if (secBale) secBale.style.display = 'none';
+    if (secCard) secCard.style.display = 'block';
+  }
+};
+
+window.startBaleListingPay = async function() {
+  const phone = (document.getElementById('baleListingPhone')?.value || '').trim();
+  const plan = window.currentPlan || { name: 'نردبان آگهی', price: 50000 };
+  const orderId = 'bp_' + Date.now();
+
+  const btn = document.querySelector('.btn-launch-bale');
+  const origBtnText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال اتصال به بله پی...';
+    btn.disabled = true;
+  }
+
+  // 1. Record order in D1 payments table & notify admin
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: `[بله پی] ${plan.name}`,
+        amount: plan.price,
+        ref_code: orderId,
+        card_last4: 'بله پی',
+        phone: phone
+      })
+    });
+  } catch (e) {
+    console.warn('Bale pay order log warning:', e);
+  }
+
+  // 2. Also try /api/bale/create-payment
+  try {
+    await fetch('/api/bale/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: plan.name,
+        amount: plan.price,
+        phone: phone,
+        order_id: orderId
+      })
+    }).catch(() => null);
+  } catch (ign) {}
+
+  closeModal('payModal');
+  const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
+  alert('🟢 سفارش شما با شناسه ' + orderId + ' با موفقیت ثبت شد!\n\nاکنون به پیام‌رسان بله و بازوی رسمی @piran_63_bot منتقل می‌شوید.\nبه محض پرداخت، ارتقای آگهی فعال خواهد شد.');
+  window.open(payUrl, '_blank');
+
+  if (btn) {
+    btn.innerHTML = origBtnText;
+    btn.disabled = false;
+  }
+};
+
+window.startBaleSponsorPay = async function() {
+  const business = (document.getElementById('sponsorBusiness')?.value || '').trim();
+  const phone = (document.getElementById('sponsorPhone')?.value || '').trim();
+  const link = (document.getElementById('sponsorLink')?.value || '').trim();
+
+  if (!business) {
+    alert('⚠️ لطفاً نام کسب‌وکار یا برند خود را وارد فرمایید.');
+    return;
+  }
+  if (!window._sponsorSelectedImageDataUrl) {
+    alert('⚠️ لطفاً عکس یا بنر تبلیغاتی خود را انتخاب فرمایید.');
+    return;
+  }
+
+  const plan = window.selectedSponsorPlan || { name: 'اسپانسر بنر طلایی', price: 150000 };
+  const orderId = 'bp_sp_' + Date.now();
+
+  const btn = document.getElementById('btnBaleSponsor');
+  const origBtnText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال انتقال به بله پی...';
+    btn.disabled = true;
+  }
+
+  // 1. Record payment in D1
+  try {
+    await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plan_name: `[بله پی] بنر VIP: ${business}`,
+        amount: plan.price,
+        ref_code: orderId,
+        card_last4: 'بله پی',
+        phone: phone
+      })
+    });
+  } catch (e) {
+    console.warn('Sponsor Bale pay log warning:', e);
+  }
+
+  // 2. Save preview locally
+  try {
+    localStorage.setItem('piran_my_sponsor_preview', JSON.stringify({
+      business_name: business,
+      phone: phone,
+      link: link,
+      image: window._sponsorSelectedImageDataUrl,
+      order_id: orderId,
+      submitted_at: Date.now()
+    }));
+  } catch (le) {}
+
+  closeModal('sponsorModal');
+  const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
+  alert('🟢 بنر و سفارش تبلیغاتی «' + business + '» ثبت شد!\n\nاکنون به بازوی رسمی @piran_63_bot در پیام‌رسان بله منتقل می‌شوید.\nبه محض پرداخت فاکتور آنلاین، بنر طلایی شما در بالای سایت فعال می‌گردد.');
+  window.open(payUrl, '_blank');
+
+  if (btn) {
+    btn.innerHTML = origBtnText;
+    btn.disabled = false;
+  }
+};

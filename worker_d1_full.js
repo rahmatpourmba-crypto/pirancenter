@@ -165,6 +165,197 @@ export default {
     const ADMIN_TOKEN = "admin_rahmatpour_secret_key";
 
 
+    
+    // ----------------- BALE PAY API (@piran_63_bot) -----------------
+    const BALE_BOT_TOKEN = "1795615891:W_f9xi8LMLJp9_jwHNE9Erxp84YfGiDcd7w";
+    const BALE_PROVIDER_TOKEN = "WALLET-5OFALHtoadYKwIdg";
+
+    async function callBale(method, payload) {
+      try {
+        const res = await fetch(`https://tapi.bale.ai/bot${BALE_BOT_TOKEN}/${method}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (e) {
+        console.error(`Bale API [${method}] error:`, e);
+        return { ok: false, error: e.message };
+      }
+    }
+
+    // 1. Web API: POST /api/bale/create-payment
+    if (url.pathname === '/api/bale/create-payment' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const orderId = 'bp_' + Date.now();
+        const planName = body.plan_name || 'خدمت پیران‌سنتر';
+        const amount = Number(body.amount) || 50000;
+        const phone = body.phone || '';
+
+        await env.DB.prepare(
+          'INSERT INTO payments (id, plan_name, amount, ref_code, card_last4, phone, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)'
+        ).bind(orderId, planName, amount, orderId, 'بله پی', phone, 'pending_bale').run();
+
+        if (body.image) {
+          await env.PIRANCENTER_KV.put(`pending_sponsor_order_${orderId}`, JSON.stringify({
+            business_name: body.business_name || planName,
+            phone: phone,
+            link: body.link || '',
+            image: body.image,
+            plan_name: planName,
+            amount: amount,
+            created_at: Date.now()
+          }), { expirationTtl: 172800 });
+        }
+
+        const payUrl = `https://ble.ir/piran_63_bot?start=pay_${orderId}`;
+
+        return Response.json({
+          success: true,
+          order_id: orderId,
+          pay_url: payUrl
+        }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // 2. Webhook: POST /api/bale/webhook
+    if (url.pathname === '/api/bale/webhook') {
+      try {
+        const update = await request.json();
+
+        // A) Pre-checkout query
+        if (update.pre_checkout_query) {
+          const qId = update.pre_checkout_query.id;
+          await callBale('answerPreCheckoutQuery', {
+            pre_checkout_query_id: qId,
+            ok: true
+          });
+          return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        const msg = update.message;
+        if (!msg) {
+          return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        // B) Successful Payment
+        if (msg.successful_payment) {
+          const sp = msg.successful_payment;
+          const orderId = sp.invoice_payload;
+          const totalRials = sp.total_amount;
+          const totalToman = Math.round(Number(totalRials) / 10);
+
+          await env.DB.prepare(
+            "UPDATE payments SET status = 'confirmed', updated_at = CURRENT_TIMESTAMP WHERE id = ? OR ref_code = ?"
+          ).bind(orderId, orderId).run();
+
+          const payRow = await env.DB.prepare("SELECT * FROM payments WHERE id = ?").bind(orderId).first();
+
+          if (payRow && payRow.phone) {
+            await env.DB.prepare(
+              "UPDATE listings SET urgent = 1, created_at = CURRENT_TIMESTAMP WHERE phone = ?"
+            ).bind(payRow.phone).run();
+          }
+
+          const sponsorRaw = await env.PIRANCENTER_KV.get(`pending_sponsor_order_${orderId}`);
+          if (sponsorRaw) {
+            try {
+              const sData = JSON.parse(sponsorRaw);
+              await env.PIRANCENTER_KV.put('active_sponsor_banner', JSON.stringify({
+                ...sData,
+                approved_at: Date.now(),
+                status: 'active'
+              }));
+            } catch (se) {}
+          }
+
+          await callBale('sendMessage', {
+            chat_id: msg.chat.id,
+            text: `🎉 تبریک! پرداخت آنلاین شما با موفقیت از طریق بله پی انجام شد.\n\n📦 سرویس: ${payRow?.plan_name || 'پیران‌سنتر'}\n💵 مبلغ: ${totalToman.toLocaleString()} تومان\n🔢 شناسه پیگیری: ${orderId}\n\nسرویس شما بلافاصله در وب‌اپلیکیشن پیران‌سنتر فعال گردید. با تشکر از همراهی شما!`,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  { text: "🌐 مشاهده پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
+                ]
+              ]
+            }
+          });
+
+          try {
+            await sendAdminPaymentNotification({
+              id: orderId,
+              plan_name: `[🟢 بله پی آنلاین] ${payRow?.plan_name || 'سرویس'}`,
+              amount: totalToman,
+              ref_code: `BALE-${orderId}`,
+              card_last4: 'کیف‌پول بله',
+              phone: payRow?.phone || 'کاربر بله'
+            });
+          } catch (te) {}
+
+          return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        // C) Message text with /start pay_<orderId>
+        const text = (msg.text || '').trim();
+        if (text.startsWith('/start')) {
+          const parts = text.split(' ');
+          const param = parts[1] || '';
+
+          if (param.startsWith('pay_')) {
+            const orderId = param.replace('pay_', '');
+            const payRow = await env.DB.prepare("SELECT * FROM payments WHERE id = ?").bind(orderId).first();
+            const planName = payRow?.plan_name || 'سرویس پیران‌سنتر';
+            const amountToman = payRow?.amount || 50000;
+            const amountRials = Number(amountToman) * 10;
+
+            const invRes = await callBale('sendInvoice', {
+              chat_id: msg.chat.id,
+              title: "پیران‌سنتر: " + planName,
+              description: `فاکتور رسمی پرداخت آنلاین بله پی برای «${planName}»\nکد پیگیری سفارش: ${orderId}`,
+              payload: orderId,
+              provider_token: BALE_PROVIDER_TOKEN,
+              currency: "IRR",
+              prices: [
+                {
+                  label: planName,
+                  amount: amountRials
+                }
+              ]
+            });
+
+            return Response.json({ ok: true, invoice: invRes }, { headers: corsHeaders });
+          }
+
+          // General /start
+          await callBale('sendMessage', {
+            chat_id: msg.chat.id,
+            text: `سلام به بازوی رسمی بازار و نیازمندی‌های پیران‌سنتر (@piran_63_bot) خوش آمدید!\n\nویترین همیشه بازِ بازار پیرانشهر و مرز تمرچین.\nاز این بازو برای دریافت فاکتورها و پرداخت آنی با «بله پی» و ارتباط با مدیریت استفاده نمایید.`,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  { text: "🌐 ورود به پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
+                ],
+                [
+                  { text: "📢 کانال تلگرام", url: "https://t.me/piran_cinter" },
+                  { text: "📞 ارتباط با مدیریت", url: "https://ble.ir/Ra63im" }
+                ]
+              ]
+            }
+          });
+
+          return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        return Response.json({ ok: true }, { headers: corsHeaders });
+      } catch (err) {
+        console.error('Bale Webhook error:', err);
+        return Response.json({ ok: false, error: err.message }, { headers: corsHeaders });
+      }
+    }
+
     // ----------------- TELEGRAM API -----------------
     if (url.pathname === '/api/telegram/set-channel-photo') {
       try {
