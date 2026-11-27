@@ -3605,10 +3605,10 @@ footer strong {
       <div id="sponsorCardSection" class="pay-method-content" style="display: none;">
         <div class="bank-card-visual" style="margin: 8px 0 10px; padding: 14px 18px; border-radius: 12px; background: linear-gradient(135deg, #0072BC, #002F6C);">
           <div class="bank-card-head" style="font-size:0.75rem;">
-            <span>بانک کشاورزی ایران / شتاب</span>
+            <span>بانک ملی ایران (شتاب)</span>
             <span>مدیریت پیران‌سنتر</span>
           </div>
-          <div class="bank-card-number" style="font-size:1.15rem; letter-spacing:2px; margin:8px 0;">۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶</div>
+          <div class="bank-card-number" style="font-size:1.15rem; letter-spacing:2px; margin:8px 0;">۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴</div>
           <div class="bank-card-foot" style="font-size:0.78rem;">
             <div>
               <span>صاحب حساب: </span><strong>عبدالباسط رحمت‌پور</strong>
@@ -3657,7 +3657,7 @@ footer strong {
           <i class="fas fa-bolt" style="color: #10B981;"></i> پرداخت آنلاین بله پی (تایید خودکار)
         </button>
         <button type="button" id="tabPayCard" class="pay-method-tab" onclick="switchPayMethod('card')">
-          <i class="fas fa-credit-card"></i> کارت به کارت (بانک کشاورزی)
+          <i class="fas fa-credit-card"></i> کارت به کارت (بانک ملی ایران)
         </button>
       </div>
 
@@ -3686,10 +3686,10 @@ footer strong {
       <!-- Bank Card Visual -->
       <div class="bank-card-visual">
         <div class="bank-card-head">
-          <span>بانک کشاورزی ایران / شتاب</span>
+          <span>بانک ملی ایران (شتاب)</span>
           <span>پیران‌سنتر رسمی</span>
         </div>
-        <div class="bank-card-number" id="cardNumText">۶۰۳۷ ۷۰۱۶ ۱۶۹۳ ۹۵۵۶</div>
+        <div class="bank-card-number" id="cardNumText">۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴</div>
         <div class="bank-card-foot">
           <div>
             <div style="font-size: 0.72rem; opacity: 0.85;">صاحب حساب:</div>
@@ -3741,7 +3741,7 @@ footer strong {
 
           <div class="form-group">
             <label class="form-label">۴ رقم آخر کارت شما</label>
-            <input type="text" id="payCardLast4" class="input-field" placeholder="مثال: 6037" maxlength="4" required>
+            <input type="text" id="payCardLast4" class="input-field" placeholder="مثال: 4124" maxlength="4" required>
           </div>
         </div>
 
@@ -4646,13 +4646,13 @@ function selectPlan(el, name, price) {
 }
 
 function copyCardNumber() {
-  const cardNum = "6037701616939556";
+  const cardNum = "6037991251944124";
   if (navigator.clipboard) {
     navigator.clipboard.writeText(cardNum).then(() => {
-      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶\nبانک کشاورزی به نام عبدالباسط رحمت‌پور");
+      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
     });
   } else {
-    alert("شماره کارت: ۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶");
+    alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴");
   }
 }
 
@@ -5275,6 +5275,16 @@ window.openFoodShareModal = function(intent) {
 
 // Auto toggle food intent box if user types food category
 document.addEventListener('DOMContentLoaded', () => {
+  window.copyCardNumber = function() {
+    const cardNum = "6037991251944124";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(cardNum).then(() => {
+        alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+      });
+    } else {
+      alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+    }
+  };
   const catInput = document.getElementById('newCategory');
   if (catInput) {
     catInput.addEventListener('input', function(e) {
@@ -5379,6 +5389,32 @@ window.startBaleSponsorPay = function() {
   alert('🟢 در حال انتقال به پیام‌رسان بله...\n\nفاکتور آنلاین برای بنر «' + business + '» در بازوی @piran_63_bot صادر گردید.\nبه محض پرداخت، بنر طلایی شما در بالای سایت فعال خواهد شد.');
   window.open(payUrl, '_blank');
 };
+
+
+// ----------------- BANK MELLI & CARD GUARANTEE -----------------
+window.copyCardNumber = function() {
+  const cardNum = "6037991251944124";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(cardNum).then(() => {
+      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+    });
+  } else {
+    alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Enforce Bank Melli across all card visuals
+  document.querySelectorAll('.bank-card-visual').forEach(card => {
+    card.innerHTML = card.innerHTML
+      .replace(/بانک کشاورزی ایران \/ شتاب/g, 'بانک ملی ایران (شتاب)')
+      .replace(/بانک کشاورزی/g, 'بانک ملی ایران')
+      .replace(/۶۰۳۷[ -]۷۰۱۶[ -]۱۶۹۳[ -]۹۵۵۶/g, '۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴')
+      .replace(/6037701616939556/g, '6037991251944124');
+  });
+  const cardEl = document.getElementById('cardNumText');
+  if (cardEl) cardEl.innerText = '۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴';
+});
 
 </script>
 </body>

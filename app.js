@@ -834,13 +834,13 @@ function selectPlan(el, name, price) {
 }
 
 function copyCardNumber() {
-  const cardNum = "6037701616939556";
+  const cardNum = "6037991251944124";
   if (navigator.clipboard) {
     navigator.clipboard.writeText(cardNum).then(() => {
-      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶\nبانک کشاورزی به نام عبدالباسط رحمت‌پور");
+      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
     });
   } else {
-    alert("شماره کارت: ۶۰۳۷-۷۰۱۶-۱۶۹۳-۹۵۵۶");
+    alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴");
   }
 }
 
@@ -1463,6 +1463,16 @@ window.openFoodShareModal = function(intent) {
 
 // Auto toggle food intent box if user types food category
 document.addEventListener('DOMContentLoaded', () => {
+  window.copyCardNumber = function() {
+    const cardNum = "6037991251944124";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(cardNum).then(() => {
+        alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+      });
+    } else {
+      alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+    }
+  };
   const catInput = document.getElementById('newCategory');
   if (catInput) {
     catInput.addEventListener('input', function(e) {
@@ -1567,3 +1577,29 @@ window.startBaleSponsorPay = function() {
   alert('🟢 در حال انتقال به پیام‌رسان بله...\n\nفاکتور آنلاین برای بنر «' + business + '» در بازوی @piran_63_bot صادر گردید.\nبه محض پرداخت، بنر طلایی شما در بالای سایت فعال خواهد شد.');
   window.open(payUrl, '_blank');
 };
+
+
+// ----------------- BANK MELLI & CARD GUARANTEE -----------------
+window.copyCardNumber = function() {
+  const cardNum = "6037991251944124";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(cardNum).then(() => {
+      alert("✅ شماره کارت پیران‌سنتر با موفقیت کپی شد:\n\n۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+    });
+  } else {
+    alert("شماره کارت: ۶۰۳۷-۹۹۱۲-۵۱۹۴-۴۱۲۴\nبانک ملی ایران به نام عبدالباسط رحمت‌پور");
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Enforce Bank Melli across all card visuals
+  document.querySelectorAll('.bank-card-visual').forEach(card => {
+    card.innerHTML = card.innerHTML
+      .replace(/بانک کشاورزی ایران \/ شتاب/g, 'بانک ملی ایران (شتاب)')
+      .replace(/بانک کشاورزی/g, 'بانک ملی ایران')
+      .replace(/۶۰۳۷[ -]۷۰۱۶[ -]۱۶۹۳[ -]۹۵۵۶/g, '۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴')
+      .replace(/6037701616939556/g, '6037991251944124');
+  });
+  const cardEl = document.getElementById('cardNumText');
+  if (cardEl) cardEl.innerText = '۶۰۳۷ ۹۹۱۲ ۵۱۹۴ ۴۱۲۴';
+});
