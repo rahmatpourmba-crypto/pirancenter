@@ -88,7 +88,7 @@ const PIRAN_DATA = {
 };
 
 // Current State
-let currentTab = 'properties'; // 'properties' or 'cars'
+let currentTab = 'all'; // 'properties' or 'cars'
 let currentLang = 'fa'; // 'fa' or 'ku'
 
 // Theme Toggle (Default is Bright Luxury Theme)
@@ -344,24 +344,47 @@ document.addEventListener("DOMContentLoaded", () => {
 // Switch Master Tabs
 function switchTab(tab) {
   currentTab = tab;
+  const allBtn = document.getElementById("tabAll");
   const propBtn = document.getElementById("tabProps");
   const carBtn = document.getElementById("tabCars");
   const sectionTitle = document.getElementById("sectionTitleText");
-  const catFilter = document.getElementById("categoryFilter");
 
-  if (tab === 'properties') {
-    propBtn.classList.add("active");
-    carBtn.classList.remove("active", "car-mode");
-    sectionTitle.innerText = "آگهی‌های پیران‌سنتر";
+  if (allBtn) allBtn.classList.remove("active");
+  if (propBtn) propBtn.classList.remove("active");
+  if (carBtn) carBtn.classList.remove("active", "car-mode");
+
+  if (tab === 'all') {
+    if (allBtn) allBtn.classList.add("active");
+    if (sectionTitle) sectionTitle.innerText = "جدیدترین آگهی‌های پیران‌سنتر (همه)";
+    updateCategoryDropdownForAll();
+  } else if (tab === 'properties') {
+    if (propBtn) propBtn.classList.add("active");
+    if (sectionTitle) sectionTitle.innerText = "آگهی‌های املاک پیران‌سنتر";
     updateCategoryDropdownForProps();
-  } else {
-    carBtn.classList.add("active", "car-mode");
-    propBtn.classList.remove("active");
-    sectionTitle.innerText = "آگهی‌های خودرو پیران‌سنتر";
+  } else if (tab === 'cars') {
+    if (carBtn) carBtn.classList.add("active", "car-mode");
+    if (sectionTitle) sectionTitle.innerText = "آگهی‌های خودرو و ماشین‌آلات";
     updateCategoryDropdownForCars();
   }
 
   renderListings();
+}
+
+function updateCategoryDropdownForAll() {
+  const catFilter = document.getElementById("categoryFilter");
+  if (!catFilter) return;
+  catFilter.innerHTML = `
+    <option value="all">همه دسته‌بندی‌ها</option>
+    <option value="آپارتمان">آپارتمان</option>
+    <option value="ویلایی">خانه ویلایی</option>
+    <option value="تجاری">تجاری و مغازه</option>
+    <option value="زمین">زمین و کلنگی</option>
+    <option value="سواری">خودرو سواری</option>
+    <option value="ماشین‌آلات">خودرو و ماشین‌آلات</option>
+    <option value="خدمات">خدمات و صنعت</option>
+    <option value="سفره همسایه">سفره همسایه (خوراکی)</option>
+    <option value="استوک">لوازم خانگی و استوک</option>
+  `;
 }
 
 function updateCategoryDropdownForProps() {
@@ -469,7 +492,7 @@ function renderListings() {
   const allItems = (PIRAN_DATA._all && PIRAN_DATA._all.length > 0)
     ? PIRAN_DATA._all
     : (PIRAN_DATA.properties || []).concat(PIRAN_DATA.cars || []);
-  const items = normQuery ? allItems : (PIRAN_DATA[currentTab] || []);
+  const items = (normQuery || currentTab === 'all') ? allItems : (PIRAN_DATA[currentTab] || []);
 
   // Filter & score by relevance
   let scored = items.map((item, idx) => {

@@ -392,7 +392,7 @@ body {
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
   width: 100%;
-  max-width: 420px;
+  max-width: 540px;
 }
 
 .tab-btn {
