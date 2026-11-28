@@ -111,6 +111,8 @@ ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
     };
 
     let data = null;
+    const photoCaption = caption.length > 1020 ? caption.slice(0, 1017) + '...' : caption;
+
     if (item.image && item.image.startsWith('http')) {
       try {
         const photoResp = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
@@ -119,13 +121,41 @@ ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
           body: JSON.stringify({
             chat_id: channel,
             photo: item.image,
-            caption: caption,
+            caption: photoCaption,
             reply_markup: replyMarkup
           })
         });
         data = await photoResp.json();
       } catch (pErr) {
-        console.warn('sendPhoto failed:', pErr);
+        console.warn('sendPhoto http failed:', pErr);
+      }
+    } else if (item.image && item.image.startsWith('data:image/')) {
+      try {
+        const matches = item.image.match(/^data:([^;]+);base64,(.+)$/);
+        if (matches && matches.length === 3) {
+          const mimeType = matches[1];
+          const b64Data = matches[2];
+          const binaryStr = atob(b64Data);
+          const bytes = new Uint8Array(binaryStr.length);
+          for (let i = 0; i < binaryStr.length; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+          }
+          const ext = mimeType.includes('png') ? 'png' : 'jpg';
+          const blob = new Blob([bytes], { type: mimeType });
+          const form = new FormData();
+          form.append('chat_id', channel);
+          form.append('photo', blob, `listing.${ext}`);
+          form.append('caption', photoCaption);
+          form.append('reply_markup', JSON.stringify(replyMarkup));
+
+          const photoResp = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+            method: 'POST',
+            body: form
+          });
+          data = await photoResp.json();
+        }
+      } catch (b64Err) {
+        console.warn('sendPhoto base64 failed:', b64Err);
       }
     }
 
