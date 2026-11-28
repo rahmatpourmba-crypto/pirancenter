@@ -1,4 +1,55 @@
 
+// Persian Date & Time Formatter (Iran Time UTC+03:30)
+function formatPersianDateTime(dateInput) {
+  try {
+    if (!dateInput) return '';
+    let d;
+    if (typeof dateInput === 'string') {
+      const s = dateInput.trim();
+      if (!s.endsWith('Z') && !s.includes('+')) {
+        d = new Date(s.replace(' ', 'T') + 'Z');
+      } else {
+        d = new Date(s);
+      }
+    } else {
+      d = new Date(dateInput);
+    }
+    if (isNaN(d.getTime())) return '';
+
+    const now = new Date();
+    const iranTz = { timeZone: 'Asia/Tehran' };
+    const dateYMD = new Intl.DateTimeFormat('en-CA', iranTz).format(d);
+    const nowYMD = new Intl.DateTimeFormat('en-CA', iranTz).format(now);
+    
+    const timeStr = new Intl.DateTimeFormat('fa-IR', {
+      timeZone: 'Asia/Tehran',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(d);
+
+    const dNow = new Date(nowYMD + 'T00:00:00Z');
+    const dTarget = new Date(dateYMD + 'T00:00:00Z');
+    const diffDays = Math.round((dNow - dTarget) / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) {
+      return `امروز ساعت ${timeStr}`;
+    } else if (diffDays === 1) {
+      return `دیروز ساعت ${timeStr}`;
+    } else {
+      const dayMonth = new Intl.DateTimeFormat('fa-IR', {
+        timeZone: 'Asia/Tehran',
+        day: 'numeric',
+        month: 'long'
+      }).format(d);
+      return `${dayMonth}، ${timeStr}`;
+    }
+  } catch (e) {
+    return '';
+  }
+}
+window.formatPersianDateTime = formatPersianDateTime;
+
+
 // Active category state
 let selectedCategory = 'all';
 let onlyTradeFilter = false;
@@ -444,13 +495,23 @@ function renderListings() {
     return { item, score, idx };
   }).filter(Boolean);
 
-  if (normQuery) {
-    scored.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      if (Boolean(b.item.urgent) !== Boolean(a.item.urgent)) return b.item.urgent ? 1 : -1;
-      return a.idx - b.idx;
-    });
-  }
+  const parseListingTime = (val) => {
+    if (!val) return 0;
+    if (typeof val === 'number') return val;
+    const s = String(val).trim();
+    const d = !s.endsWith('Z') && !s.includes('+')
+      ? new Date(s.replace(' ', 'T') + 'Z')
+      : new Date(s);
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  };
+
+  scored.sort((a, b) => {
+    if (normQuery && b.score !== a.score) return b.score - a.score;
+    const aSample = Boolean(a.item.isSample || (a.item.phone && a.item.phone.includes('...')));
+    const bSample = Boolean(b.item.isSample || (b.item.phone && b.item.phone.includes('...')));
+    if (aSample !== bSample) return aSample ? 1 : -1;
+    return parseListingTime(b.item.created_at) - parseListingTime(a.item.created_at);
+  });
 
   const filtered = scored.map(x => x.item);
 
@@ -501,9 +562,16 @@ function renderListings() {
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
           <h3 class="card-title">${item.title}</h3>
-          <div class="card-location">
-            <i class="fas fa-map-marker-alt" style="color: var(--accent-emerald);"></i>
-            <span>${item.neighborhood}</span>
+          <div class="card-location" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <i class="fas fa-map-marker-alt" style="color: var(--accent-emerald);"></i>
+              <span>${item.neighborhood}</span>
+            </div>
+            ${item.created_at ? `
+            <div class="card-time-badge" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; color: var(--text-muted); background: rgba(128,128,128,0.1); padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.18);">
+              <i class="far fa-clock" style="color: #F59E0B;"></i>
+              <span>${formatPersianDateTime(item.created_at)}</span>
+            </div>` : ''}
           </div>
 
           <div class="specs-grid">
