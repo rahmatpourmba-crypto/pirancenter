@@ -2793,6 +2793,237 @@ footer strong {
   transform: translateY(-1px);
 }
 
+
+/* Neon Glassmorphism VIP Sponsor Card */
+.neon-glass-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(28, 22, 45, 0.88) 0%, rgba(18, 14, 28, 0.94) 100%) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(245, 158, 11, 0.6) !important;
+  border-radius: 20px !important;
+  padding: 22px 24px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(245, 158, 11, 0.22), inset 0 0 25px rgba(245, 158, 11, 0.06) !important;
+  transition: all 0.35s ease;
+  overflow: hidden;
+}
+
+.neon-glass-card::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.neon-glass-card::after {
+  content: "";
+  position: absolute;
+  bottom: -40%;
+  left: -10%;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(166, 38, 38, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sponsor-glass-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sponsor-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 12px;
+}
+
+.neon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.15) 100%);
+  border: 1px solid #F59E0B;
+  border-radius: 30px;
+  color: #FEF3C7;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+}
+
+.sponsor-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: #34D399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 10px #10B981;
+  animation: pulseNeon 1.8s infinite;
+}
+
+@keyframes pulseNeon {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 14px #10B981; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+.sponsor-body-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .sponsor-body-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.sponsor-main-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #FFFBEB;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+}
+
+.sponsor-main-title .highlight-icon {
+  color: #FBBF24;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+}
+
+.sponsor-main-desc {
+  font-size: 0.86rem;
+  color: #E2E8F0;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.sponsor-main-desc strong {
+  color: #FDE68A;
+}
+
+.sponsor-benefits-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .sponsor-benefits-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.benefit-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.benefit-chip i {
+  color: #34D399;
+  font-size: 0.82rem;
+}
+
+.sponsor-cta-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+}
+
+.cta-price-hint {
+  font-size: 0.78rem;
+  color: #FDE68A;
+  text-align: center;
+  font-weight: 700;
+}
+
+.btn-ad-reserve-neon {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  color: #111827;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45);
+  transition: all 0.25s ease;
+}
+
+.btn-ad-reserve-neon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.65);
+}
+
+.btn-ad-wa-neon {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #A7F3D0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+
+.btn-ad-wa-neon:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #34D399;
+  color: #FFFFFF;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -2852,31 +3083,52 @@ footer strong {
     <div class="top-featured-grid">
       
 
-      <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
-      <div id="adSponsorSlotContainer" class="ad-sponsor-card">
-        <div id="adSponsorDefaultView" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-          <div>
-            <div class="ad-sponsor-badge">
-              <i class="fas fa-crown" style="color: #F59E0B;"></i>
-              <span>ویترین VIP و پربازدید شهر</span>
+            <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
+      <div id="adSponsorSlotContainer" class="ad-sponsor-card neon-glass-card">
+        <div id="adSponsorDefaultView" class="sponsor-glass-inner">
+          <div class="sponsor-header-row">
+            <div class="neon-badge">
+              <i class="fas fa-crown"></i>
+              <span>ویترین VIP و بیلبورد اختصاصی مشاغل</span>
             </div>
-            <div class="ad-sponsor-title">
-              <i class="fas fa-bullhorn" style="color: #FBBF24;"></i>
-              <span>جایگاه اجاره تبلیغات و اسپانسرینگ</span>
+            <div class="sponsor-live-indicator">
+              <span class="pulse-dot"></span>
+              <span>جایگاه آماده رزرو فعال</span>
             </div>
-            <p class="ad-sponsor-desc">
-              ویژه تمامی مشاغل، اصناف، فروشگاه‌ها، شرکت‌ها، پزشکان، خدمات، رستوران‌ها و بازرگانان شهرستان پیرانشهر و تمرچین. بنر طلایی شما در بالاترین نقطه دید هزاران همشهری قرار می‌گیرد.
-            </p>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn-ad-reserve" onclick="openModal('sponsorModal')" style="flex: 1; border: none; cursor: pointer;">
-              <i class="fas fa-camera"></i>
-              <span>رزرو جایگاه و بارگذاری بنر</span>
-            </button>
-            <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-reserve" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #FDE68A;">
-              <i class="fab fa-whatsapp"></i>
-              <span>مشاوره</span>
-            </a>
+
+          <div class="sponsor-body-grid">
+            <div class="sponsor-info-col">
+              <h3 class="sponsor-main-title">
+                <i class="fas fa-bullhorn highlight-icon"></i>
+                <span>جایگاه اجاره تبلیغات و اسپانسرینگ طلایی</span>
+              </h3>
+              <p class="sponsor-main-desc">
+                این کادر <strong>پربازدیدترین بیلبورد آنلاین پیرانشهر</strong> است. اگر دارای فروشگاه، شرکت، مطب پزشکی، نمایشگاه خودرو، دفتر املاک، رستوران یا هرگونه خدمات در پیرانشهر و مرز تمرچین هستید، بنر و لوگوی اختصاصی کسب‌وکار شما در این نقطه طلایی قرار گرفته و روزانه توسط هزاران همشهری دیده می‌شود.
+              </p>
+              
+              <!-- Key Benefits Checklist -->
+              <div class="sponsor-benefits-list">
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> نمایش اختصاصی ۲۴ ساعته در صدر سایت</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> لینک مستقیم به تماس، واتس‌اپ و اینستاگرام</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> پین ویژه در کانال تلگرام پیران‌سنتر</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> گزارش تعداد کلیک و بازدید روزانه</div>
+              </div>
+            </div>
+
+            <div class="sponsor-cta-col">
+              <div class="sponsor-cta-box">
+                <div class="cta-price-hint">رزرو فوری ۱ ماهه با تعرفه ویژه افتتاحیه</div>
+                <button type="button" class="btn-ad-reserve-neon" onclick="openModal('sponsorModal')">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <span>رزرو جایگاه و بارگذاری بنر</span>
+                </button>
+                <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-wa-neon">
+                  <i class="fab fa-whatsapp"></i>
+                  <span>مشاوره و رزرو در واتس‌اپ</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 

@@ -64,31 +64,52 @@
     <div class="top-featured-grid">
       
 
-      <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
-      <div id="adSponsorSlotContainer" class="ad-sponsor-card">
-        <div id="adSponsorDefaultView" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-          <div>
-            <div class="ad-sponsor-badge">
-              <i class="fas fa-crown" style="color: #F59E0B;"></i>
-              <span>ویترین VIP و پربازدید شهر</span>
+            <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
+      <div id="adSponsorSlotContainer" class="ad-sponsor-card neon-glass-card">
+        <div id="adSponsorDefaultView" class="sponsor-glass-inner">
+          <div class="sponsor-header-row">
+            <div class="neon-badge">
+              <i class="fas fa-crown"></i>
+              <span>ویترین VIP و بیلبورد اختصاصی مشاغل</span>
             </div>
-            <div class="ad-sponsor-title">
-              <i class="fas fa-bullhorn" style="color: #FBBF24;"></i>
-              <span>جایگاه اجاره تبلیغات و اسپانسرینگ</span>
+            <div class="sponsor-live-indicator">
+              <span class="pulse-dot"></span>
+              <span>جایگاه آماده رزرو فعال</span>
             </div>
-            <p class="ad-sponsor-desc">
-              ویژه تمامی مشاغل، اصناف، فروشگاه‌ها، شرکت‌ها، پزشکان، خدمات، رستوران‌ها و بازرگانان شهرستان پیرانشهر و تمرچین. بنر طلایی شما در بالاترین نقطه دید هزاران همشهری قرار می‌گیرد.
-            </p>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn-ad-reserve" onclick="openModal('sponsorModal')" style="flex: 1; border: none; cursor: pointer;">
-              <i class="fas fa-camera"></i>
-              <span>رزرو جایگاه و بارگذاری بنر</span>
-            </button>
-            <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-reserve" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #FDE68A;">
-              <i class="fab fa-whatsapp"></i>
-              <span>مشاوره</span>
-            </a>
+
+          <div class="sponsor-body-grid">
+            <div class="sponsor-info-col">
+              <h3 class="sponsor-main-title">
+                <i class="fas fa-bullhorn highlight-icon"></i>
+                <span>جایگاه اجاره تبلیغات و اسپانسرینگ طلایی</span>
+              </h3>
+              <p class="sponsor-main-desc">
+                این کادر <strong>پربازدیدترین بیلبورد آنلاین پیرانشهر</strong> است. اگر دارای فروشگاه، شرکت، مطب پزشکی، نمایشگاه خودرو، دفتر املاک، رستوران یا هرگونه خدمات در پیرانشهر و مرز تمرچین هستید، بنر و لوگوی اختصاصی کسب‌وکار شما در این نقطه طلایی قرار گرفته و روزانه توسط هزاران همشهری دیده می‌شود.
+              </p>
+              
+              <!-- Key Benefits Checklist -->
+              <div class="sponsor-benefits-list">
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> نمایش اختصاصی ۲۴ ساعته در صدر سایت</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> لینک مستقیم به تماس، واتس‌اپ و اینستاگرام</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> پین ویژه در کانال تلگرام پیران‌سنتر</div>
+                <div class="benefit-chip"><i class="fas fa-check-circle"></i> گزارش تعداد کلیک و بازدید روزانه</div>
+              </div>
+            </div>
+
+            <div class="sponsor-cta-col">
+              <div class="sponsor-cta-box">
+                <div class="cta-price-hint">رزرو فوری ۱ ماهه با تعرفه ویژه افتتاحیه</div>
+                <button type="button" class="btn-ad-reserve-neon" onclick="openModal('sponsorModal')">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <span>رزرو جایگاه و بارگذاری بنر</span>
+                </button>
+                <a href="https://wa.me/989141688217?text=%D8%B3%D9%84%D8%A7%D9%85%20%D8%A2%D9%82%D8%A7%DB%8C%20%D8%B1%D8%AD%D9%85%D8%AA%E2%80%8C%D9%BE%D9%88%D8%B1%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%B1%D8%B2%D8%B1%D9%88%20%D8%AC%D8%A7%DB%8C%DA%AF%D8%A7%D9%87%20%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%A7%DB%8C%20%D8%B3%D8%A7%DB%8C%D8%AA%20%D9%BE%DB%8C%D8%B1%D8%A7%D9%86%E2%80%8C%D8%B3%D9%86%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" class="btn-ad-wa-neon">
+                  <i class="fab fa-whatsapp"></i>
+                  <span>مشاوره و رزرو در واتس‌اپ</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
