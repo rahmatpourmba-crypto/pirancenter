@@ -2312,7 +2312,7 @@ footer strong {
 /* ----------------- SOFREH HAMSAYEH & AD RENTAL CARDS ----------------- */
 .top-featured-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1fr;
   gap: 14px;
   max-width: 1080px;
   margin: 0 auto 18px;
