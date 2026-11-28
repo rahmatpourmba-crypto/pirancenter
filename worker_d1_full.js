@@ -91,7 +91,7 @@ https://pirancenter.shahramsade87.workers.dev
 🛟 پشتیبانی و ارتباط با مدیریت: @Ra63im
 
 ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
-🆔 کانال رسمی: ${channel}`;
+🆔 تلگرام: ${channel} | 📸 اینستاگرام: @piran.center`;
 
     const cleanPhone = (phone || '').replace(/^0/, '');
     const waNumber = item.whatsapp || (cleanPhone ? `98${cleanPhone}` : '989141688217');
@@ -105,7 +105,8 @@ ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
           { text: "🌐 مشاهده در وب‌اپلیکیشن پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
         ],
         [
-          { text: "📢 عضویت در کانال پیران‌سنتر", url: "https://t.me/piran_cinter" }
+          { text: "📢 کانال تلگرام (@piran_cinter)", url: "https://t.me/piran_cinter" },
+          { text: "📸 اینستاگرام (piran.center)", url: "https://instagram.com/piran.center" }
         ]
       ]
     };
