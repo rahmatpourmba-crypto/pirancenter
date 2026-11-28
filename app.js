@@ -602,7 +602,7 @@ function renderListings() {
             ${(item.meterage && Number(item.meterage) > 0) ? `<span class="spec-chip"><i class="fas fa-ruler-combined"></i> ${item.meterage} متر</span>` : ''}
             ${(item.rooms && Number(item.rooms) > 0) ? `<span class="spec-chip"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
             ${(item.specs) ? `<span class="spec-chip"><i class="fas fa-info-circle"></i> ${item.specs}</span>` : ''}
-            ${(item.year && ((item.meterage && Number(item.meterage) > 0) || item.type === 'car')) ? `<span class="spec-chip"><i class="fas fa-calendar-alt"></i> ${item.year}</span>` : ''}
+            
             ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
 

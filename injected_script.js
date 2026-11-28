@@ -224,7 +224,7 @@ window.handleAddListing = async function(e) {
     pricePerMeter: isRealEstateCat ? "\u062a\u0648\u0627\u0641\u0642\u06cc" : "",
     meterage: 0,
     rooms: 0,
-    year: (isRealEstateCat || isCarCat) ? "\u06f1\u06f4\u06f0\u06f3" : "",
+    year: "",
     urgent: isUrgent,
     trade: isTrade,
     source: "\u062b\u0628\u062a \u0645\u0633\u062a\u0642\u06cc\u0645 \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631",
