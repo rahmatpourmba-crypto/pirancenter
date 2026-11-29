@@ -3337,6 +3337,225 @@ footer strong {
   text-shadow: 0 2px 4px rgba(0,0,0,0.8);
 }
 
+/* ========================================================
+   COMPACT & ELEGANT FOOD SHARE (FREE, EXCHANGE, SELL) STRIPS
+   ======================================================== */
+
+/* 1. Floating Strip on Hero Banner */
+.hero-food-floating-bar {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  left: 12px;
+  z-index: 5;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.18);
+  pointer-events: auto;
+}
+
+.food-bar-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #34D399;
+}
+
+.food-pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.4);
+}
+
+.food-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-food-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero-food-chip.donate {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.6);
+  color: #A7F3D0;
+}
+.hero-food-chip.donate:hover {
+  background: rgba(16, 185, 129, 0.4);
+  border-color: #34D399;
+  color: #FFFFFF;
+  transform: translateY(-1.5px);
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+}
+
+.hero-food-chip.exchange {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.6);
+  color: #BFDBFE;
+}
+.hero-food-chip.exchange:hover {
+  background: rgba(59, 130, 246, 0.4);
+  border-color: #60A5FA;
+  color: #FFFFFF;
+  transform: translateY(-1.5px);
+  box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35);
+}
+
+.hero-food-chip.sell {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.6);
+  color: #FDE68A;
+}
+.hero-food-chip.sell:hover {
+  background: rgba(245, 158, 11, 0.4);
+  border-color: #FBBF24;
+  color: #FFFFFF;
+  transform: translateY(-1.5px);
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
+}
+
+.hero-food-chip.view {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #E2E8F0;
+}
+.hero-food-chip.view:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  transform: translateY(-1.5px);
+}
+
+/* 2. Compact Showcase Food Strip (Top of VIP Showcase) */
+.showcase-food-strip {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.7) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.food-strip-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: #E2E8F0;
+}
+
+.food-strip-label strong {
+  color: #34D399;
+}
+
+.pulse-emerald {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 8px #10B981;
+  animation: pulseEmerald 1.8s infinite;
+}
+
+@keyframes pulseEmerald {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.food-strip-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.food-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.food-btn-sm.donate {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #A7F3D0;
+}
+.food-btn-sm.donate:hover {
+  background: rgba(16, 185, 129, 0.35);
+  color: #FFFFFF;
+}
+
+.food-btn-sm.exchange {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #BFDBFE;
+}
+.food-btn-sm.exchange:hover {
+  background: rgba(59, 130, 246, 0.35);
+  color: #FFFFFF;
+}
+
+.food-btn-sm.sell {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #FDE68A;
+}
+.food-btn-sm.sell:hover {
+  background: rgba(245, 158, 11, 0.35);
+  color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+  .hero-food-floating-bar {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    margin-top: -6px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -3394,6 +3613,31 @@ footer strong {
       <a href="https://t.me/piran_cinter" target="_blank" rel="noopener" style="display: block; text-decoration: none;" title="عضویت در کانال تلگرام پیران‌سنتر">
         <img src="/header_banner.jpg?v=55784d" alt="پیران‌سنتر - آپدیت شو رفیق! همه اومدن پیران‌سنتر" class="hero-banner-img">
       </a>
+
+      <!-- نوار چشم‌نواز و اختصاصی سفره همسایه و غذای رایگان روی بنر -->
+      <div class="hero-food-floating-bar">
+        <div class="food-bar-lead">
+          <span class="food-pulse-badge">🍲 سفره همسایه پیرانشهر:</span>
+        </div>
+        <div class="food-bar-actions">
+          <button type="button" class="hero-food-chip donate" onclick="openFoodShareModal('donate')" title="ثبت و اهدای رایگان غذا">
+            <i class="fas fa-hand-holding-heart"></i>
+            <span>ثبت غذای رایگان</span>
+          </button>
+          <button type="button" class="hero-food-chip exchange" onclick="openFoodShareModal('exchange')" title="معاوضه غذا با غذای دیگر">
+            <i class="fas fa-sync-alt"></i>
+            <span>معاوضه غذا</span>
+          </button>
+          <button type="button" class="hero-food-chip sell" onclick="openFoodShareModal('sell')" title="فروش انواع خوراکی و غذای خانگی">
+            <i class="fas fa-store"></i>
+            <span>فروش خانگی</span>
+          </button>
+          <button type="button" class="hero-food-chip view" onclick="document.getElementById('searchInput').value='سفره همسایه'; renderListings(); document.getElementById('cardsGrid').scrollIntoView({behavior: 'smooth'});" title="مشاهده آگهی‌های خوراکی و غذای خانگی">
+            <i class="fas fa-utensils"></i>
+            <span>مشاهده غذاها</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Featured Top Grid: Sofreh Hamsayeh + VIP Ad Slot -->
@@ -3401,6 +3645,27 @@ footer strong {
       
 
             <!-- 2. VIP Ad Rental Slot (All Businesses, Stores, Services) -->
+      
+      <!-- نوار دسترسی سریع سفره همسایه و غذای رایگان در قسمت بالایی ویترین -->
+      <div class="showcase-food-strip">
+        <div class="food-strip-label">
+          <span class="pulse-emerald"></span>
+          <i class="fas fa-heart" style="color: #EF4444;"></i>
+          <strong>سفره همسایه و محصولات خانگی:</strong>
+          <span style="font-size: 0.76rem; color: #9CA3AF; margin-right: 4px;">(غذای رایگان، معاوضه و فروش خانگی)</span>
+        </div>
+        <div class="food-strip-buttons">
+          <button type="button" class="food-btn-sm donate" onclick="openFoodShareModal('donate')">
+            <i class="fas fa-hand-holding-heart"></i> ثبت غذای رایگان
+          </button>
+          <button type="button" class="food-btn-sm exchange" onclick="openFoodShareModal('exchange')">
+            <i class="fas fa-sync-alt"></i> معاوضه غذا
+          </button>
+          <button type="button" class="food-btn-sm sell" onclick="openFoodShareModal('sell')">
+            <i class="fas fa-store"></i> فروش خانگی
+          </button>
+        </div>
+      </div>
       <div id="adSponsorSlotContainer" class="ad-sponsor-card neon-glass-card">
         <div id="adSponsorDefaultView" class="sponsor-glass-inner">
           <div class="sponsor-header-row">

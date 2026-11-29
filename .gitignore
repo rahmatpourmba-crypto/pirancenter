@@ -27,3 +27,5 @@ embed_worker.py
 inspect_step.py
 patch_new_features.py
 *.mp4
+add_food_chips_css.py
+patch_food_strips.py
