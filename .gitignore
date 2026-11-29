@@ -80,3 +80,6 @@ update_health_listings.py
 test_update_api.py
 
 post_heater_listing.py
+
+post_dental_listing.py
+luxury_dental_clinic_ad_*.jpg
