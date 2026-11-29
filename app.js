@@ -773,8 +773,8 @@ function applyTranslations() {
   const t = TRANSLATIONS[currentLang];
   document.getElementById("heroTitle").innerText = t.heroTitle;
   document.getElementById("heroSub").innerText = t.heroSub;
-  document.getElementById("tabPropsText").innerText = t.tabProps;
-  document.getElementById("tabCarsText").innerText = t.tabCars;
+  if (document.getElementById("tabPropsText")) document.getElementById("tabPropsText").innerText = t.tabProps;
+  if (document.getElementById("tabCarsText")) document.getElementById("tabCarsText").innerText = t.tabCars;
   document.getElementById("searchInput").placeholder = t.searchPlaceholder;
   document.getElementById("btnAddText").innerText = t.addBtn;
   renderListings();
