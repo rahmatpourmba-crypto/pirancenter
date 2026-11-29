@@ -37,3 +37,21 @@ fix_app_tabs.py
 inspect_removal.py
 update_banner_image.py
 move_disclaimer_and_clean_lower.py
+
+# Gold branding temporary scripts & previews
+deploy_golden_branding.py
+build_golden_branding.py
+verify_live_gold.py
+analyze_gold.py
+isolate_gold_logo.py
+find_banner_red_logo.py
+find_logo_bounds.py
+generate_gold_emblem.py
+patch_banner_gold_logo.py
+crop_bag_logo_exact.py
+extract_logo.py
+clean_crop_logo.py
+crop_wide.py
+*.png
+!app_icon_512.png
+header_banner_new_preview.jpg
