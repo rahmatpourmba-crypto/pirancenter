@@ -568,12 +568,48 @@ function renderListings() {
   grid.innerHTML = filtered.map(item => {
     const isSample = Boolean(item.isSample || (item.phone && item.phone.includes('...')) || (item.source && item.source.includes('نمونه')));
     const isFoodShare = Boolean(item.category && (item.category.includes('سفره همسایه') || item.category.includes('غذای رایگان')));
-    const showFreeLabel = isFoodShare && (!item.price || Number(item.price) === 0);
+
+    // Normalize images (multi-image support 4-5 images)
+    let imagesArr = [];
+    if (Array.isArray(item.images) && item.images.length > 0) {
+      imagesArr = item.images;
+    } else if (typeof item.images === 'string' && item.images.startsWith('[')) {
+      try { imagesArr = JSON.parse(item.images); } catch(e) { imagesArr = [item.image || item.images]; }
+    } else if (item.image) {
+      imagesArr = [item.image];
+    }
+    if (!imagesArr.length) {
+      imagesArr = [item.type === 'car' ? 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80'];
+    }
+    if (!window._piranCardImages) window._piranCardImages = {};
+    window._piranCardImages[item.id] = imagesArr;
+
+    const hasMultiImages = imagesArr.length > 1;
+    const hasLocation = Boolean((item.latitude && item.longitude) || item.map_url);
+    const mapUrl = item.map_url || (item.latitude && item.longitude ? `https://maps.google.com/?q=${item.latitude},${item.longitude}` : '');
+
     return `
       <div class="listing-card card-3d">
-        <div class="card-img-wrap">
-          <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy">
-          ${item.urgent ? `<span class="badge-urgent"><i class="fas fa-fire"></i> فروش فوری</span>` : ''} ${item.trade ? `<span class="badge-trade"><i class="fas fa-sync-alt"></i> معاوضه</span>` : ''}
+        <div class="card-img-wrap" id="carousel_wrap_${item.id}">
+          <img src="${imagesArr[0]}" id="card_img_${item.id}" alt="${item.title}" class="card-img" loading="lazy" onclick="openPhotoViewer('${item.id}')" title="برای مشاهده تصویر بزرگ‌تر کلیک کنید">
+          
+          ${hasMultiImages ? `
+            <button type="button" class="carousel-nav prev" onclick="event.stopPropagation(); changeCardPhoto('${item.id}', -1)" title="عکس قبلی">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            <button type="button" class="carousel-nav next" onclick="event.stopPropagation(); changeCardPhoto('${item.id}', 1)" title="عکس بعدی">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="carousel-counter-badge" id="counter_${item.id}">
+              <i class="fas fa-camera"></i> <span id="cur_idx_${item.id}">۱</span>/${imagesArr.length}
+            </div>
+            <div class="carousel-dots" id="dots_${item.id}">
+              ${imagesArr.map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); setCardPhoto('${item.id}', ${i})"></span>`).join('')}
+            </div>
+          ` : ''}
+
+          ${item.urgent ? `<span class="badge-urgent"><i class="fas fa-fire"></i> فروش فوری</span>` : ''}
+          ${item.trade ? `<span class="badge-trade"><i class="fas fa-sync-alt"></i> معاوضه</span>` : ''}
           <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
           ${isSample ? `<span class="badge-sample"><i class="fas fa-info-circle"></i> آگهی نمونه و مثال (جهت راهنمایی)</span>` : ''}
         </div>
@@ -585,17 +621,34 @@ function renderListings() {
             ${item.pricePerMeter ? `<span style="font-size: 0.8rem; color: #10B981; font-weight: 600;">${item.pricePerMeter}</span>` : ''}
           </div>
           <h3 class="card-title">${item.title}</h3>
-          <div class="card-location" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          
+          <div class="card-location" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <div style="display: flex; align-items: center; gap: 5px;">
               <i class="fas fa-map-marker-alt" style="color: var(--accent-emerald);"></i>
               <span>${item.neighborhood}</span>
             </div>
-            ${item.created_at ? `
-            <div class="card-time-badge" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; color: var(--text-muted); background: rgba(128,128,128,0.1); padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.18);">
-              <i class="far fa-clock" style="color: #F59E0B;"></i>
-              <span>${formatPersianDateTime(item.created_at)}</span>
-            </div>` : ''}
+            <div style="display: flex; align-items: center; gap: 6px;">
+              ${hasLocation ? `
+                <a href="${mapUrl}" target="_blank" rel="noopener" class="btn-view-map" onclick="event.stopPropagation();">
+                  <i class="fas fa-map-marked-alt"></i> <span>مشاهده لوکیشن</span>
+                </a>
+              ` : ''}
+              ${item.created_at ? `
+              <div class="card-time-badge" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; color: var(--text-muted); background: rgba(128,128,128,0.1); padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.18);">
+                <i class="far fa-clock" style="color: #F59E0B;"></i>
+                <span>${formatPersianDateTime(item.created_at)}</span>
+              </div>` : ''}
+            </div>
           </div>
+
+          ${item.description ? `
+            <div class="card-desc-box">
+              <div style="font-size: 0.74rem; color: #9CA3AF; margin-bottom: 2px; font-weight: 700;">
+                <i class="fas fa-align-right" style="color: var(--accent-emerald);"></i> توضیحات محصول:
+              </div>
+              <div>${item.description.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            </div>
+          ` : ''}
 
           <div class="specs-grid">
             ${item.category ? `<span class="spec-chip"><i class="fas fa-tag"></i> ${item.category}</span>` : ''}
@@ -605,8 +658,6 @@ function renderListings() {
             
             ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
-
-
 
           <div class="card-actions">
             ${isSample ? `
@@ -1770,4 +1821,49 @@ window.selectQuickCategory = function(cat) {
     else if (cat.includes('کیک')) titleInput.placeholder = 'مثال: کیک تولد خانگی خامه تازه با فیلینگ موز و گردو';
     else titleInput.placeholder = 'عنوان کامل آگهی خود را بنویسید...';
   }
+};
+
+// Card Multi-Photo Carousel & Fullscreen Lightbox
+window._piranCardImages = window._piranCardImages || {};
+window._piranCardCurrentIdx = window._piranCardCurrentIdx || {};
+
+window.changeCardPhoto = function(id, delta) {
+  const images = window._piranCardImages[id];
+  if (!images || images.length <= 1) return;
+  let cur = window._piranCardCurrentIdx[id] || 0;
+  cur = (cur + delta + images.length) % images.length;
+  window.setCardPhoto(id, cur);
+};
+
+window.setCardPhoto = function(id, idx) {
+  const images = window._piranCardImages[id];
+  if (!images || !images[idx]) return;
+  window._piranCardCurrentIdx[id] = idx;
+  const imgEl = document.getElementById('card_img_' + id);
+  if (imgEl) imgEl.src = images[idx];
+  const curIdxEl = document.getElementById('cur_idx_' + id);
+  if (curIdxEl) curIdxEl.innerText = (idx + 1).toLocaleString('fa-IR');
+  const dots = document.querySelectorAll('#dots_' + id + ' .dot');
+  dots.forEach((dot, i) => {
+    if (i === idx) dot.classList.add('active');
+    else dot.classList.remove('active');
+  });
+};
+
+window.openPhotoViewer = function(id) {
+  const images = window._piranCardImages[id];
+  if (!images || !images.length) return;
+  const cur = window._piranCardCurrentIdx[id] || 0;
+  const modal = document.getElementById('photoViewerModal');
+  const img = document.getElementById('photoViewerImg');
+  const title = document.getElementById('photoViewerTitle');
+  if (!modal || !img) return;
+  img.src = images[cur];
+  if (title) title.innerText = `تصویر ${(cur + 1).toLocaleString('fa-IR')} از ${images.length.toLocaleString('fa-IR')}`;
+  modal.style.display = 'flex';
+};
+
+window.closePhotoViewer = function() {
+  const modal = document.getElementById('photoViewerModal');
+  if (modal) modal.style.display = 'none';
 };

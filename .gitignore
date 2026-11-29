@@ -17,3 +17,13 @@ android/.idea/
 
 # Local Credentials & Secrets Docs
 PiranCenter_Credentials_and_Architecture.*
+
+# Deploy scripts with credentials
+upload_to_kv_and_deploy.py
+test_post_live.py
+verify_live_features.py
+apply_full_upgrade.py
+embed_worker.py
+inspect_step.py
+patch_new_features.py
+*.mp4

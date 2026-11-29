@@ -579,28 +579,27 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <label class="form-label" style="margin-bottom: 0;">قیمت یا وضعیت آگهی</label>
+              <label class="form-label" style="margin-bottom: 0;">قیمت یا وضعیت آگهی (تایپ آزاد هر مبلغ)</label>
               <div class="price-quick-pills">
                 <button type="button" class="pill-btn" onclick="setPricePreset('اهدایی', 'newPrice')">🎁 اهدایی</button>
                 <button type="button" class="pill-btn" onclick="setPricePreset('رایگان', 'newPrice')">💚 رایگان</button>
                 <button type="button" class="pill-btn" onclick="setPricePreset('معاوضه', 'newPrice')">🤝 معاوضه</button>
                 <button type="button" class="pill-btn" onclick="setPricePreset('توافقی', 'newPrice')">توافقی</button>
-                <button type="button" class="pill-btn" onclick="setPricePreset('کیلویی', 'newPrice')">⚖️ کیلویی</button>
-                <button type="button" class="pill-btn" onclick="setPricePreset('دانه‌ای', 'newPrice')">🧁 دانه‌ای</button>
-                <button type="button" class="pill-btn" onclick="setPricePreset('ظرفی', 'newPrice')">🍲 ظرفی</button>
               </div>
             </div>
-            <input type="text" id="newPrice" list="piranPriceSuggestions" class="input-field" placeholder="تایپ کنید: رایگان، اهدایی، توافقی یا قیمت به میلیون..." required>
+            <input type="text" id="newPrice" list="piranPriceSuggestions" class="input-field" placeholder="هر مبلغ دلخواهی بنویسید (مثال: 250000 یا 18500000 یا توافقی)..." oninput="handlePriceInputChange(this.value)" required>
+            <div id="priceLivePreview" class="price-live-helper"></div>
             <datalist id="piranPriceSuggestions">
-              <option value="اهدایی">
+              <option value="توافقی">
               <option value="رایگان">
               <option value="معاوضه">
-              <option value="توافقی">
-              <option value="۵۰">
-              <option value="۱۰۰">
-              <option value="۵۰۰">
-              <option value="۱۰۰۰">
-              <option value="۳۵۰۰">
+              <option value="اهدایی">
+              <option value="۵۰,۰۰۰ تومان">
+              <option value="۱۰۰,۰۰۰ تومان">
+              <option value="۵۰۰,۰۰۰ تومان">
+              <option value="۱,۰۰۰,۰۰۰ تومان">
+              <option value="۵,۰۰۰,۰۰۰ تومان">
+              <option value="۵۰,۰۰۰,۰۰۰ تومان">
             </datalist>
           </div>
 
@@ -610,18 +609,56 @@
           </div>
         </div>
 
-                <div class="form-group" style="margin-top: 4px;">
-          <label class="form-label">تصویر آگهی (اختیاری - گالری یا دوربین)</label>
-          <div class="photo-upload-box">
-            <input type="file" id="newImageFile" accept="image/*" style="display: none;" onchange="handleAdPhotoSelect(event)">
-            <button type="button" class="btn-upload-photo" onclick="document.getElementById('newImageFile').click()">
-              <i class="fas fa-camera"></i> انتخاب یا گرفتن عکس
+        <!-- فیلد توضیحات محصول یا خدمات -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fas fa-align-right" style="color: var(--accent-emerald);"></i> توضیحات کامل محصول یا خدمات</span>
+            <span style="font-size: 0.74rem; color: var(--text-muted);">(امکانات، مشخصات، شرایط)</span>
+          </label>
+          <textarea id="newDescription" rows="3" class="input-field" placeholder="توضیحات کامل درباره محصول، خدمات، ملک یا خودرو (کیفیت، برند، مشخصات، شرایط تحویل و...)..."></textarea>
+        </div>
+
+        <!-- فیلد ثبت موقعیت مکانی و لوکیشن روی نقشه -->
+        <div class="form-group" style="background: rgba(16, 185, 129, 0.05); border: 1.5px dashed rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 12px; margin-top: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label class="form-label" style="color: #059669; font-weight: 700; margin-bottom: 0;">
+              <i class="fas fa-map-marked-alt"></i> موقعیت مکانی / لوکیشن محصول (اختیاری)
+            </label>
+            <span id="locStatusBadge" style="font-size: 0.75rem; color: #6B7280; font-weight: 600;">(ثبت نشده)</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button type="button" id="btnGetGpsLoc" class="btn-location-gps" onclick="getCurrentGpsLocation()">
+              <i class="fas fa-crosshairs"></i> ثبت لوکیشن فعلی با GPS گوشی/سیستم
             </button>
-            <div id="newImagePreviewWrap" class="photo-preview-wrap" style="display: none;">
-              <img id="newImagePreview" src="" alt="پیش‌نمایش عکس">
-              <button type="button" class="btn-remove-photo" onclick="clearAdPhoto()" title="حذف عکس">&times;</button>
+            <button type="button" id="btnClearLoc" class="btn-location-clear" onclick="clearListingLocation()" style="display: none;">
+              <i class="fas fa-times"></i> حذف لوکیشن
+            </button>
+          </div>
+          <input type="hidden" id="newLatitude" value="">
+          <input type="hidden" id="newLongitude" value="">
+          <div id="locSuccessNote" style="display: none; margin-top: 8px; font-size: 0.78rem; color: #047857; background: rgba(16, 185, 129, 0.12); padding: 6px 10px; border-radius: 8px;">
+            <i class="fas fa-check-circle"></i> <span id="locSuccessText">لوکیشن با موفقیت ثبت شد</span>
+          </div>
+        </div>
+
+        <!-- فیلد آپلود چند عکس محصول (۴ تا ۵ عکس) -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fas fa-images" style="color: var(--accent-emerald);"></i> تصاویر محصول یا خدمات (حداکثر ۵ عکس)</span>
+            <span id="photoCountBadge" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">(۰ از ۵ عکس)</span>
+          </label>
+          <div class="multi-photo-upload-container">
+            <input type="file" id="newImageFile" accept="image/*" multiple style="display: none;" onchange="handleAdPhotoSelect(event)">
+            <div id="multiPhotoGrid" class="multi-photo-grid">
+              <button type="button" id="btnUploadMorePhotos" class="btn-add-photo-slot" onclick="document.getElementById('newImageFile').click()">
+                <i class="fas fa-camera-retro" style="font-size: 1.2rem;"></i>
+                <span>افزودن عکس</span>
+              </button>
             </div>
           </div>
+          <small style="display:block; margin-top:5px; font-size:0.74rem; color:#9CA3AF;">
+            📸 می‌توانید تا ۵ عکس از زوایای مختلف کالا یا خدمات آپلود کنید. تصویر اول به عنوان کاور اصلی کارت نمایش داده می‌شود.
+          </small>
         </div>
 
                 <div class="form-group" style="margin-top: 4px;">
@@ -1092,5 +1129,14 @@
   </footer>
 
   <script src="app.js"></script>
+
+  <!-- Modal: Fullscreen Photo Lightbox Viewer -->
+  <div id="photoViewerModal" class="photo-viewer-overlay" onclick="closePhotoViewer()">
+    <div class="photo-viewer-box" onclick="event.stopPropagation()">
+      <button type="button" class="photo-viewer-close" onclick="closePhotoViewer()">&times;</button>
+      <img id="photoViewerImg" src="" alt="نمایش تصویر کامل">
+      <div id="photoViewerTitle" class="photo-viewer-title"></div>
+    </div>
+  </div>
 </body>
 </html>

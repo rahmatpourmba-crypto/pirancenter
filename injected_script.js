@@ -49,7 +49,7 @@ if (typeof formatPersianDateTime === 'undefined') {
   };
 }
 
-<script>
+
 // Cloudflare D1 Real-time Sync & Database persistence
 window._piranPage = 1;
 window._piranHasMore = false;
@@ -107,55 +107,233 @@ async function loadListingsFromApi(page = 1, append = false) {
   }
 }
 
-window._piranSelectedImageDataUrl = "";
+
+// ----------------- NUMBER TO PERSIAN WORDS HELPER -----------------
+function numberToPersianWords(num) {
+  if (num === 0) return 'صفر تومان';
+  const units = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const teens = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const hundreds = ['', 'یکصد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  function convertGroup(n) {
+    let parts = [];
+    const h = Math.floor(n / 100);
+    const r = n % 100;
+    if (h > 0) parts.push(hundreds[h]);
+    if (r >= 10 && r < 20) { parts.push(teens[r - 10]); }
+    else {
+      const t = Math.floor(r / 10);
+      const u = r % 10;
+      if (t > 0) parts.push(tens[t]);
+      if (u > 0) parts.push(units[u]);
+    }
+    return parts.join(' و ');
+  }
+  const scales = ['', ' هزار', ' میلیون', ' میلیارد', ' تریلیون'];
+  let parts = [];
+  let scaleIdx = 0;
+  let remaining = num;
+  while (remaining > 0) {
+    const chunk = remaining % 1000;
+    if (chunk > 0) {
+      parts.unshift(convertGroup(chunk) + scales[scaleIdx]);
+    }
+    remaining = Math.floor(remaining / 1000);
+    scaleIdx++;
+  }
+  return parts.join(' و ') + ' تومان';
+}
+
+window.handlePriceInputChange = function(val) {
+  const preview = document.getElementById('priceLivePreview');
+  if (!preview) return;
+  if (!val || !val.trim()) {
+    preview.innerHTML = '';
+    return;
+  }
+  const raw = val.trim();
+  if (/رایگان|اهدایی|معاوضه|توافقی|صلواتی/.test(raw)) {
+    preview.innerHTML = `<i class="fas fa-check-circle"></i> وضعیت قیمت: <strong>${raw}</strong> ثبت می‌شود.`;
+    return;
+  }
+  // Convert Persian/Arabic digits to English
+  const normalized = raw.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const cleanDigits = normalized.replace(/[^0-9]/g, '');
+  if (!cleanDigits) {
+    preview.innerHTML = '';
+    return;
+  }
+  const num = parseInt(cleanDigits, 10);
+  if (num > 0) {
+    const formatted = num.toLocaleString('fa-IR');
+    const words = numberToPersianWords(num);
+    preview.innerHTML = `<i class="fas fa-coins"></i> معادل: <strong>${formatted} تومان</strong> (${words})`;
+  } else {
+    preview.innerHTML = '';
+  }
+};
+
+// ----------------- MULTI-IMAGE UPLOAD (4-5 IMAGES) -----------------
+window._piranSelectedImages = [];
 
 window.handleAdPhotoSelect = function(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const maxDim = 640;
-      let w = img.width, h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-        else { w = Math.round(w * maxDim / h); h = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      const compressed = canvas.toDataURL('image/jpeg', 0.72);
-      window._piranSelectedImageDataUrl = compressed;
-      const prev = document.getElementById('newImagePreview');
-      const wrap = document.getElementById('newImagePreviewWrap');
-      if (prev && wrap) {
-        prev.src = compressed;
-        wrap.style.display = 'block';
-      }
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+
+  const currentCount = window._piranSelectedImages.length;
+  const remainingSlots = 5 - currentCount;
+  if (remainingSlots <= 0) {
+    alert('⚠️ حداکثر می‌توانید ۵ عکس برای هر محصول یا خدمات بارگذاری کنید.');
+    event.target.value = '';
+    return;
+  }
+
+  const filesToProcess = files.slice(0, remainingSlots);
+  let processed = 0;
+
+  filesToProcess.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const maxDim = 800;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.75);
+
+        if (window._piranSelectedImages.length < 5) {
+          window._piranSelectedImages.push(compressed);
+        }
+        processed++;
+        if (processed === filesToProcess.length) {
+          updateMultiPhotoGridUI();
+        }
+      };
+      img.src = e.target.result;
     };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
 };
 
-window.clearAdPhoto = function() {
-  window._piranSelectedImageDataUrl = "";
-  const inp = document.getElementById('newImageFile');
-  if (inp) inp.value = "";
-  const wrap = document.getElementById('newImagePreviewWrap');
-  if (wrap) wrap.style.display = 'none';
+window.removeAdPhotoByIndex = function(idx) {
+  window._piranSelectedImages.splice(idx, 1);
+  updateMultiPhotoGridUI();
 };
 
-// Override Add Listing with live D1 POST
+window.clearAllAdPhotos = function() {
+  window._piranSelectedImages = [];
+  updateMultiPhotoGridUI();
+};
+
+function updateMultiPhotoGridUI() {
+  const grid = document.getElementById('multiPhotoGrid');
+  const badge = document.getElementById('photoCountBadge');
+  if (!grid) return;
+  const count = window._piranSelectedImages.length;
+  if (badge) badge.innerText = `(${count} از ۵ عکس)`;
+
+  let html = '';
+  window._piranSelectedImages.forEach((imgUrl, idx) => {
+    html += `
+      <div class="photo-thumb-item">
+        <img src="${imgUrl}" alt="عکس ${idx + 1}">
+        <span class="photo-thumb-badge">${idx === 0 ? 'کاور اصلی' : (idx + 1)}</span>
+        <button type="button" class="photo-thumb-del" onclick="removeAdPhotoByIndex(${idx})" title="حذف این عکس">&times;</button>
+      </div>
+    `;
+  });
+
+  if (count < 5) {
+    html += `
+      <button type="button" id="btnUploadMorePhotos" class="btn-add-photo-slot" onclick="document.getElementById('newImageFile').click()">
+        <i class="fas fa-plus"></i>
+        <span>${count === 0 ? 'افزودن عکس' : 'عکس بعدی'}</span>
+      </button>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+// ----------------- LOCATION MAP & GPS PICKER -----------------
+window.getCurrentGpsLocation = function() {
+  const btn = document.getElementById('btnGetGpsLoc');
+  const origText = btn.innerHTML;
+  if (!navigator.geolocation) {
+    alert('⚠️ مرورگر شما از قابلیت دریافت لوکیشن (GPS) پشتیبانی نمی‌کند.');
+    return;
+  }
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال دریافت لوکیشن...';
+  btn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      document.getElementById('newLatitude').value = lat;
+      document.getElementById('newLongitude').value = lng;
+
+      btn.innerHTML = '<i class="fas fa-check"></i> لوکیشن ثبت شد';
+      btn.disabled = false;
+
+      const badge = document.getElementById('locStatusBadge');
+      if (badge) {
+        badge.innerText = '✅ ثبت شد';
+        badge.style.color = '#10B981';
+      }
+      const note = document.getElementById('locSuccessNote');
+      const text = document.getElementById('locSuccessText');
+      if (note && text) {
+        note.style.display = 'block';
+        text.innerText = `موقعیت مکانی روی نقشه ثبت شد (عرض: ${lat} ، طول: ${lng})`;
+      }
+      const clearBtn = document.getElementById('btnClearLoc');
+      if (clearBtn) clearBtn.style.display = 'inline-flex';
+    },
+    (err) => {
+      btn.innerHTML = origText;
+      btn.disabled = false;
+      let errMsg = 'دریافت موقعیت مکانی ناموفق بود.';
+      if (err.code === 1) errMsg = 'دسترسی به لوکیشن توسط کاربر تایید نشد. لطفاً در تنظیمات مرورگر اجازه دهید.';
+      else if (err.code === 2) errMsg = 'موقعیت مکانی در دسترس نیست.';
+      else if (err.code === 3) errMsg = 'زمان درخواست لوکیشن به پایان رسید.';
+      alert('⚠️ ' + errMsg);
+    },
+    { timeout: 12000, enableHighAccuracy: true }
+  );
+};
+
+window.clearListingLocation = function() {
+  document.getElementById('newLatitude').value = '';
+  document.getElementById('newLongitude').value = '';
+  const btn = document.getElementById('btnGetGpsLoc');
+  if (btn) btn.innerHTML = '<i class="fas fa-crosshairs"></i> ثبت لوکیشن فعلی با GPS گوشی/سیستم';
+  const badge = document.getElementById('locStatusBadge');
+  if (badge) {
+    badge.innerText = '(ثبت نشده)';
+    badge.style.color = '#6B7280';
+  }
+  const note = document.getElementById('locSuccessNote');
+  if (note) note.style.display = 'none';
+  const clearBtn = document.getElementById('btnClearLoc');
+  if (clearBtn) clearBtn.style.display = 'none';
+};
+
+// ----------------- OVERRIDE window.handleAddListing -----------------
 window.handleAddListing = async function(e) {
   e.preventDefault();
   const submitBtn = e.target.querySelector('button[type="submit"]') || document.querySelector("#addModal button[type='submit']");
   const origBtnText = submitBtn ? submitBtn.innerHTML : "";
   if (submitBtn) {
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> \u062f\u0631 \u062d\u0627\u0644 \u0630\u062e\u06cc\u0631\u0647 \u062f\u0631 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633...';
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره در دیتابیس...';
     submitBtn.disabled = true;
   }
 
@@ -166,21 +344,27 @@ window.handleAddListing = async function(e) {
   const normNeigh = neighborhood.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   if (nonPiran.some(c => normNeigh.includes(c))) {
     if (submitBtn) { submitBtn.innerHTML = origBtnText; submitBtn.disabled = false; }
-    alert('⚠️ این سامانه منحصراً ویژه شهرستان پیرانشهر، مرز تمرچین و روستاهای تابعه پیرانشهر است.\
-لطفاً محله، خیابان یا روستای مربوط به پیرانشهر را وارد کنید.');
+    alert('⚠️ این سامانه منحصراً ویژه شهرستان پیرانشهر، مرز تمرچین و روستاهای تابعه پیرانشهر است.\nلطفاً محله، خیابان یا روستای مربوط به پیرانشهر را وارد کنید.');
     return;
   }
-  const price = document.getElementById("newPrice").value;
-  const phone = document.getElementById("newPhone").value;
+
+  const phone = document.getElementById("newPhone").value.trim();
   const isUrgent = document.getElementById("newUrgent").checked;
   const isTrade = document.getElementById("newTrade") ? document.getElementById("newTrade").checked : false;
-  const listingType = currentTab === 'cars' ? 'car' : 'property';
+  const description = (document.getElementById("newDescription")?.value || "").trim();
+  const latitude = (document.getElementById("newLatitude")?.value || "").trim();
+  const longitude = (document.getElementById("newLongitude")?.value || "").trim();
+  const map_url = latitude && longitude ? `https://maps.google.com/?q=${latitude},${longitude}` : "";
 
   const isRealEstateCat = /املاک|آپارتمان|ویلا|خانه|مغازه|تجاری|زمین|انبار|سوله|باغ|کلنگی/.test(category);
   const isCarCat = /خودرو|ماشین|سواری|شاسی|وانت|موتور|تراکتور/.test(category);
+  const listingType = isCarCat ? 'car' : (isRealEstateCat ? 'property' : (currentTab === 'cars' ? 'car' : 'property'));
+
+  // Parse Custom Free-form Price
   const priceRaw = (document.getElementById("newPrice") ? document.getElementById("newPrice").value : "").trim();
   let priceFormatted = "توافقی";
   let numPrice = 0;
+
   if (/رایگان|اهدایی|مجانی|صلواتی/.test(priceRaw)) {
     priceFormatted = priceRaw;
     numPrice = 0;
@@ -191,11 +375,11 @@ window.handleAddListing = async function(e) {
     priceFormatted = "توافقی";
     numPrice = 0;
   } else {
-    const cleanNum = priceRaw.replace(/,/g, "").replace(/[^\\d.]/g, "");
-    const parsedNum = parseFloat(cleanNum);
-    if (!isNaN(parsedNum) && parsedNum > 0) {
-      numPrice = parsedNum;
-      priceFormatted = parsedNum + " میلیون";
+    const normPrice = priceRaw.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const cleanDigits = normPrice.replace(/[^0-9]/g, "");
+    if (cleanDigits) {
+      numPrice = parseInt(cleanDigits, 10);
+      priceFormatted = numPrice.toLocaleString('fa-IR') + " تومان";
     } else if (priceRaw) {
       priceFormatted = priceRaw;
       numPrice = 0;
@@ -212,25 +396,37 @@ window.handleAddListing = async function(e) {
     finalSpecs = `خواهان معاوضه با: ${exchangeTarget}`;
   }
 
+  const selectedImages = window._piranSelectedImages && window._piranSelectedImages.length > 0
+    ? window._piranSelectedImages
+    : [];
+
+  const defaultImage = listingType === 'property'
+    ? "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
+    : "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80";
+
+  const primaryImage = selectedImages.length > 0 ? selectedImages[0] : defaultImage;
+
   const newItem = {
-    type: isCarCat ? "car" : listingType,
+    type: listingType,
     title: finalTitle,
     category: category,
     neighborhood: neighborhood,
-    price: numPrice > 0 ? numPrice * 1000000 : 0,
+    price: numPrice,
     priceFormatted: priceFormatted,
+    description: description,
+    latitude: latitude ? parseFloat(latitude) : null,
+    longitude: longitude ? parseFloat(longitude) : null,
+    map_url: map_url,
+    images: selectedImages.length > 0 ? selectedImages : [primaryImage],
+    image: primaryImage,
     specs: finalSpecs,
     trade: isTrade || Boolean(window._currentFoodIntent === "exchange"),
-    pricePerMeter: isRealEstateCat ? "\u062a\u0648\u0627\u0641\u0642\u06cc" : "",
+    pricePerMeter: isRealEstateCat ? "توافقی" : "",
     meterage: 0,
     rooms: 0,
     year: "",
     urgent: isUrgent,
-    trade: isTrade,
-    source: "\u062b\u0628\u062a \u0645\u0633\u062a\u0642\u06cc\u0645 \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631",
-    image: window._piranSelectedImageDataUrl || (listingType === 'property' 
-      ? "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
-      : "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80"),
+    source: "ثبت مستقیم در پیران‌سنتر",
     phone: phone,
     whatsapp: "98" + phone.replace(/^0/, ""),
     edit_code: (document.getElementById("newEditCode")?.value || "").trim(),
@@ -248,52 +444,34 @@ window.handleAddListing = async function(e) {
       alert(result.error);
       return;
     }
-    window._lastSavedEditCode = result.edit_code || "";
-    const addedItem = (result.success && result.item) ? result.item : newItem;
-    if (!addedItem.created_at) addedItem.created_at = newItem.created_at;
+    const createdItem = result.item || newItem;
     if (!PIRAN_DATA[currentTab]) PIRAN_DATA[currentTab] = [];
-    PIRAN_DATA[currentTab].unshift(addedItem);
-    if (PIRAN_DATA._all) PIRAN_DATA._all.unshift(addedItem);
-    try {
-      const myAds = JSON.parse(localStorage.getItem("piran_my_ads") || "{}");
-      if (result.edit_code) { myAds[String(addedItem.id)] = result.edit_code; localStorage.setItem("piran_my_ads", JSON.stringify(myAds)); }
-    } catch (le) {}
+    PIRAN_DATA[currentTab].unshift(createdItem);
+    if (PIRAN_DATA._all) PIRAN_DATA._all.unshift(createdItem);
+
+    // Reset Form Fields
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newPrice").value = "";
+    if (document.getElementById("priceLivePreview")) document.getElementById("priceLivePreview").innerHTML = "";
+    if (document.getElementById("newDescription")) document.getElementById("newDescription").value = "";
+    clearListingLocation();
+    clearAllAdPhotos();
+
+    closeModal('addModal');
+    renderListings();
+
+    const codeMsg = result.edit_code ? `\n\n🔑 کد محرمانه ویرایش آگهی شما: ${result.edit_code}\n(این کد را برای ویرایش‌های بعدی ذخیره کنید)` : '';
+    const tgMsg = result.telegram_published ? '\n📢 آگهی شما همزمان در کانال تلگرام پیران‌سنتر (@piran_cinter) نیز منتشر شد!' : '';
+    alert('✅ آگهی و تصاویر محصول شما با موفقیت در پایگاه داده پیران‌سنتر ثبت و منتشر شد!' + codeMsg + tgMsg);
+
   } catch (err) {
-    console.error("\u062e\u0637\u0627 \u062f\u0631 \u0627\u0631\u062a\u0628\u0627\u0637 \u0628\u0627 \u0633\u0631\u0648\u0631:", err);
-    PIRAN_DATA[currentTab].unshift(newItem);
+    console.error("خطا در ثبت آگهی:", err);
+    alert("⚠️ ثبت در پایگاه داده با خطا مواجه شد. لطفاً اتصال اینترنت خود را بررسی نمایید.");
   } finally {
     if (submitBtn) {
       submitBtn.innerHTML = origBtnText;
       submitBtn.disabled = false;
     }
-  }
-
-  if (window.clearAdPhoto) window.clearAdPhoto();
-  closeModal('addModal');
-  renderListings();
-  const codeMsg = window._lastSavedEditCode ? (`\
-\
-\ud83d\udd11 \u06a9\u062f \u0648\u06cc\u0631\u0627\u06cc\u0634 \u0622\u06af\u0647\u06cc \u0634\u0645\u0627: ` + window._lastSavedEditCode + `\
-(\u062f\u0631 \u062f\u0633\u062a\u06af\u0627\u0647 \u0634\u0645\u0627 \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f\u061b \u0628\u0631\u0627\u06cc \u0648\u06cc\u0631\u0627\u06cc\u0634 \u062f\u0631 \u062f\u0633\u062a\u06af\u0627\u0647\u200c\u0647\u0627\u06cc \u062f\u06cc\u06af\u0631 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u06a9\u0646\u06cc\u062f)`) : "";
-  alert("\ud83c\udf89 \u0622\u06af\u0647\u06cc \u0634\u0645\u0627 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u062f\u0631 \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u062b\u0628\u062a \u0634\u062f!" + codeMsg + "\
-\
-\ud83d\udce2 \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u062a\u0645\u0627\u0645 \u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u062c\u062f\u06cc\u062f \u067e\u06cc\u0631\u0627\u0646\u0634\u0647\u0631 \u0648 \u0645\u0631\u0632 \u062a\u0645\u0631\u0686\u06cc\u0646\u060c \u062f\u0631 \u06a9\u0627\u0646\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645 \u0645\u0627 \u0639\u0636\u0648 \u0634\u0648\u06cc\u062f:\
-https://t.me/piran_cinter");
-};
-
-// Override Copy Card Number with Abdulbaset Rahmatpour details
-window.copyCardNumber = function() {
-  const cardNum = "6037991251944124";
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(cardNum).then(() => {
-      alert("\u2705 \u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a \u067e\u06cc\u0631\u0627\u0646\u200c\u0633\u0646\u062a\u0631 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u06a9\u067e\u06cc \u0634\u062f:\
-\
-\u06f6\u06f0\u06f3\u06f7-\u06f9\u06f9\u06f1\u06f2-\u06f5\u06f1\u06f9\u06f4-\u06f4\u06f1\u06f2\u06f4\
-\u0628\u0627\u0646\u06a9 \u0645\u0644\u06cc \u0627\u06cc\u0631\u0627\u0646 \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631");
-    });
-  } else {
-    alert("\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a: \u06f6\u06f0\u06f3\u06f7-\u06f9\u06f9\u06f1\u06f2-\u06f5\u06f1\u06f9\u06f4-\u06f4\u06f1\u06f2\u06f4\
-\u0628\u0627\u0646\u06a9 \u0645\u0644\u06cc \u0627\u06cc\u0631\u0627\u0646 \u0628\u0647 \u0646\u0627\u0645 \u0639\u0628\u062f\u0627\u0644\u0628\u0627\u0633\u0637 \u0631\u062d\u0645\u062a\u200c\u067e\u0648\u0631");
   }
 };
 
@@ -337,4 +515,3 @@ window.handlePaymentSubmit = async function(e) {
 };
 
 window.addEventListener('load', loadListingsFromApi);
-</script>
