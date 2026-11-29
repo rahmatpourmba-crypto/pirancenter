@@ -72,17 +72,21 @@ body {
 }
 
 .brand-title h1 {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 900;
-  color: var(--brand-red);
+  background: linear-gradient(135deg, #FFFDF0 0%, #FDE68A 40%, #F59E0B 80%, #D97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   letter-spacing: -0.5px;
   line-height: 1.2;
+  filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.35));
 }
 
 .brand-title span {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: #FCD34D;
   font-weight: 500;
+  opacity: 0.95;
 }
 
 /* Nav Actions */
@@ -201,7 +205,10 @@ body {
     border-radius: 9px !important;
   }
   .brand-title h1 {
-    font-size: 1.02rem;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, #FFFDF0 0%, #FDE68A 40%, #F59E0B 80%, #D97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
   .brand-title span {
     display: none;

@@ -55,3 +55,14 @@ crop_wide.py
 *.png
 !app_icon_512.png
 header_banner_new_preview.jpg
+
+deploy_luxury_redesign.py
+build_luxury_branding.py
+luxury_gold_emblem.png
+clean_banner_inpaint.jpg
+inspect_ai_*.jpg
+inspect_ai_*.png
+ai_*.jpg
+ai_*.png
+
+render_vector_gold.html
