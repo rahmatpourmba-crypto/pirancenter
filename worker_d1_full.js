@@ -1133,19 +1133,22 @@ self.addEventListener('fetch', (e) => {
         const phone = body.phone ? body.phone.trim() : existing.phone;
         const whatsapp = body.whatsapp || ('98' + phone.replace(/^0/, ''));
         const image = body.image || existing.image;
+        const images = body.images 
+          ? (Array.isArray(body.images) ? JSON.stringify(body.images) : String(body.images))
+          : (body.image ? JSON.stringify([body.image]) : existing.images);
 
         await env.DB.prepare(`
           UPDATE listings SET
             title = ?, category = ?, neighborhood = ?,
             price = ?, price_formatted = ?,
             meterage = ?, rooms = ?, year = ?, specs = ?,
-            urgent = ?, phone = ?, whatsapp = ?, image = ?
+            urgent = ?, phone = ?, whatsapp = ?, image = ?, images = ?
           WHERE id = ?
         `).bind(
           title, category, neighborhood,
           price, price_formatted,
           meterage, rooms, year, specs,
-          urgent, phone, whatsapp, image,
+          urgent, phone, whatsapp, image, images,
           id
         ).run();
 
