@@ -35,3 +35,4 @@ remove_stats_banner.py
 execute_tab_removal.py
 fix_app_tabs.py
 inspect_removal.py
+update_banner_image.py
