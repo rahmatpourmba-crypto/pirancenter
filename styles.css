@@ -3539,3 +3539,23 @@ footer strong {
   background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
   box-shadow: 0 4px 14px rgba(168, 85, 247, 0.45);
 }
+
+/* Showcase Food Disclaimer Box */
+.showcase-food-disclaimer {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px dashed rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  color: #CBD5E1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.showcase-food-disclaimer strong {
+  color: #FBBF24;
+}

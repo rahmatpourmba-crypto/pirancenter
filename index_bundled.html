@@ -3548,6 +3548,26 @@ footer strong {
   box-shadow: 0 4px 14px rgba(168, 85, 247, 0.45);
 }
 
+/* Showcase Food Disclaimer Box */
+.showcase-food-disclaimer {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px dashed rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  color: #CBD5E1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.showcase-food-disclaimer strong {
+  color: #FBBF24;
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -3637,6 +3657,11 @@ footer strong {
             <i class="fas fa-eye"></i>
             <span>مشاهده غذاها</span>
           </button>
+        </div>
+              <!-- متن سلب مسئولیت بهداشتی در بالای ویترین -->
+        <div class="showcase-food-disclaimer">
+          <i class="fas fa-shield-alt" style="color: #F59E0B; margin-left: 4px;"></i>
+          <span><strong>سلب مسئولیت بهداشتی:</strong> این بخش پل ارتباطی محلی جهت احسان، معاوضه و کسب‌وکارهای خانگی است؛ بررسی سلامت، بهداشت و کیفیت بر عهده طرفین می‌باشد.</span>
         </div>
       </div>
       <div id="adSponsorSlotContainer" class="ad-sponsor-card neon-glass-card">
@@ -3831,45 +3856,7 @@ footer strong {
     </div>
   </main>
 
-  <!-- Sofreh Hamsayeh Section (Moved Below Listings) -->
-  <section class="food-share-section" style="max-width: 1080px; margin: 35px auto 30px; padding: 0 16px; text-align: right;">
-    <!-- 1. Sofreh Hamsayeh & Homemade Products (Free Food, Exchange & Sales) -->
-      <div class="food-share-card">
-        <div class="food-share-badge">
-          <i class="fas fa-heart" style="color: #EF4444;"></i>
-          <span>سفره همسایه و بازارچه محصولات خانگی پیرانشهر</span>
-        </div>
-        <div class="food-share-title">
-          <i class="fas fa-utensils" style="color: #34D399;"></i>
-          <span>سفره همسایه، ترشیجات، کیک و غذای خانگی</span>
-        </div>
-        <p class="food-share-desc">
-          اهدای رایگان غذای اضافه، معاوضه طعم‌های خانگی، و بازارچه فروش انواع غذای گرم، ترشیجات اصیل، کیک و شیرینی، مربا و محصولات خانگی بانوان و خانواده‌های پیرانشهر و حومه.
-        </p>
-        <div class="food-share-actions">
-          <button type="button" class="btn-food-view" onclick="document.getElementById('searchInput').value='خانگی'; executeSearch();">
-            <i class="fas fa-search"></i>
-            <span>مشاهده خوراکی‌ها و محصولات خانگی</span>
-          </button>
-          <button type="button" class="btn-food-add" onclick="openFoodShareModal('donate')">
-            <i class="fas fa-gift" style="color: #34D399;"></i>
-            <span>+ اهدای رایگان غذا</span>
-          </button>
-          <button type="button" class="btn-food-exchange" onclick="openFoodShareModal('exchange')">
-            <i class="fas fa-exchange-alt" style="color: #FBBF24;"></i>
-            <span>+ معاوضه غذای خانگی</span>
-          </button>
-          <button type="button" class="btn-food-sell" onclick="openFoodShareModal('sell')">
-            <i class="fas fa-store" style="color: #60A5FA;"></i>
-            <span>+ فروش غذای خانگی، ترشی و کیک</span>
-          </button>
-        </div>
-        <div class="food-disclaimer-box">
-          <i class="fas fa-shield-alt" style="color: #F59E0B; margin-left: 4px;"></i>
-          <strong>سلب مسئولیت بهداشتی:</strong> این بخش پل ارتباطی محلی جهت حمایت از تغذیه سالم، احسان و کسب‌وکارهای خانگی است؛ بررسی سلامت، بهداشت و کیفیت بر عهده طرفین می‌باشد.
-        </div>
-      </div>
-  </section>
+  
 
 
   <!-- Modal: Add New Listing -->

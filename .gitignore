@@ -36,3 +36,4 @@ execute_tab_removal.py
 fix_app_tabs.py
 inspect_removal.py
 update_banner_image.py
+move_disclaimer_and_clean_lower.py
