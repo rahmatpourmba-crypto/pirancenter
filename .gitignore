@@ -29,3 +29,5 @@ patch_new_features.py
 *.mp4
 add_food_chips_css.py
 patch_food_strips.py
+clean_styles.py
+update_vibrant_showcase.py

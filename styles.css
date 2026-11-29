@@ -3333,117 +3333,7 @@ footer strong {
    COMPACT & ELEGANT FOOD SHARE (FREE, EXCHANGE, SELL) STRIPS
    ======================================================== */
 
-/* 1. Floating Strip on Hero Banner */
-.hero-food-floating-bar {
-  position: absolute;
-  bottom: 10px;
-  right: 12px;
-  left: 12px;
-  z-index: 5;
-  background: rgba(15, 23, 42, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(52, 211, 153, 0.38);
-  border-radius: 12px;
-  padding: 6px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.18);
-  pointer-events: auto;
-}
-
-.food-bar-lead {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #34D399;
-}
-
-.food-pulse-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  text-shadow: 0 0 10px rgba(52, 211, 153, 0.4);
-}
-
-.food-bar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.hero-food-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 8px;
-  font-size: 0.77rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.22s ease;
-  border: 1px solid transparent;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.hero-food-chip.donate {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(52, 211, 153, 0.6);
-  color: #A7F3D0;
-}
-.hero-food-chip.donate:hover {
-  background: rgba(16, 185, 129, 0.4);
-  border-color: #34D399;
-  color: #FFFFFF;
-  transform: translateY(-1.5px);
-  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
-}
-
-.hero-food-chip.exchange {
-  background: rgba(59, 130, 246, 0.22);
-  border-color: rgba(96, 165, 250, 0.6);
-  color: #BFDBFE;
-}
-.hero-food-chip.exchange:hover {
-  background: rgba(59, 130, 246, 0.4);
-  border-color: #60A5FA;
-  color: #FFFFFF;
-  transform: translateY(-1.5px);
-  box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35);
-}
-
-.hero-food-chip.sell {
-  background: rgba(245, 158, 11, 0.22);
-  border-color: rgba(251, 191, 36, 0.6);
-  color: #FDE68A;
-}
-.hero-food-chip.sell:hover {
-  background: rgba(245, 158, 11, 0.4);
-  border-color: #FBBF24;
-  color: #FFFFFF;
-  transform: translateY(-1.5px);
-  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
-}
-
-.hero-food-chip.view {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #E2E8F0;
-}
-.hero-food-chip.view:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  transform: translateY(-1.5px);
-}
-
-/* 2. Compact Showcase Food Strip (Top of VIP Showcase) */
+/* Showcase Food Strip (Top of VIP Showcase) */
 .showcase-food-strip {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.7) 100%);
   border: 1px solid rgba(52, 211, 153, 0.32);
@@ -3546,4 +3436,106 @@ footer strong {
     margin-bottom: 10px;
     border-radius: 10px;
   }
+}
+
+/* ========================================================
+   SHOWCASE FOOD STRIP - VIBRANT, CHEERFUL & HIGH VISIBILITY
+   ======================================================== */
+.showcase-food-strip {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(52, 211, 153, 0.7);
+  border-radius: 14px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 22px rgba(16, 185, 129, 0.25);
+}
+
+.food-strip-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #FFFFFF;
+}
+
+.food-main-icon {
+  color: #34D399;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.7));
+}
+
+.food-strip-label strong {
+  color: #34D399;
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.food-strip-subtext {
+  font-size: 0.76rem;
+  color: #CBD5E1;
+  margin-right: 4px;
+}
+
+.food-strip-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.food-btn-vibrant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.food-btn-vibrant:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  filter: brightness(1.15);
+}
+
+.food-btn-vibrant:active {
+  transform: translateY(0);
+}
+
+/* رنگ شاد و زنده سبز امرالد برای ثبت غذای رایگان */
+.food-btn-vibrant.donate {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+}
+
+/* رنگ شاد و زنده آبی رویال برای معاوضه غذا */
+.food-btn-vibrant.exchange {
+  background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+}
+
+/* رنگ شاد و زنده نارنجی کهربایی برای فروش خانگی */
+.food-btn-vibrant.sell {
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+}
+
+/* رنگ شاد و زنده بنفش ارغوانی برای مشاهده غذاها */
+.food-btn-vibrant.view {
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.45);
 }
