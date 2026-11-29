@@ -179,6 +179,81 @@ ${catHashtag} ${neighHashtag} #پیرانشهر #تمرچین
   }
 }
 
+
+async function sendToInstagramChannel(item, env, originUrl = "https://pirancenter.shahramsade87.workers.dev") {
+  try {
+    const igToken = await env.PIRANCENTER_KV.get('ig_access_token');
+    const igBizId = await env.PIRANCENTER_KV.get('ig_business_id');
+    if (!igToken || !igBizId) {
+      return { ok: false, skipped: true, reason: 'Instagram Graph API token/id not configured in KV' };
+    }
+
+    let imageUrl = item.image || '';
+    if (imageUrl.startsWith('data:image/')) {
+      const matches = imageUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if (matches && matches.length === 3) {
+        await env.PIRANCENTER_KV.put(`ig_tmp_${item.id}`, imageUrl, { expirationTtl: 3600 });
+        imageUrl = `${originUrl}/api/ig-img/${item.id}`;
+      }
+    }
+    if (!imageUrl.startsWith('http')) {
+      return { ok: false, error: 'Invalid image URL for Instagram' };
+    }
+
+    const title = item.title || 'آگهی جدید در پیران‌سنتر';
+    const category = item.category || 'املاک و نیازمندی‌ها';
+    const neighborhood = item.neighborhood || 'پیرانشهر';
+    const priceFormatted = item.priceFormatted || (item.price ? `${item.price} تومان` : 'توافقی');
+    const phone = item.phone || '';
+    const dateTimeStr = formatPersianDateTimeFull(item.created_at || new Date());
+
+    const caption = `📢 آگهی جدید در پیران‌سنتر
+
+🔹 ${title}
+📂 دسته‌بندی: ${category}
+📍 محله: ${neighborhood}
+💰 قیمت: ${priceFormatted}
+📅 ثبت: ${dateTimeStr}
+📞 تماس با مالک: ${phone}
+
+🌐 ثبت آگهی رایگان و مشاهده جزئیات در سایت:
+${originUrl}
+📢 کانال تلگرام: @piran_cinter
+
+#پیرانشهر #تمرچین #پیران_سنتر #املاک_پیرانشهر #خودرو_پیرانشهر #piranshahr`;
+
+    // Step 1: Create IG media container
+    const createResp = await fetch(`https://graph.facebook.com/v21.0/${igBizId}/media`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        image_url: imageUrl,
+        caption: caption,
+        access_token: igToken
+      })
+    });
+    const createData = await createResp.json();
+    if (!createData.id) {
+      return { ok: false, error: createData.error || createData };
+    }
+
+    // Step 2: Publish IG container
+    const pubResp = await fetch(`https://graph.facebook.com/v21.0/${igBizId}/media_publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        creation_id: createData.id,
+        access_token: igToken
+      })
+    });
+    const pubData = await pubResp.json();
+    return { ok: Boolean(pubData.id), media_id: pubData.id || null, raw: pubData };
+  } catch (err) {
+    console.error('Error in sendToInstagramChannel:', err);
+    return { ok: false, error: err.message };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -652,6 +727,23 @@ self.addEventListener('fetch', (e) => {
       return Response.redirect('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://t.me/piran_cinter', 302);
     }
 
+    if (url.pathname.startsWith('/api/ig-img/')) {
+      const imgId = url.pathname.split('/')[3];
+      if (imgId) {
+        const dataUrl = await env.PIRANCENTER_KV.get(`ig_tmp_${imgId}`);
+        if (dataUrl && dataUrl.startsWith('data:')) {
+          const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+          if (m && m.length === 3) {
+            const bin = atob(m[2]);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new Response(bytes, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=3600' } });
+          }
+        }
+      }
+      return new Response('Image not found', { status: 404 });
+    }
+
     if (url.pathname === '/header_banner.jpg') {
       const resp = await serveKvImage('header_banner_b64', 'image/jpeg');
       if (resp) return resp;
@@ -906,12 +998,21 @@ self.addEventListener('fetch', (e) => {
           console.warn('Auto Telegram publish error:', tgErr);
         }
 
+        // Auto publish to Instagram @piran.center via Meta Graph API (when token is configured)
+        let igPublish = null;
+        try {
+          igPublish = await sendToInstagramChannel(newItem, env, url.origin);
+        } catch (igErr) {
+          console.warn('Auto Instagram publish error:', igErr);
+        }
+
         return Response.json({
           success: true,
           message: 'آگهی با موفقیت در پایگاه داده و کانال تلگرام پیران‌سنتر ثبت شد.',
           item: newItem,
           edit_code: edit_code,
-          telegram_published: tgPublish ? tgPublish.ok : false
+          telegram_published: tgPublish ? tgPublish.ok : false,
+          instagram_published: igPublish ? igPublish.ok : false
         }, { headers: corsHeaders });
 
       } catch (err) {
