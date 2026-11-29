@@ -71,3 +71,6 @@ deploy_white_banner.py
 build_white_banner.py
 patch_white_theme.py
 marketplace_hero_banner_*.jpg
+
+register_health_products.py
+organic_*.jpg
