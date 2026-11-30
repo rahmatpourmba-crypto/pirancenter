@@ -104,3 +104,4 @@ deploy_bale_webhook_cloud.py
 patch_bale_worker.py
 deploy_instagram_worker.py
 inject_instagram_webhook.py
+apply_compact_mobile_view.py
