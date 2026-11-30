@@ -107,3 +107,4 @@ inject_instagram_webhook.py
 apply_compact_mobile_view.py
 post_business_consulting_listing.py
 post_customs_listing.py
+post_vacuum_listing.py
