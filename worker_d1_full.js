@@ -510,6 +510,240 @@ export default {
       }
     }
 
+
+    // =========================================================================
+    // 3. INSTAGRAM COMMENT-TO-DM AUTOPILOT WEBHOOK & MANAGEMENT
+    // =========================================================================
+
+    // A) Meta Webhook Verification (GET /api/instagram/webhook)
+    if (url.pathname === '/api/instagram/webhook' && request.method === 'GET') {
+      const mode = url.searchParams.get('hub.mode');
+      const token = url.searchParams.get('hub.verify_token');
+      const challenge = url.searchParams.get('hub.challenge');
+      const expectedToken = (await env.PIRANCENTER_KV.get('ig_verify_token')) || 'piran_instagram_secret_token_1403';
+
+      if (mode === 'subscribe' && token === expectedToken) {
+        console.log('Instagram Webhook verified successfully by Meta!');
+        return new Response(challenge, {
+          status: 200,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+      return new Response('Forbidden: Invalid Verify Token', { status: 403 });
+    }
+
+    // B) Instagram Status & Diagnostics (GET /api/instagram/status)
+    if (url.pathname === '/api/instagram/status' && request.method === 'GET') {
+      const verifyToken = (await env.PIRANCENTER_KV.get('ig_verify_token')) || 'piran_instagram_secret_token_1403';
+      const hasAccessToken = !!(await env.PIRANCENTER_KV.get('ig_access_token'));
+      const keywordsRaw = await env.PIRANCENTER_KV.get('ig_keywords');
+      const keywords = keywordsRaw ? JSON.parse(keywordsRaw) : ['پیران', 'سایت', 'لینک', 'خرید', 'قیمت', 'هیتر', 'هواوی', 'کد', '1', 'ادرس', 'آدرس'];
+      const lastTrigger = await env.PIRANCENTER_KV.get('ig_last_trigger');
+
+      return Response.json({
+        success: true,
+        service: 'Instagram Comment-to-DM Autopilot (PiranCenter Cloudflare Edge)',
+        webhook_url: 'https://pirancenter.shahramsade87.workers.dev/api/instagram/webhook',
+        verify_token: verifyToken,
+        access_token_configured: hasAccessToken,
+        active_keywords: keywords,
+        last_trigger: lastTrigger ? JSON.parse(lastTrigger) : null,
+        instructions: {
+          step1: 'در developers.facebook.com یک اپ ایجاد کنید و محصول Instagram Graph API را اضافه نمایید.',
+          step2: `آدرس Callback URL را برابر https://pirancenter.shahramsade87.workers.dev/api/instagram/webhook قرار دهید.`,
+          step3: `مقدار Verify Token را برابر ${verifyToken} بگذارید.`,
+          step4: 'فیلد comments را سابسکرایب (Subscribe) کنید.',
+          step5: 'توکن پیج را از طریق فرم ادمین یا POST /api/instagram/config ذخیره نمایید.'
+        }
+      }, { headers: corsHeaders });
+    }
+
+    // C) Instagram Configuration (POST /api/instagram/config)
+    if (url.pathname === '/api/instagram/config' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        if (body.authCode !== 'piran1403') {
+          return Response.json({ success: false, error: 'Unauthorized' }, { status: 401, headers: corsHeaders });
+        }
+
+        if (body.access_token) {
+          await env.PIRANCENTER_KV.put('ig_access_token', body.access_token.trim());
+        }
+        if (body.verify_token) {
+          await env.PIRANCENTER_KV.put('ig_verify_token', body.verify_token.trim());
+        }
+        if (body.keywords && Array.isArray(body.keywords)) {
+          await env.PIRANCENTER_KV.put('ig_keywords', JSON.stringify(body.keywords));
+        }
+        if (body.custom_dm_text) {
+          await env.PIRANCENTER_KV.put('ig_custom_dm_text', body.custom_dm_text);
+        }
+
+        return Response.json({
+          success: true,
+          message: 'تنظیمات اینستاگرام با موفقیت در فضای ابری ذخیره شد.'
+        }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ success: false, error: err.message }, { status: 400, headers: corsHeaders });
+      }
+    }
+
+    // D) Meta Webhook Event Handler (POST /api/instagram/webhook)
+    if (url.pathname === '/api/instagram/webhook' && request.method === 'POST') {
+      try {
+        const payload = await request.json();
+        console.log('Received Instagram Webhook Payload:', JSON.stringify(payload));
+
+        const accessToken = await env.PIRANCENTER_KV.get('ig_access_token');
+        const keywordsRaw = await env.PIRANCENTER_KV.get('ig_keywords');
+        const triggerKeywords = keywordsRaw ? JSON.parse(keywordsRaw) : ['پیران', 'سایت', 'لینک', 'خرید', 'قیمت', 'هیتر', 'هواوی', 'کد', '1', 'ادرس', 'آدرس'];
+        const customDm = await env.PIRANCENTER_KV.get('ig_custom_dm_text');
+
+        // Randomized public replies to comment (avoids spam detection)
+        const publicReplies = [
+          'سلام {user} عزیز! 🌸 لینک مستقیم ورود به سایت رو برات تو دایرکت فرستادم، چک کن ✅',
+          'درود {user} گرامی 🌟 برات پیام دایرکت با تمام جزئیات ارسال شد، بررسی بفرمایید.',
+          'سلام {user}! 🚀 لینک دسترسی سریع و اطلاعات کامل در دایرکت خدمتت ارسال گردید.',
+          'ارادت {user} عزیز! لینک صفحه و راهنمای کامل تو دایرکت برات ارسال شد 🌺'
+        ];
+
+        // Process entries
+        if (payload.entry && Array.isArray(payload.entry)) {
+          for (const entry of payload.entry) {
+            // 1. Comment changes
+            if (entry.changes && Array.isArray(entry.changes)) {
+              for (const change of entry.changes) {
+                if (change.field === 'comments') {
+                  const val = change.value || {};
+                  const commentId = val.id;
+                  const commentText = (val.text || '').toLowerCase().trim();
+                  const username = val.from?.username || 'دوست عزیز';
+                  const fromId = val.from?.id;
+
+                  // Check if comment matches trigger keywords (or matches all if wildcard)
+                  const matches = triggerKeywords.some(kw => {
+                    if (kw === '*') return true;
+                    return commentText.includes(kw.toLowerCase());
+                  });
+
+                  if (matches && commentId) {
+                    console.log(`Matched comment "${commentText}" from @${username}`);
+
+                    // Record last trigger info in KV
+                    await env.PIRANCENTER_KV.put('ig_last_trigger', JSON.stringify({
+                      time: new Date().toISOString(),
+                      username: username,
+                      comment_id: commentId,
+                      text: commentText
+                    }));
+
+                    if (accessToken) {
+                      // 1. Reply publicly to comment
+                      const randReply = publicReplies[Math.floor(Math.random() * publicReplies.length)].replace('{user}', `@${username}`);
+                      try {
+                        await fetch(`https://graph.facebook.com/v21.0/${commentId}/replies`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            message: randReply,
+                            access_token: accessToken
+                          })
+                        });
+                      } catch (re) {
+                        console.error('Failed to reply to comment:', re);
+                      }
+
+                      // 2. Send Private Reply (Direct Message via comment_id)
+                      const dmText = customDm || `سلام @${username} عزیز! 🌟\n\nاین هم لینک مستقیم ورود به بازار و نیازمندی‌های پیران‌سنتر:\n👉 https://pirancenter.shahramsade87.workers.dev\n\nویترین همیشه باز بازارچه و مرز پیرانشهر 🛍\n(امکان مشاهده جدیدترین آگهی‌ها، استوک مرزی، خودرو، املاک و خدمات)`;
+
+                      try {
+                        await fetch(`https://graph.facebook.com/v21.0/me/messages`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            recipient: { comment_id: commentId },
+                            message: {
+                              attachment: {
+                                type: 'template',
+                                payload: {
+                                  template_type: 'generic',
+                                  elements: [
+                                    {
+                                      title: 'ورود به بازار و نیازمندی‌های پیران‌سنتر',
+                                      subtitle: 'ویترین همیشه باز بازار و مرز پیرانشهر 🌟',
+                                      buttons: [
+                                        {
+                                          type: 'web_url',
+                                          url: 'https://pirancenter.shahramsade87.workers.dev',
+                                          title: '🌐 ورود به سایت'
+                                        },
+                                        {
+                                          type: 'web_url',
+                                          url: 'https://t.me/piran_cinter',
+                                          title: '📢 کانال تلگرام'
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              access_token: accessToken
+                            }
+                          })
+                        });
+                      } catch (dme) {
+                        // Fallback to text message
+                        try {
+                          await fetch(`https://graph.facebook.com/v21.0/me/messages`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              recipient: { comment_id: commentId },
+                              message: { text: dmText },
+                              access_token: accessToken
+                            })
+                          });
+                        } catch (fbe) {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            // 2. Direct Messaging events (auto-reply in DM)
+            if (entry.messaging && Array.isArray(entry.messaging)) {
+              for (const msgItem of entry.messaging) {
+                const senderId = msgItem.sender?.id;
+                const msgText = (msgItem.message?.text || '').trim();
+
+                if (senderId && msgText && accessToken) {
+                  try {
+                    await fetch(`https://graph.facebook.com/v21.0/me/messages`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        recipient: { id: senderId },
+                        message: {
+                          text: `سلام دوست عزیز! 🌸\nلینک وب‌اپلیکیشن بازار و نیازمندی‌های پیران‌سنتر:\n👉 https://pirancenter.shahramsade87.workers.dev`
+                        },
+                        access_token: accessToken
+                      })
+                    });
+                  } catch (me) {}
+                }
+              }
+            }
+          }
+        }
+
+        return Response.json({ success: true, received: true }, { headers: corsHeaders });
+      } catch (err) {
+        console.error('Instagram Webhook error:', err);
+        return Response.json({ success: false, error: err.message }, { headers: corsHeaders });
+      }
+    }
+
     // ----------------- TELEGRAM API -----------------
     if (url.pathname === '/api/telegram/set-channel-photo') {
       try {
