@@ -99,3 +99,6 @@ commercial_video_motion_studio_*.jpg
 
 post_copywriting_listing.py
 luxury_copywriting_workspace_*.jpg
+
+deploy_bale_webhook_cloud.py
+patch_bale_worker.py

@@ -451,20 +451,55 @@ export default {
           // General /start
           await callBale('sendMessage', {
             chat_id: msg.chat.id,
-            text: `سلام به بازوی رسمی بازار و نیازمندی‌های پیران‌سنتر (@piran_63_bot) خوش آمدید!\n\nویترین همیشه بازِ بازار پیرانشهر و مرز تمرچین.\nاز این بازو برای دریافت فاکتورها و پرداخت آنی با «بله پی» و ارتباط با مدیریت استفاده نمایید.`,
+            text: `سلام به بازوی رسمی بازار و نیازمندی‌های پیران‌سنتر (@piran_63_bot) خوش آمدید! 🌟\n\nویترین همیشه بازِ بازار پیرانشهر و مرز تمرچین.\nاز این بازو برای دریافت فاکتورها، پرداخت آنی با «بله پی» و ورود به سایت استفاده نمایید:`,
             reply_markup: {
               inline_keyboard: [
                 [
-                  { text: "🌐 ورود به پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
+                  { text: "🚀 پرداخت نردبان آگهی (۵۰ هزار تومان)", callback_data: "inv_ladder" },
+                  { text: "👑 رزرو بنر طلایی بالای سایت (۲۹۰ هزار تومان)", callback_data: "inv_banner" }
                 ],
                 [
-                  { text: "📢 کانال تلگرام", url: "https://t.me/piran_cinter" },
+                  { text: "🌐 ورود به وب‌اپلیکیشن پیران‌سنتر", url: "https://pirancenter.shahramsade87.workers.dev" }
+                ],
+                [
+                  { text: "📢 کانال تلگرام پیران‌سنتر", url: "https://t.me/piran_cinter" },
                   { text: "📞 ارتباط با مدیریت", url: "https://ble.ir/Ra63im" }
                 ]
               ]
             }
           });
 
+          return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        // D) Callback Query
+        if (update.callback_query) {
+          const cb = update.callback_query;
+          const cbChatId = cb.message?.chat?.id;
+          const cbData = cb.data || '';
+          const nowSec = Math.floor(Date.now() / 1000);
+
+          if (cbData === 'inv_ladder') {
+            await callBale('sendInvoice', {
+              chat_id: cbChatId,
+              title: "نردبان آگهی پیران‌سنتر",
+              description: "ارتقا به صدر صفحه اول پیران‌سنتر",
+              payload: `ladder_${nowSec}`,
+              provider_token: BALE_PROVIDER_TOKEN,
+              currency: "IRR",
+              prices: [{ label: "نردبان آگهی پیران‌سنتر", amount: 500000 }]
+            });
+          } else if (cbData === 'inv_banner') {
+            await callBale('sendInvoice', {
+              chat_id: cbChatId,
+              title: "بنر طلایی بالای سایت",
+              description: "رزرو جایگاه بنر طلایی بالای صفحه اول",
+              payload: `banner_${nowSec}`,
+              provider_token: BALE_PROVIDER_TOKEN,
+              currency: "IRR",
+              prices: [{ label: "بنر طلایی بالای سایت", amount: 2900000 }]
+            });
+          }
           return Response.json({ ok: true }, { headers: corsHeaders });
         }
 
