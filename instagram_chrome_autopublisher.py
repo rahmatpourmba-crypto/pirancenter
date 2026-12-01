@@ -172,18 +172,41 @@ def build_seo_caption(item):
     return caption[:2150]
 
 
-def get_or_open_instagram_tab():
-    tabs = requests.get(f"{CDP_HTTP}/json", timeout=5).json()
+CDP_PORTS = [9223, 9222]
+
+
+def get_or_open_instagram_tab(cdp_http):
+    tabs = requests.get(f"{cdp_http}/json", timeout=4).json()
     for t in tabs:
         if t.get("type") == "page" and "instagram.com" in t.get("url", ""):
             return t
-    # Open new tab on live Chrome without disturbing existing tabs
     new_tab = requests.put(
-        f"{CDP_HTTP}/json/new?" + urllib.parse.quote("https://www.instagram.com/", safe=":/"),
+        f"{cdp_http}/json/new?" + urllib.parse.quote("https://www.instagram.com/", safe=":/"),
         timeout=10,
     ).json()
-    time.sleep(5)
+    time.sleep(6)
     return new_tab
+
+
+def find_best_chrome_session(preferred_port=None):
+    ports = [preferred_port] if preferred_port else CDP_PORTS
+    last_result = None
+    for port in ports:
+        cdp_http = f"http://127.0.0.1:{port}"
+        try:
+            requests.get(f"{cdp_http}/json/version", timeout=2).raise_for_status()
+        except Exception:
+            continue
+        tab = get_or_open_instagram_tab(cdp_http)
+        cdp = CDPClient(tab["webSocketDebuggerUrl"])
+        ready, msg = check_instagram_session(cdp)
+        if ready:
+            return port, tab, cdp, ready, msg
+        if last_result is None:
+            last_result = (port, tab, cdp, ready, msg)
+        else:
+            cdp.close()
+    return last_result
 
 
 def check_instagram_session(cdp):
@@ -333,18 +356,21 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Check status & queue without posting")
     parser.add_argument("--count", type=int, default=1, help="Max posts in this batch (default: 1)")
     parser.add_argument("--interval", type=int, default=15, help="Minutes to wait between posts (default: 15)")
+    parser.add_argument("--port", type=int, default=None, help="Specific Chrome debug port (9223 or 9222)")
     args = parser.parse_args()
 
     log_data = load_published_log()
     queue = fetch_unpublished_listings(log_data)
     print(f"Found {len(queue)} unpublished ads in PiranCenter queue.")
 
-    tab = get_or_open_instagram_tab()
-    print(f"Connected to Chrome tab: {tab.get('title')} | {tab.get('url', '')[:65]}")
+    session = find_best_chrome_session(args.port)
+    if not session:
+        print("❌ هیچ مرورگر کروم با پورت دیباگ (9223 یا 9222) پیدا نشد.")
+        sys.exit(1)
 
-    cdp = CDPClient(tab["webSocketDebuggerUrl"])
+    port, tab, cdp, is_ready, status_msg = session
+    print(f"Connected to Chrome port {port} | {tab.get('url', '')[:65]}")
     try:
-        is_ready, status_msg = check_instagram_session(cdp)
         print(f"Instagram Session Status: ready={is_ready} -> {status_msg}")
 
         if args.dry_run:
