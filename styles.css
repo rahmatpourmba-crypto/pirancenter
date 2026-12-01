@@ -3792,3 +3792,6 @@ footer strong {
     margin: 0 !important;
   }
 }
+
+/* GLOBAL HIDE URGENT BADGE */
+.badge-urgent { display: none !important; }

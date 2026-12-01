@@ -608,7 +608,6 @@ function renderListings() {
             </div>
           ` : ''}
 
-          ${item.urgent ? `<span class="badge-urgent"><i class="fas fa-fire"></i> فروش فوری</span>` : ''}
           ${item.trade ? `<span class="badge-trade"><i class="fas fa-sync-alt"></i> معاوضه</span>` : ''}
           <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
           ${isSample ? `<span class="badge-sample"><i class="fas fa-info-circle"></i> آگهی نمونه و مثال (جهت راهنمایی)</span>` : ''}
