@@ -975,6 +975,17 @@
 
   <script src="app.js"></script>
 
+  <!-- Modal: Full Listing Detail View -->
+  <div id="listingDetailModal" class="modal-overlay" onclick="if(event.target===this) closeModal('listingDetailModal')">
+    <div class="modal-box detail-modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header detail-modal-header">
+        <h3 id="detailModalHeaderTitle"><i class="fas fa-file-alt" style="color: #0284C7;"></i> جزئیات و توضیحات آگهی</h3>
+        <button type="button" class="btn-close" onclick="closeModal('listingDetailModal')" title="بستن">&times;</button>
+      </div>
+      <div id="detailModalBody" class="detail-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Modal: Fullscreen Photo Lightbox Viewer -->
   <div id="photoViewerModal" class="photo-viewer-overlay" onclick="closePhotoViewer()">
     <div class="photo-viewer-box" onclick="event.stopPropagation()">

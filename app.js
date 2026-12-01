@@ -612,7 +612,7 @@ function renderListings() {
           <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
           ${isSample ? `<span class="badge-sample"><i class="fas fa-info-circle"></i> آگهی نمونه و مثال (جهت راهنمایی)</span>` : ''}
         </div>
-        <div class="card-content">
+        <div class="card-content" onclick="openListingDetailModal('${item.id}')" title="برای مشاهده توضیحات کامل کلیک کنید">
           <div class="card-price-row">
             <div>
               <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
@@ -658,7 +658,7 @@ function renderListings() {
             ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
 
-          <div class="card-actions">
+          <div class="card-actions" onclick="event.stopPropagation()">
             ${isSample ? `
               <button type="button" class="btn-call btn-sample-phone" onclick="alert('این آگهی صرفاً نمونه و مثال جهت راهنمایی و آموزش ثبت آگهی است و شماره تماس آن واقعی نمی‌باشد.')">
                 <i class="fas fa-phone-slash"></i> 0914....... (نمونه)
@@ -675,7 +675,7 @@ function renderListings() {
               </a>
             `}
           </div>
-          <div class="card-edit-row">
+          <div class="card-edit-row" onclick="event.stopPropagation()">
             <button type="button" class="btn-edit-listing" onclick="openEditListingModal('${item.id}')">
               <i class="fas fa-pen-to-square"></i> ویرایش آگهی
             </button>
@@ -1865,4 +1865,128 @@ window.openPhotoViewer = function(id) {
 window.closePhotoViewer = function() {
   const modal = document.getElementById('photoViewerModal');
   if (modal) modal.style.display = 'none';
+};
+
+
+// ==========================================================================
+// LISTING FULL DETAIL MODAL (OPENS WHEN CLICKING TITLE OR TEXT)
+// ==========================================================================
+function escapeHtmlDetail(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+window.setDetailModalPhoto = function(idx, id) {
+  const images = (window._piranCardImages && window._piranCardImages[id]) || [];
+  if (!images[idx]) return;
+  const mainImg = document.getElementById('detailMainImg');
+  if (mainImg) {
+    mainImg.src = images[idx];
+    mainImg.onclick = function() {
+      window._piranCardCurrentIdx[id] = idx;
+      if (typeof openPhotoViewer === 'function') openPhotoViewer(id);
+    };
+  }
+  document.querySelectorAll('.detail-thumb-img').forEach((el, i) => {
+    if (i === idx) el.classList.add('active');
+    else el.classList.remove('active');
+  });
+};
+
+window.openListingDetailModal = function(id) {
+  const allMerged = []
+    .concat(PIRAN_DATA._all || [])
+    .concat(PIRAN_DATA.properties || [])
+    .concat(PIRAN_DATA.cars || []);
+  const item = allMerged.find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  const images = (window._piranCardImages && window._piranCardImages[item.id]) || [item.image].filter(Boolean);
+  const isSample = Boolean((item.source && item.source.includes('نمونه')) || (item.phone && item.phone.includes('...')));
+  const isFreePrice = Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted));
+  const hasLocation = Boolean((item.latitude && item.longitude) || item.map_url);
+  const mapUrl = item.map_url || (item.latitude && item.longitude ? `https://maps.google.com/?q=${item.latitude},${item.longitude}` : '');
+  const specsList = (item.specs || '').split('|').map(s => s.trim()).filter(Boolean);
+  const descText = (item.description || '').trim();
+  const bodyEl = document.getElementById('detailModalBody');
+  if (!bodyEl) return;
+
+  bodyEl.innerHTML = `
+    ${images.length ? `
+      <div>
+        <div class="detail-gallery-wrap">
+          <img id="detailMainImg" src="${images[0]}" alt="${escapeHtmlDetail(item.title)}" class="detail-main-img" onclick="window._piranCardCurrentIdx['${item.id}']=0; if(typeof openPhotoViewer==='function') openPhotoViewer('${item.id}')" title="برای بزرگنمایی کلیک کنید">
+        </div>
+        ${images.length > 1 ? `
+          <div class="detail-thumbs-row">
+            ${images.map((src, idx) => `<img src="${src}" class="detail-thumb-img ${idx === 0 ? 'active' : ''}" onclick="setDetailModalPhoto(${idx}, '${item.id}')" alt="تصویر ${idx + 1}">`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+
+    <h3 class="detail-title">${escapeHtmlDetail(item.title)}</h3>
+
+    <div class="detail-meta-badges">
+      ${item.category ? `<span class="detail-badge-cat"><i class="fas fa-tag"></i> ${escapeHtmlDetail(item.category)}</span>` : ''}
+      ${item.trade ? `<span class="detail-badge-cat" style="background:#ECFDF5;color:#059669;border-color:#A7F3D0;"><i class="fas fa-sync-alt"></i> قابل معاوضه</span>` : ''}
+      ${item.created_at ? `<span class="detail-badge-time"><i class="far fa-clock" style="color:#F59E0B;"></i> ${escapeHtmlDetail(formatPersianDateTime(item.created_at))}</span>` : ''}
+      ${item.source ? `<span class="detail-badge-source"><i class="fas fa-check-circle" style="color:#0284C7;"></i> ${escapeHtmlDetail(item.source)}</span>` : ''}
+    </div>
+
+    <div class="detail-price-box" style="${isFreePrice ? 'background:#ECFDF5;border-color:#A7F3D0;' : ''}">
+      <span class="detail-price-val ${isFreePrice ? 'free-price' : ''}">${escapeHtmlDetail(item.priceFormatted || 'توافقی')}</span>
+      ${item.pricePerMeter ? `<span style="font-size:0.8rem;font-weight:700;color:#059669;">${escapeHtmlDetail(item.pricePerMeter)}</span>` : ''}
+    </div>
+
+    ${item.neighborhood ? `
+      <div class="detail-location-row">
+        <span><i class="fas fa-map-marker-alt" style="color:#E11D48;margin-left:5px;"></i> <strong>موقعیت:</strong> ${escapeHtmlDetail(item.neighborhood)}</span>
+        ${hasLocation ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="btn-view-map"><i class="fas fa-map-marked-alt"></i> نمایش روی نقشه</a>` : ''}
+      </div>
+    ` : ''}
+
+    <div>
+      <div class="detail-section-label"><i class="fas fa-align-right" style="color:#0284C7;"></i> توضیحات کامل آگهی</div>
+      <div class="detail-desc-card">${descText ? escapeHtmlDetail(descText) : (specsList.length ? escapeHtmlDetail(specsList.join(' — ')) : 'توضیحات تکمیلی توسط آگهی‌دهنده ثبت نشده است؛ برای استعلام بیشتر تماس بگیرید.')}</div>
+    </div>
+
+    ${(specsList.length || (item.meterage && Number(item.meterage) > 0) || (item.rooms && Number(item.rooms) > 0)) ? `
+      <div>
+        <div class="detail-section-label"><i class="fas fa-list-check" style="color:#059669;"></i> ویژگی‌ها و مشخصات</div>
+        <div class="detail-specs-list">
+          ${(item.meterage && Number(item.meterage) > 0) ? `<span class="detail-spec-item"><i class="fas fa-ruler-combined"></i> متراژ: ${item.meterage} متر</span>` : ''}
+          ${(item.rooms && Number(item.rooms) > 0) ? `<span class="detail-spec-item"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
+          ${item.year ? `<span class="detail-spec-item"><i class="fas fa-calendar"></i> سال: ${escapeHtmlDetail(item.year)}</span>` : ''}
+          ${specsList.map(sp => `<span class="detail-spec-item"><i class="fas fa-check" style="color:#10B981;"></i> ${escapeHtmlDetail(sp)}</span>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="detail-actions-bar">
+      ${isSample ? `
+        <button type="button" class="detail-btn-call" style="background:#64748B;" onclick="alert('این آگهی صرفاً نمونه و مثال جهت راهنمایی است.')">
+          <i class="fas fa-phone-slash"></i> 0914....... (نمونه)
+        </button>
+        <button type="button" class="detail-btn-wa" onclick="closeModal('listingDetailModal'); openModal('addModal');">
+          <i class="fas fa-plus-circle"></i> ثبت آگهی واقعی
+        </button>
+      ` : `
+        <a href="tel:${item.phone}" class="detail-btn-call">
+          <i class="fas fa-phone-alt"></i> تماس (${escapeHtmlDetail(item.phone)})
+        </a>
+        <a href="https://wa.me/${item.whatsapp || ('98' + String(item.phone || '').replace(/^0/, ''))}?text=${encodeURIComponent('سلام، در مورد آگهی ' + item.title + ' در پیران‌سنتر پیام می‌دهم.')}" target="_blank" class="detail-btn-wa">
+          <i class="fab fa-whatsapp"></i> واتس‌اپ
+        </a>
+      `}
+      <button type="button" class="detail-btn-edit" onclick="closeModal('listingDetailModal'); openEditListingModal('${item.id}');">
+        <i class="fas fa-pen-to-square"></i> ویرایش
+      </button>
+    </div>
+  `;
+
+  openModal('listingDetailModal');
 };

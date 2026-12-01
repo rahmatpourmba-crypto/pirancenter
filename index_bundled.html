@@ -3809,6 +3809,244 @@ footer strong {
 /* GLOBAL HIDE URGENT BADGE */
 .badge-urgent { display: none !important; }
 
+
+/* ==========================================================================
+   LISTING DETAIL MODAL & CLICKABLE CARD CONTENT
+   ========================================================================== */
+.card-content {
+  cursor: pointer;
+}
+
+.detail-modal-box {
+  max-width: 620px;
+  padding: 18px 20px;
+}
+
+.detail-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-gallery-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+}
+
+.detail-main-img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+.detail-thumbs-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 2px 2px;
+}
+
+.detail-thumb-img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.detail-thumb-img.active,
+.detail-thumb-img:hover {
+  border-color: #0284C7;
+  opacity: 1;
+}
+
+.detail-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.detail-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.detail-badge-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #EFF6FF;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.detail-badge-time,
+.detail-badge-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #F8FAFC;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.detail-price-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FFF1F2;
+  border: 1px solid #FECDD3;
+}
+
+.detail-price-val {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #E11D48;
+}
+
+.detail-price-val.free-price {
+  color: #059669;
+}
+
+.detail-location-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #334155;
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+}
+
+.detail-section-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-desc-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  line-height: 1.85;
+  color: #1E293B;
+  white-space: pre-line;
+}
+
+.detail-specs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.detail-spec-item {
+  background: #F1F5F9;
+  color: #334155;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.detail-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #E2E8F0;
+  margin-top: 4px;
+}
+
+.detail-btn-call {
+  flex: 1.3;
+  min-width: 140px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+
+.detail-btn-wa {
+  flex: 1;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+
+.detail-btn-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #F1F5F9;
+  color: #334155;
+  font-weight: 700;
+  font-size: 0.82rem;
+  border: 1px solid #CBD5E1;
+  cursor: pointer;
+}
+
 </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="theme-color" content="#A62626">
@@ -5392,7 +5630,7 @@ function renderListings() {
           <span class="badge-source"><i class="fab fa-telegram-plane"></i> ${item.source}</span>
           ${isSample ? `<span class="badge-sample"><i class="fas fa-info-circle"></i> آگهی نمونه و مثال (جهت راهنمایی)</span>` : ''}
         </div>
-        <div class="card-content">
+        <div class="card-content" onclick="openListingDetailModal('${item.id}')" title="برای مشاهده توضیحات کامل کلیک کنید">
           <div class="card-price-row">
             <div>
               <span class="card-price" style="${Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted)) ? 'color: #10B981; font-weight: 800;' : ''}">${item.priceFormatted || 'توافقی'}</span>
@@ -5438,7 +5676,7 @@ function renderListings() {
             ${isFoodShare ? `<span class="spec-chip" style="background:rgba(16,185,129,0.12); color:#34D399; border-color:rgba(16,185,129,0.3);"><i class="fas fa-clock"></i> اعتبار ۲۴ ساعته | سلامت با آگهی‌دهنده</span>` : ''}
           </div>
 
-          <div class="card-actions">
+          <div class="card-actions" onclick="event.stopPropagation()">
             ${isSample ? `
               <button type="button" class="btn-call btn-sample-phone" onclick="alert('این آگهی صرفاً نمونه و مثال جهت راهنمایی و آموزش ثبت آگهی است و شماره تماس آن واقعی نمی‌باشد.')">
                 <i class="fas fa-phone-slash"></i> 0914....... (نمونه)
@@ -5455,7 +5693,7 @@ function renderListings() {
               </a>
             `}
           </div>
-          <div class="card-edit-row">
+          <div class="card-edit-row" onclick="event.stopPropagation()">
             <button type="button" class="btn-edit-listing" onclick="openEditListingModal('${item.id}')">
               <i class="fas fa-pen-to-square"></i> ویرایش آگهی
             </button>
@@ -6647,7 +6885,142 @@ window.closePhotoViewer = function() {
   if (modal) modal.style.display = 'none';
 };
 
+
+// ==========================================================================
+// LISTING FULL DETAIL MODAL (OPENS WHEN CLICKING TITLE OR TEXT)
+// ==========================================================================
+function escapeHtmlDetail(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+window.setDetailModalPhoto = function(idx, id) {
+  const images = (window._piranCardImages && window._piranCardImages[id]) || [];
+  if (!images[idx]) return;
+  const mainImg = document.getElementById('detailMainImg');
+  if (mainImg) {
+    mainImg.src = images[idx];
+    mainImg.onclick = function() {
+      window._piranCardCurrentIdx[id] = idx;
+      if (typeof openPhotoViewer === 'function') openPhotoViewer(id);
+    };
+  }
+  document.querySelectorAll('.detail-thumb-img').forEach((el, i) => {
+    if (i === idx) el.classList.add('active');
+    else el.classList.remove('active');
+  });
+};
+
+window.openListingDetailModal = function(id) {
+  const allMerged = []
+    .concat(PIRAN_DATA._all || [])
+    .concat(PIRAN_DATA.properties || [])
+    .concat(PIRAN_DATA.cars || []);
+  const item = allMerged.find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  const images = (window._piranCardImages && window._piranCardImages[item.id]) || [item.image].filter(Boolean);
+  const isSample = Boolean((item.source && item.source.includes('نمونه')) || (item.phone && item.phone.includes('...')));
+  const isFreePrice = Boolean(item.priceFormatted && /رایگان|اهدایی|معاوضه|صلواتی|توافقی/.test(item.priceFormatted));
+  const hasLocation = Boolean((item.latitude && item.longitude) || item.map_url);
+  const mapUrl = item.map_url || (item.latitude && item.longitude ? `https://maps.google.com/?q=${item.latitude},${item.longitude}` : '');
+  const specsList = (item.specs || '').split('|').map(s => s.trim()).filter(Boolean);
+  const descText = (item.description || '').trim();
+  const bodyEl = document.getElementById('detailModalBody');
+  if (!bodyEl) return;
+
+  bodyEl.innerHTML = `
+    ${images.length ? `
+      <div>
+        <div class="detail-gallery-wrap">
+          <img id="detailMainImg" src="${images[0]}" alt="${escapeHtmlDetail(item.title)}" class="detail-main-img" onclick="window._piranCardCurrentIdx['${item.id}']=0; if(typeof openPhotoViewer==='function') openPhotoViewer('${item.id}')" title="برای بزرگنمایی کلیک کنید">
+        </div>
+        ${images.length > 1 ? `
+          <div class="detail-thumbs-row">
+            ${images.map((src, idx) => `<img src="${src}" class="detail-thumb-img ${idx === 0 ? 'active' : ''}" onclick="setDetailModalPhoto(${idx}, '${item.id}')" alt="تصویر ${idx + 1}">`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+
+    <h3 class="detail-title">${escapeHtmlDetail(item.title)}</h3>
+
+    <div class="detail-meta-badges">
+      ${item.category ? `<span class="detail-badge-cat"><i class="fas fa-tag"></i> ${escapeHtmlDetail(item.category)}</span>` : ''}
+      ${item.trade ? `<span class="detail-badge-cat" style="background:#ECFDF5;color:#059669;border-color:#A7F3D0;"><i class="fas fa-sync-alt"></i> قابل معاوضه</span>` : ''}
+      ${item.created_at ? `<span class="detail-badge-time"><i class="far fa-clock" style="color:#F59E0B;"></i> ${escapeHtmlDetail(formatPersianDateTime(item.created_at))}</span>` : ''}
+      ${item.source ? `<span class="detail-badge-source"><i class="fas fa-check-circle" style="color:#0284C7;"></i> ${escapeHtmlDetail(item.source)}</span>` : ''}
+    </div>
+
+    <div class="detail-price-box" style="${isFreePrice ? 'background:#ECFDF5;border-color:#A7F3D0;' : ''}">
+      <span class="detail-price-val ${isFreePrice ? 'free-price' : ''}">${escapeHtmlDetail(item.priceFormatted || 'توافقی')}</span>
+      ${item.pricePerMeter ? `<span style="font-size:0.8rem;font-weight:700;color:#059669;">${escapeHtmlDetail(item.pricePerMeter)}</span>` : ''}
+    </div>
+
+    ${item.neighborhood ? `
+      <div class="detail-location-row">
+        <span><i class="fas fa-map-marker-alt" style="color:#E11D48;margin-left:5px;"></i> <strong>موقعیت:</strong> ${escapeHtmlDetail(item.neighborhood)}</span>
+        ${hasLocation ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="btn-view-map"><i class="fas fa-map-marked-alt"></i> نمایش روی نقشه</a>` : ''}
+      </div>
+    ` : ''}
+
+    <div>
+      <div class="detail-section-label"><i class="fas fa-align-right" style="color:#0284C7;"></i> توضیحات کامل آگهی</div>
+      <div class="detail-desc-card">${descText ? escapeHtmlDetail(descText) : (specsList.length ? escapeHtmlDetail(specsList.join(' — ')) : 'توضیحات تکمیلی توسط آگهی‌دهنده ثبت نشده است؛ برای استعلام بیشتر تماس بگیرید.')}</div>
+    </div>
+
+    ${(specsList.length || (item.meterage && Number(item.meterage) > 0) || (item.rooms && Number(item.rooms) > 0)) ? `
+      <div>
+        <div class="detail-section-label"><i class="fas fa-list-check" style="color:#059669;"></i> ویژگی‌ها و مشخصات</div>
+        <div class="detail-specs-list">
+          ${(item.meterage && Number(item.meterage) > 0) ? `<span class="detail-spec-item"><i class="fas fa-ruler-combined"></i> متراژ: ${item.meterage} متر</span>` : ''}
+          ${(item.rooms && Number(item.rooms) > 0) ? `<span class="detail-spec-item"><i class="fas fa-bed"></i> ${item.rooms} خواب</span>` : ''}
+          ${item.year ? `<span class="detail-spec-item"><i class="fas fa-calendar"></i> سال: ${escapeHtmlDetail(item.year)}</span>` : ''}
+          ${specsList.map(sp => `<span class="detail-spec-item"><i class="fas fa-check" style="color:#10B981;"></i> ${escapeHtmlDetail(sp)}</span>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="detail-actions-bar">
+      ${isSample ? `
+        <button type="button" class="detail-btn-call" style="background:#64748B;" onclick="alert('این آگهی صرفاً نمونه و مثال جهت راهنمایی است.')">
+          <i class="fas fa-phone-slash"></i> 0914....... (نمونه)
+        </button>
+        <button type="button" class="detail-btn-wa" onclick="closeModal('listingDetailModal'); openModal('addModal');">
+          <i class="fas fa-plus-circle"></i> ثبت آگهی واقعی
+        </button>
+      ` : `
+        <a href="tel:${item.phone}" class="detail-btn-call">
+          <i class="fas fa-phone-alt"></i> تماس (${escapeHtmlDetail(item.phone)})
+        </a>
+        <a href="https://wa.me/${item.whatsapp || ('98' + String(item.phone || '').replace(/^0/, ''))}?text=${encodeURIComponent('سلام، در مورد آگهی ' + item.title + ' در پیران‌سنتر پیام می‌دهم.')}" target="_blank" class="detail-btn-wa">
+          <i class="fab fa-whatsapp"></i> واتس‌اپ
+        </a>
+      `}
+      <button type="button" class="detail-btn-edit" onclick="closeModal('listingDetailModal'); openEditListingModal('${item.id}');">
+        <i class="fas fa-pen-to-square"></i> ویرایش
+      </button>
+    </div>
+  `;
+
+  openModal('listingDetailModal');
+};
+
 </script>
+
+  <!-- Modal: Full Listing Detail View -->
+  <div id="listingDetailModal" class="modal-overlay" onclick="if(event.target===this) closeModal('listingDetailModal')">
+    <div class="modal-box detail-modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header detail-modal-header">
+        <h3 id="detailModalHeaderTitle"><i class="fas fa-file-alt" style="color: #0284C7;"></i> جزئیات و توضیحات آگهی</h3>
+        <button type="button" class="btn-close" onclick="closeModal('listingDetailModal')" title="بستن">&times;</button>
+      </div>
+      <div id="detailModalBody" class="detail-modal-body"></div>
+    </div>
+  </div>
 
   <!-- Modal: Fullscreen Photo Lightbox Viewer -->
   <div id="photoViewerModal" class="photo-viewer-overlay" onclick="closePhotoViewer()">
