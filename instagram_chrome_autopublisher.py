@@ -21,7 +21,7 @@ from PIL import Image, ImageOps
 BASE_DIR = r"C:\Users\Admin\Desktop\PiranCenter"
 LOG_FILE = os.path.join(BASE_DIR, "instagram_published_log.json")
 TMP_DIR = os.path.join(BASE_DIR, "tmp_chrome")
-API_LISTINGS = "https://pirancenter.shahramsade87.workers.dev/api/listings?page=1&limit=100"
+API_LISTINGS = "https://pirancenter.shahramsade87.workers.dev/api/listings?page=1&limit=20"
 CDP_HTTP = "http://127.0.0.1:9222"
 
 
@@ -81,7 +81,7 @@ def save_published_log(log_data):
 
 
 def fetch_unpublished_listings(log_data):
-    resp = requests.get(API_LISTINGS, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+    resp = requests.get(API_LISTINGS, headers={"User-Agent": "Mozilla/5.0"}, timeout=45)
     resp.raise_for_status()
     payload = resp.json()
     items = payload.get("data", []) if isinstance(payload, dict) else []
