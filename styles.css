@@ -3568,7 +3568,7 @@ footer strong {
 
 
 /* ==========================================================================
-   ULTRA-COMPACT MOBILE LISTINGS VIEW (1/5TH SIZE - 6 TO 7 ADS VISIBLE AT ONCE)
+   ULTRA-COMPACT MOBILE LISTINGS VIEW (1/5TH SIZE - TITLE & TYPE VISIBLE - 6-7 ADS/SCREEN)
    ========================================================================== */
 @media (max-width: 600px) {
   .cards-grid {
@@ -3580,11 +3580,11 @@ footer strong {
 
   .listing-card {
     display: flex !important;
-    flex-direction: row-reverse !important;
+    flex-direction: row !important;
     align-items: center !important;
-    height: 74px !important;
-    min-height: 74px !important;
-    max-height: 76px !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 78px !important;
     padding: 5px 8px !important;
     border-radius: 10px !important;
     gap: 8px !important;
@@ -3595,7 +3595,6 @@ footer strong {
     overflow: hidden !important;
     position: relative !important;
     transition: background 0.15s ease !important;
-    cursor: pointer !important;
   }
 
   .listing-card:active {
@@ -3604,12 +3603,12 @@ footer strong {
   }
 
   .card-img-wrap {
-    width: 62px !important;
-    min-width: 62px !important;
-    max-width: 62px !important;
-    height: 62px !important;
-    min-height: 62px !important;
-    max-height: 62px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
     border-radius: 8px !important;
     overflow: hidden !important;
     margin: 0 !important;
@@ -3637,124 +3636,159 @@ footer strong {
     top: 2px !important;
     right: 2px !important;
     padding: 1px 4px !important;
-    font-size: 0.55rem !important;
+    font-size: 0.5rem !important;
     border-radius: 4px !important;
     box-shadow: none !important;
     gap: 2px !important;
   }
 
   .card-content {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto auto !important;
+    column-gap: 6px !important;
+    row-gap: 2px !important;
+    align-items: center !important;
+    align-content: center !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    height: 62px !important;
+    height: 64px !important;
+    max-height: 64px !important;
     padding: 0 !important;
     overflow: hidden !important;
   }
 
   .card-title {
-    font-size: 0.74rem !important;
-    font-weight: 700 !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
     line-height: 1.25 !important;
     margin: 0 !important;
+    color: #0F172A !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    max-height: 29px !important;
+  }
+
+  .specs-grid {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+    min-width: 0 !important;
+  }
+
+  .specs-grid .spec-chip:not(:first-child) {
+    display: none !important;
+  }
+
+  .specs-grid .spec-chip:first-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    font-size: 0.6rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    background: #EFF6FF !important;
+    color: #0284C7 !important;
+    border: 1px solid #BAE6FD !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    color: #0F172A !important;
+    max-width: 100% !important;
   }
 
   .card-price-row {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
     margin: 0 !important;
     display: flex !important;
-    align-items: baseline !important;
+    align-items: center !important;
     gap: 4px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  .card-price-row > span {
+    display: none !important;
   }
 
   .card-price {
-    font-size: 0.78rem !important;
+    font-size: 0.67rem !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
     color: #E11D48 !important;
   }
 
   .card-price-unit {
-    font-size: 0.65rem !important;
-  }
-
-  .card-location {
-    margin: 0 !important;
-    font-size: 0.63rem !important;
-    color: #64748B !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    gap: 4px !important;
-  }
-
-  .btn-view-map {
-    display: none !important;
-  }
-
-  .card-time-badge {
     font-size: 0.58rem !important;
-    padding: 1px 4px !important;
-    background: transparent !important;
-    border: none !important;
   }
 
+  .card-location,
+  .btn-view-map,
   .card-desc-box,
-  .specs-grid,
   .card-edit-row {
     display: none !important;
   }
 
   .card-actions {
+    grid-column: 2 !important;
+    grid-row: 1 / span 3 !important;
+    align-self: center !important;
     margin: 0 !important;
     display: flex !important;
+    flex-direction: row !important;
     gap: 4px !important;
     flex-shrink: 0 !important;
     align-items: center !important;
   }
 
-  .btn-call {
-    width: 32px !important;
-    height: 32px !important;
+  .btn-call,
+  .btn-whatsapp {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    flex: 0 0 28px !important;
     padding: 0 !important;
-    min-width: 32px !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 0.8rem !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    border: none !important;
+  }
+
+  .btn-call {
     background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25) !important;
+    box-shadow: 0 2px 5px rgba(2, 132, 199, 0.25) !important;
   }
 
   .btn-whatsapp {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    min-width: 32px !important;
-    border-radius: 8px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0.9rem !important;
     background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25) !important;
+    box-shadow: 0 2px 5px rgba(16, 185, 129, 0.25) !important;
   }
 
-  .btn-call span,
-  .btn-call text,
-  .btn-whatsapp span,
-  .btn-whatsapp text {
-    display: none !important;
+  .btn-call i,
+  .btn-whatsapp i {
+    font-size: 0.78rem !important;
+    line-height: 1 !important;
+    margin: 0 !important;
   }
 }
