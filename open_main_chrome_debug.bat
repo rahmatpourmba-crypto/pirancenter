@@ -1,11 +1,10 @@
 @echo off
 chcp 65001 >nul
 echo ========================================================
-echo   Launching Main Chrome Profile on Debug Port 9223
+echo   PiranCenter Dedicated Instagram Chrome (Port 9223)
 echo ========================================================
 echo.
-start "" "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9223 --remote-allow-origins=* --user-data-dir="%LOCALAPPDATA%\Google\Chrome\User Data" "https://www.instagram.com/"
+start "" "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9223 --remote-allow-origins=* --no-first-run --no-default-browser-check --user-data-dir="C:\Users\Admin\chrome-instagram-profile" "https://www.instagram.com/accounts/login/"
 echo.
-echo اگر کروم اصلی شما قبلاً باز بوده، لطفاً یک بار تمام پنجره‌های کروم عادی را ببندید
-echo و سپس همین فایل را اجرا کنید تا تب اینستاگرام با پورت ۹۲۲۳ باز شود.
-timeout /t 4 >nul
+echo پنجره اختصاصی اینستاگرام پیج @piran.center روی پورت 9223 باز شد.
+timeout /t 3 >nul
